@@ -22,15 +22,16 @@ Add `-v` (or `-vv`) to any command for more detail on stderr, and `--json` to
 
 ## Common problems
 
-| Symptom                                     | Likely cause                               | Fix                                                                                        |
-| ------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `brok ask` says "no answer from the agent"  | The LLM is not running or not reachable    | Start Ollama or LM Studio; `brok doctor` shows the URL brok tries                          |
-| Answers are slow to start                   | A large local model on the CPU             | `brok stats` shows the time to the first words; pick a smaller model with `brok setup llm` |
-| Search misses recent edits                  | The background brok is stopped             | `brok start` (it follows your edits); or `brok index`                                      |
-| Search only matches words                   | Embeddings are off or the model is missing | `brok model download`, then `brok index`                                                   |
-| Results from a linked workspace are missing | The link is not indexed                    | `brok link list`, then `brok link sync <name>`                                             |
-| Memories are not found                      | Memory is off                              | `brok config get memory`; `brok config set memory.enabled true`                            |
-| "another brok process is writing the index" | `brok run` is indexing                     | Wait, or `brok stop` before `brok index --rebuild`                                         |
+| Symptom                                     | Likely cause                                                       | Fix                                                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brok ask` says "no answer from the agent"  | The LLM is not running or not reachable                            | Start Ollama or LM Studio; `brok doctor` shows the URL brok tries                                                                                 |
+| Answers are slow to start                   | A large local model on the CPU                                     | `brok stats` shows the time to the first words; pick a smaller model with `brok setup llm`                                                        |
+| Search misses recent edits                  | The background brok is stopped                                     | `brok start` (it follows your edits); or `brok index`                                                                                             |
+| Search only matches words                   | Embeddings are off or the model is missing                         | `brok model download`, then `brok index`                                                                                                          |
+| Results from a linked workspace are missing | The link is not indexed                                            | `brok link list`, then `brok link sync <name>`                                                                                                    |
+| Memories are not found                      | Memory is off                                                      | `brok config get memory`; `brok config set memory.enabled true`                                                                                   |
+| A workspace search skips a member           | The member has no Brokspace of its own, or its index is unreadable | `brok workspace status`, then `brok init` and `brok index` in the member; see [Concepts](/docs/concepts#when-a-provider-or-member-is-unavailable) |
+| "another brok process is writing the index" | `brok run` is indexing                                             | Wait, or `brok stop` before `brok index --rebuild`                                                                                                |
 
 ## Metrics
 
@@ -87,12 +88,66 @@ brok then opens the repository's bug form with the summary and diagnostics
 filled in. Nothing is sent until you submit the issue on GitHub; attach the
 report file for the log and the configuration.
 
-| `--repo`         | For problems with                                     |
-| ---------------- | ----------------------------------------------------- |
-| `brok` (default) | The CLI, indexing, search, memory, links, MCP         |
-| `brok-agent`     | Answers, reviews, commit messages, skills on your LLM |
+| `--repo`         | For problems with                                          |
+| ---------------- | ---------------------------------------------------------- |
+| `brok` (default) | The CLI, indexing, search, memory, links, MCP              |
+| `brok-agent`     | Answers, reviews, commit messages, skills on your LLM      |
+| `ide`            | Brokspace IDE (discontinued: editor extensions replace it) |
 
 Editors call `brok bug --json` (with `--title`, `--what-happened`,
 `--context` for their own versions) and open the returned `url` themselves.
 Security issues never go in a public issue: see the repository's security
 policy.
+
+## `.brokspace/` takes too much space
+
+Run `brok storage` (or `brok storage --json`). It shows the size of each kind of data and of each
+partition's index, the embedding models shared by your workspaces, and what looks left over:
+
+- the index of a submodule or nested repository that is not part of the workspace now (it is reused if
+  the repository comes back);
+- chunk store generations that were replaced;
+- temporary files older than an hour.
+
+The command only reads. Check a path before removing it, with brok stopped. To rebuild an index from
+scratch, use `brok index --rebuild`. Old versions kept inside a LanceDB store are not reported as
+left over.
+
+Indexes created by brok 0.10 or earlier keep `float32` vectors, which take twice the space of the
+`float16` ones new indexes use. `brok index --rebuild` converts the index; it embeds every file again.
+
+## Indexing uses gigabytes of memory
+
+With semantic search, memory grows steeply with `embeddings.batch_size`. `brok doctor` warns about it. Workspaces created by brok
+0.9 or earlier have `batch_size: 16` written in `brok.yml`, which can take more than 3 GB. Lower it
+and restart brok (the index does not need rebuilding):
+
+```sh
+brok config set embeddings.batch_size 1
+brok restart
+```
+
+## Private files were committed
+
+brok 0.10 and earlier did not tell git to ignore `.brokspace/memory/`, `metrics/`, `members/`,
+`links/`, `shards-data/` or `reports/`, so `git add .` could commit private memories, saved chats,
+error messages, clones of other repositories, shard data and bug reports. Newer versions add the ignore
+rules the first time you run any command in the workspace. An ignore rule does not remove what git
+already tracks:
+
+1. `brok doctor` lists tracked private files (or run `git ls-files .brokspace`).
+2. Untrack them, keeping your local copies: `git rm -r --cached .brokspace/memory .brokspace/metrics`
+   (the folders `doctor` names), then commit and push.
+3. They remain in earlier commits. If any held a secret, change that secret. To remove them from
+   history as well, rewrite it with a tool such as `git filter-repo` and coordinate with everyone who
+   has a clone.
+
+To share one of these folders on purpose, add a rule such as `!/memory/` to `.brokspace/.gitignore`.
+Shared memories belong in `.brokspace-memory/`.
+
+## Search finds words but not meaning
+
+While a workspace is first being indexed, results come from keywords only: vectors are still being
+computed. `brok status` shows the share embedded and how many chunks wait, and `brok doctor` warns.
+Leave `brok index` or `brok init` running, or leave brok running (`brok start`), and search by meaning
+turns on when 95% of a partition is done. Interrupting is safe: the next run continues.

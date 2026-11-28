@@ -63,13 +63,7 @@ UTF-8 JSON. A frame may arrive in pieces, and one read may hold several. The lim
 1. Send `hello` first:
 
    ```json
-   {
-     "type": "hello",
-     "protocol": 1,
-     "name": "todo-python",
-     "version": "0.1.0",
-     "token": "..."
-   }
+   {"type":"hello","protocol":1,"name":"todo-python","version":"0.1.0","token":"..."}
    ```
 
 2. Receive `welcome`. Its `context` holds `workspace_root`, your `settings` from
@@ -79,21 +73,13 @@ UTF-8 JSON. A frame may arrive in pieces, and one read may hold several. The lim
 3. Subscribe to topics listed in `subscribes_to`:
 
    ```json
-   { "type": "subscribe", "patterns": ["file:changed", "todo-python:ask"] }
+   {"type":"subscribe","patterns":["file:changed","todo-python:ask"]}
    ```
 
 4. Publish events on topics listed in `publishes_to`. You choose the `id` (a new UUID) and the time:
 
    ```json
-   {
-     "type": "publish",
-     "event": {
-       "id": "<uuid>",
-       "topic": "todo-python:todo",
-       "timestamp_ms": 1764200000000,
-       "payload": { "path": "a.py", "line": 3, "text": "# TODO" }
-     }
-   }
+   {"type":"publish","event":{"id":"<uuid>","topic":"todo-python:todo","timestamp_ms":1764200000000,"payload":{"path":"a.py","line":3,"text":"# TODO"}}}
    ```
 
 5. Handle what the bus sends:
@@ -108,7 +94,11 @@ UTF-8 JSON. A frame may arrive in pieces, and one read may hold several. The lim
    `{"query":"...","limit":5}`, and read `payload.hits` of the reply. To answer someone else's event,
    publish with its `id` as your `correlation_id`.
 
-6. When an event with topic `system:shutdown` arrives, or the connection closes, exit with code 0
+6. If you answer `agent:ask`: an event with topic `system:request.cancelled` and payload
+   `{"request": "<event id>"}` means the client asking has left. Stop working on that request,
+   including any model call. It arrives without a subscription.
+
+7. When an event with topic `system:shutdown` arrives, or the connection closes, exit with code 0
    within 3 seconds. Any other exit code counts as a crash, and brok restarts the shard.
 
 The payloads of the well-known topics are listed in

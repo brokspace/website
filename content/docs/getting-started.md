@@ -44,13 +44,6 @@ checksums. Open a new terminal and check:
 brok --version
 ```
 
-**Company laptop blocks the script?** Download `brok-windows-x86_64.exe`
-from the [brok release](https://github.com/brokspace/brok/releases/latest)
-and `brok-agent-windows-x86_64.exe` from the
-[agent release](https://github.com/brokspace/brok-agent/releases/latest),
-rename them `brok.exe` and `brok-agent.exe`, put both in one folder and add
-that folder to your `PATH`.
-
 **Homebrew** (macOS and Linux):
 
 ```sh
@@ -58,10 +51,31 @@ brew install brokspace/brok/brok
 brew install brokspace/brok/brok-agent   # optional, the default agent
 ```
 
+**APT** (Debian and Ubuntu, `amd64` and `arm64`; on `arm64` glibc 2.39 or
+newer):
+
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://apt.brokspace.org/brokspace-archive-keyring.asc \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/brokspace.gpg
+echo "deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/brokspace.gpg] https://apt.brokspace.org stable main" \
+  | sudo tee /etc/apt/sources.list.d/brokspace.list
+sudo apt update
+sudo apt install brok brok-agent
+```
+
+Homebrew and APT are updated after a release, so they can be a version behind.
+
 **Using the VS Code extension?** You can skip this step: if `brok` is missing,
-the extension offers to download it (verified against its published SHA-256, kept
-in the extension's own folder). A `brok` installed here always takes
-precedence. See [Brokspace for VS Code](/docs/vscode).
+the extension offers to download it (checked against its published SHA-256 and
+kept in the extension's own folder). A `brok` installed here takes precedence.
+
+**Company laptop blocks the script?** Download `brok-windows-x86_64.exe`
+from the [brok release](https://github.com/brokspace/brok/releases/latest)
+and `brok-agent-windows-x86_64.exe` from the
+[agent release](https://github.com/brokspace/brok-agent/releases/latest),
+rename them `brok.exe` and `brok-agent.exe`, put both in one folder and add
+that folder to your `PATH`.
 
 **Prefer Cargo?** `cargo install brok-cli brok-agent` (needs a C compiler and
 `protoc`), or `cargo install brok-cli brok-agent --no-default-features` for a
@@ -118,16 +132,19 @@ brok init
 
 It walks through six steps and asks before anything big:
 
-| Step               | What happens                                                               |
-| ------------------ | -------------------------------------------------------------------------- |
-| 1. Workspace       | Creates `.brokspace/` with a commented `brok.yml`                          |
-| 2. Agent           | Installs `brok-agent`, the helper that tracks changes and talks to the LLM |
-| 3. Semantic search | Downloads the search model once (~140 MB, shared by all your projects)     |
-| 4. Local LLM       | Finds Ollama / LM Studio and picks a model that fits your machine          |
-| 5. Index           | Indexes your code (functions, classes and sections, not raw text)          |
-| 6. Coding agents   | Connects Claude Code, Cursor, VS Code or Codex (skills + search tool)      |
+| Step               | What happens                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Workspace       | Creates `.brokspace/` with a commented `brok.yml`                                                                                                                               |
+| 2. Agent           | Installs `brok-agent`, the helper that tracks changes and talks to the LLM                                                                                                      |
+| 3. Semantic search | Downloads the search model once (~140 MB, shared by all your projects)                                                                                                          |
+| 4. Local LLM       | Finds Ollama / LM Studio and picks a model that fits your machine                                                                                                               |
+| 5. Index           | Indexes your code (functions, classes and sections, not raw text). Keyword search works after a first quick pass; search by meaning follows, and stopping it keeps what is done |
+| 6. Coding agents   | Connects Claude Code, Cursor, VS Code or Codex (skills + search tool)                                                                                                           |
 
-Want no questions? `brok init --yes` accepts every recommendation.
+Want no questions? `brok init --yes` accepts every recommendation, including
+the agent files of step 6. Without a terminal and without `--yes`, nothing is
+written into your project outside `.brokspace/`. To see what step 6 would
+write: `brok setup agents --dry-run`.
 Then check the result:
 
 ```sh
@@ -343,7 +360,14 @@ that restart). `brok doctor` tells you when a new version is out.
 Then run `brok skill export` in your workspaces so your coding agents get
 the updated built-in skills.
 
-Installed with Cargo? Upgrade with `cargo install brok-cli brok-agent`.
+Installed another way? Upgrade the same way:
+
+| Installed with | Upgrade with                                                         |
+| -------------- | -------------------------------------------------------------------- |
+| Cargo          | `cargo install brok-cli brok-agent`                                  |
+| Homebrew       | `brew update && brew upgrade brok brok-agent`                        |
+| APT            | `sudo apt update && sudo apt install --only-upgrade brok brok-agent` |
+
 Coming from brok 0.2.1 or older (no `upgrade` command yet)? Run the install
 command from [step 1](#1-install-brok) again, once.
 

@@ -47,6 +47,61 @@ backends are cargo features, so the pure-Rust build always works.
 └── logs/<shard>.log
 ```
 
+## Source-control providers
+
+Brok talks to source control through the `SourceControl` trait in `brok-core` (`provider.rs`, [ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)). Git is the built-in, default provider and wraps the same `git` calls as before, so single-repository and Git workflows behave exactly as they did. Using brok never requires configuring a provider.
+
+A provider declares a contract version and its capabilities (`status`, `history`, `submodules`, and later `diff`, `watch`, `worktrees`). Only `is_repository` and `nested_repositories` are required; any other operation on a provider that lacks the capability returns `ProviderError::Unsupported`, never an empty success. Revisions are opaque strings. Provider settings may hold credential references, never secret values.
+
+Link management (`brok link`, which clones and fetches), git URL members and `brok setup lfs` remain Git-specific on purpose.
+
+### Adding a provider
+
+An adapter is not selectable yet: every command uses the built-in Git provider, and the registry is only listed by `brok doctor`. Choosing a provider per repository is planned (brokspace/brok#110), so agree on it there before writing one for real use.
+
+1. Implement `SourceControl`. `info`, `is_repository` and `nested_repositories` are required:
+
+   ```rust
+   use std::collections::BTreeSet;
+   use std::path::Path;
+
+   use brok_core::provider::{CONTRACT_VERSION, ProviderInfo, SourceControl};
+
+   /// Recognises directories that hold a `.example` folder.
+   pub struct Example(ProviderInfo);
+
+   impl Default for Example {
+       fn default() -> Self {
+           Self(ProviderInfo {
+               id: "example".into(),
+               contract_version: CONTRACT_VERSION,
+               capabilities: BTreeSet::new(),
+           })
+       }
+   }
+
+   impl SourceControl for Example {
+       fn info(&self) -> &ProviderInfo {
+           &self.0
+       }
+
+       fn is_repository(&self, dir: &Path) -> bool {
+           dir.join(".example").is_dir()
+       }
+
+       fn nested_repositories(&self, _root: &Path, _max_depth: usize) -> Vec<String> {
+           Vec::new()
+       }
+   }
+   ```
+
+2. Declare a capability (`Status`, `History`, `Submodules`) only when you override its method (`status`, `head_revision`, `submodules`). The default methods return `ProviderError::Unsupported`; never return an empty success instead.
+3. Register it with `ProviderRegistry::register`. The id is lowercase letters, digits and dashes; duplicate ids and other contract versions are rejected with a message naming the cause.
+4. Keep credentials out of the configuration: refer to them (an environment variable name), never store their values.
+5. Test it in `crates/brok-core/src/provider.rs` against the behavior the Git tests pin: repository detection, nested repositories, a repository without commits, and each `Unsupported` path. Run `cargo test -p brok-core`.
+
+Changing `CONTRACT_VERSION` needs a new ADR.
+
 ## Indexing pipeline
 
 1. **Walk** with the `ignore` crate (nested `.gitignore`s, global excludes),
@@ -73,10 +128,21 @@ backends are cargo features, so the pure-Rust build always works.
 
 Both stores share one Arrow schema (`brok-index/src/schema.rs`): `id`, `path`,
 `language`, `kind`, `symbol`, `parent`, `signature`, line and byte ranges,
-`file_hash`, `content` and an optional `FixedSizeList<Float32>` `vector`.
+`file_hash`, `content` and an optional `FixedSizeList<Float16>` `vector`
+(`Float32` in indexes created by brok 0.10 and earlier, until rebuilt:
+[ADR 0017](https://github.com/brokspace/brok/blob/main/docs/adr/0017-compact-vector-storage.md)).
 
 - **LanceDB**: deletes/appends go straight to the table; compaction runs every
-  16 writes and an ANN index is built past 10 000 rows.
+  16 writes and an IVF-PQ index with the cosine metric is built past 10 000
+  rows. Queries re-rank ten times the wanted results with the stored vectors
+  ([measurements](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#vector-index)).
+- **Two passes** ([ADR 0018](https://github.com/brokspace/brok/blob/main/docs/adr/0018-text-first-indexing.md)): changed files
+  are first stored and added to the keyword index without vectors, so they are
+  searchable at once. Vectors are then computed and saved about once a minute
+  (whole files; a long run that is interrupted resumes from the last save). A
+  partition is searched by meaning once 95% of its chunks have a vector. The
+  daemon holds the index only while saving, and takes over from a `brok index`
+  that was writing when it started.
 - **Arrow IPC**: each commit writes a new immutable generation file and flips
   `CURRENT`. Files are memory-mapped and decoded zero-copy; immutability is
   what makes `mmap` sound and lets readers keep an old generation (Windows
@@ -116,15 +182,16 @@ The final top-k chunk ids are materialized from their stores.
 
 ### Well-known topics
 
-| Topic                                  | Payload                                | Direction                  |
-| -------------------------------------- | -------------------------------------- | -------------------------- |
-| `file:changed`                         | `{changed: [path], deleted: [path]}`   | agent → index (and anyone) |
-| `index:search` / `index:search.result` | `SearchRequest` / `SearchResults`      | request/reply              |
-| `index:updated`                        | counts and duration                    | index → anyone             |
-| `agent:ask`                            | `{prompt, provider?, context_chunks?}` | CLI → agent                |
-| `agent:ask.chunk` / `.done` / `.error` | streamed reply                         | agent → requester          |
-| `review:result`                        | `{path, verdict, summary}`             | agent → anyone             |
-| `system:shutdown`                      | `{reason}`                             | runtime → everyone         |
+| Topic                                  | Payload                                | Direction                                                                                       |
+| -------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `file:changed`                         | `{changed: [path], deleted: [path]}`   | agent → index (and anyone)                                                                      |
+| `index:search` / `index:search.result` | `SearchRequest` / `SearchResults`      | request/reply                                                                                   |
+| `index:updated`                        | counts and duration                    | index → anyone                                                                                  |
+| `agent:ask`                            | `{prompt, provider?, context_chunks?}` | CLI → agent                                                                                     |
+| `agent:ask.chunk` / `.done` / `.error` | streamed reply                         | agent → requester                                                                               |
+| `review:result`                        | `{path, verdict, summary}`             | agent → anyone                                                                                  |
+| `system:shutdown`                      | `{reason}`                             | runtime → everyone                                                                              |
+| `system:request.cancelled`             | `{request}`                            | runtime → the agent, when the client asking an `agent:ask` leaves before the answer is complete |
 
 Types live in `brok_sdk::payload`.
 
