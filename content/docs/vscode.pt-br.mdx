@@ -86,6 +86,55 @@ Clicar no ícone do Brokspace na barra de atividades abre o chat. As configuraç
 - **Configurações.** O modelo, a memória, os workspaces vinculados, as métricas e o diagnóstico, em uma aba ao lado do chat.
 - **Barra de status.** Com o brok 0.13 ou mais recente e a extensão 0.6.0, a dica mostra se a busca por palavras-chave, a busca por significado, o agente e o modelo estão prontos, e oferece um próximo passo, como reconstruir um índice que não pode ser lido.
 
+### Um olhar em cada tela
+
+<Tabs items={['Primeiros passos', 'Chat', 'Contexto', 'Histórico', 'Configurações', 'Diagnóstico']}>
+<Tab value="Primeiros passos">
+<div className="mx-auto max-w-sm">
+
+![A lista de primeiros passos no passo de configurar a pasta](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/first-run-dark.png)
+
+</div>
+</Tab>
+<Tab value="Chat">
+<div className="mx-auto max-w-sm">
+
+![Uma resposta com contexto anexado, atividade, fontes e modelo](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/conversation-dark.png)
+
+</div>
+</Tab>
+<Tab value="Contexto">
+<div className="mx-auto max-w-sm">
+
+![O menu para anexar arquivos, a seleção ou alterações a uma pergunta](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/context-menu-dark.png)
+
+</div>
+</Tab>
+<Tab value="Histórico">
+<div className="mx-auto max-w-sm">
+
+![Conversas salvas com busca, renomear e apagar](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/history-dark.png)
+
+</div>
+</Tab>
+<Tab value="Configurações">
+<div className="mx-auto max-w-sm">
+
+![A visão geral: serviço, modelo, índice, memórias e shards](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/settings-dark.png)
+
+</div>
+</Tab>
+<Tab value="Diagnóstico">
+<div className="mx-auto max-w-sm">
+
+![O diagnóstico com a atividade local dos últimos sete dias e verificações](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/diagnostics-dark.png)
+
+</div>
+</Tab>
+</Tabs>
+
+_Geradas a partir da própria interface da extensão, com dados de exemplo. A interface das imagens está em inglês._
+
 ### O chat da barra lateral e o `@brokspace` no Copilot Chat
 
 Os dois usam o mesmo brok, índice e memórias. O chat da barra lateral é a experiência completa (chips de contexto, histórico, atividade, primeiros passos) e funciona em qualquer editor que rode a extensão. O `@brokspace` é o mesmo agente como participante do chat do próprio editor, onde ele tem a API de Chat: um caminho prático quando você já usa o Copilot Chat, sem os controles próprios do chat do Brokspace.
