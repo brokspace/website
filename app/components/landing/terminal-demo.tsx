@@ -17,7 +17,44 @@ const path = 'text-forge-300 font-medium';
 const kind = 'text-[#9CC8FF]';
 const bold = 'text-snow font-semibold';
 
+/** A hit of a search: score, member (none for this repository), path, lines, kind and symbol. */
+function hit(member: string, file: string, lines: string, symbolKind: string, symbol: string): Line {
+  return [
+    ['1.00 ', dim],
+    [`${member}${file}`, path],
+    [`:${lines} `],
+    [symbolKind, kind],
+    [` ${symbol}`, bold],
+  ];
+}
+
 const SCENES: Scene[] = [
+  {
+    label: 'Workspace',
+    command: 'brok workspace add ../acme-api',
+    output: [
+      [['✓ Registered `acme-api`']],
+      [],
+      [
+        ['❯ ', 'text-forge'],
+        ['brok search --scope workspace -n 2 "where do we refresh tokens"', 'text-snow'],
+      ],
+      hit('', 'src/auth/session.ts', '3-6', 'function', 'refreshSession'),
+      [['    export async function refreshSession(token: string) {']],
+      [["      const { data } = await api.post('/auth/refresh', { token });"]],
+      [['      return store.save(data);']],
+      [['    }']],
+      [],
+      hit('acme-api:', 'src/auth/auth.controller.ts', '3-9', 'class', 'AuthController'),
+      [["    @Controller('auth')"]],
+      [['    export class AuthController {']],
+      [["      @Post('refresh')"]],
+      [['      refresh(@Body() body: RefreshDto) {']],
+      [['        return this.auth.refresh(body.token);']],
+      [['      }']],
+      [['    … 1 more lines', dim]],
+    ],
+  },
   {
     label: 'Search',
     command: 'brok search "where do we validate tokens"',
@@ -175,12 +212,12 @@ export function TerminalDemo() {
             </button>
           ))}
         </div>
-        <span className="ml-auto hidden font-mono text-xs text-ink-500 sm:block">~/code/acme-api</span>
+        <span className="ml-auto hidden font-mono text-xs text-ink-500 sm:block">~/code/acme-web</span>
       </div>
       <div
         role="tabpanel"
         aria-label={scene.label}
-        className="h-[340px] overflow-hidden px-5 py-4 font-mono text-[12.5px] leading-[1.7] text-ink-200 sm:h-[360px] sm:text-[13px]"
+        className="h-[470px] overflow-hidden px-5 py-4 font-mono text-[12.5px] leading-[1.7] text-ink-200 sm:h-[500px] sm:text-[13px]"
       >
         <p className="whitespace-pre">
           <span className="text-forge" aria-hidden="true">
