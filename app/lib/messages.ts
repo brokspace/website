@@ -31,9 +31,9 @@ const en = {
   hero: {
     badge: 'New',
     announcement: 'Brokspace for VS Code: search, chat and review in your editor',
-    titleTop: 'The Meta Workspace',
-    titleAccent: 'for AI-powered Software Engineering.',
-    lead: 'Connect your repositories, your LLM and your coding agents in one local-first workspace, without replacing the Git, editor and agents you already use. One workspace. Multiple repositories. Connected engineering intelligence.',
+    titleTop: 'Search all your repositories',
+    titleAccent: 'with one command.',
+    lead: 'Add the APIs your app calls and search them together: every result names its repository and file. That is a local-first Meta Workspace, next to your Git and editor.',
     cta: 'Get started',
   },
   worksWith: {
@@ -142,12 +142,17 @@ const en = {
   },
   getStarted: {
     eyebrow: 'Get started',
-    title: 'Three commands to a workspace that answers back.',
+    title: 'From one repository to all of them.',
     lead: 'About fifteen minutes from zero, including a local model. Search works right away, even without one.',
     install: 'Install brok',
     setup: 'Set up your workspace',
     setupNote:
       'Six guided steps: it picks a model that fits your machine, indexes your code and connects your coding agents. It asks before anything big.',
+    addRepository: 'Add a second repository',
+    addRepositoryNote:
+      'A local directory needs its own brok init. A Git URL works too: brok clones it, read only, and indexes it.',
+    searchAll: 'Search both',
+    searchAllNote: 'Every result from a member starts with its name.',
     ask: 'Ask away',
     askCommand: 'brok ask "how does the refresh flow work?"',
     askNoteBefore: 'Or',
@@ -226,9 +231,9 @@ const ptBr: Messages = {
   hero: {
     badge: 'Novo',
     announcement: 'Brokspace para VS Code: busca, chat e revisão no editor',
-    titleTop: 'O Meta Workspace',
-    titleAccent: 'para Engenharia de Software com IA.',
-    lead: 'Conecte seus repositórios, seu LLM e seus agentes de código em um workspace local-first, sem substituir o Git, o editor e os agentes que você já usa. Um workspace. Vários repositórios. Inteligência de engenharia conectada.',
+    titleTop: 'Busque em todos os seus repositórios',
+    titleAccent: 'com um comando.',
+    lead: 'Adicione as APIs que seu app chama e busque em todas juntas: cada resultado indica o repositório e o arquivo. Isso é um Meta Workspace local-first, ao lado do seu Git e editor.',
     cta: 'Começar',
   },
   worksWith: {
@@ -337,12 +342,17 @@ const ptBr: Messages = {
   },
   getStarted: {
     eyebrow: 'Começar',
-    title: 'Três comandos até um workspace que responde.',
+    title: 'De um repositório a todos eles.',
     lead: 'Cerca de quinze minutos do zero, incluindo um modelo local. A busca funciona na hora, mesmo sem ele.',
     install: 'Instale o brok',
     setup: 'Configure seu workspace',
     setupNote:
       'Seis passos guiados: ele escolhe um modelo adequado à sua máquina, indexa seu código e conecta seus agentes de código. Pergunta antes de qualquer coisa grande.',
+    addRepository: 'Adicione um segundo repositório',
+    addRepositoryNote:
+      'Um diretório local precisa do próprio brok init. Uma URL Git também serve: o brok clona, somente leitura, e indexa.',
+    searchAll: 'Busque nos dois',
+    searchAllNote: 'Todo resultado de um membro começa com o nome dele.',
     ask: 'Pergunte',
     askCommand: 'brok ask "como funciona o fluxo de refresh?"',
     askNoteBefore: 'Ou',

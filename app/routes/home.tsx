@@ -72,11 +72,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <main id="main" className="flex-1">
         <Hero stars={stars} />
         <WorksWith />
+        <GetStarted />
         <Features />
         <MetaWorkspace />
         <LocalFirst />
         <Modes />
-        <GetStarted />
         <OpenSource stars={stars} />
       </main>
       <Footer />
@@ -207,7 +207,7 @@ function Hero({ stars }: { stars: number | null }) {
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full object-cover object-bottom opacity-90 [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
       />
-      <div className="mx-auto max-w-6xl px-5 pt-16 pb-24 sm:px-8 sm:pt-24 sm:pb-32">
+      <div className="mx-auto max-w-6xl px-5 pt-10 pb-24 sm:px-8 sm:pt-10 sm:pb-32">
         <div className="mx-auto max-w-4xl text-center">
           <SiteLink
             to="/docs/vscode"
@@ -219,17 +219,17 @@ function Hero({ stars }: { stars: number | null }) {
             {m.announcement}
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </SiteLink>
-          <h1 className="mt-8 animate-rise text-[clamp(2.25rem,6.5vw,4.75rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance [animation-delay:80ms]">
+          <h1 className="mt-5 animate-rise text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance [animation-delay:80ms]">
             {m.titleTop}
             <br />
             <span className="bg-gradient-to-br from-forge-300 via-forge to-forge-600 bg-clip-text text-transparent">
               {m.titleAccent}
             </span>
           </h1>
-          <p className="mx-auto mt-7 max-w-2xl animate-rise text-balance text-lg leading-relaxed text-mist [animation-delay:160ms] sm:text-xl">
+          <p className="mx-auto mt-4 max-w-2xl animate-rise text-balance text-lg leading-relaxed text-mist [animation-delay:160ms]">
             {m.lead}
           </p>
-          <div className="mt-10 flex animate-rise flex-col items-center justify-center gap-3 [animation-delay:240ms] sm:flex-row">
+          <div className="mt-6 flex animate-rise flex-col items-center justify-center gap-3 [animation-delay:240ms] sm:flex-row sm:flex-wrap lg:flex-nowrap">
             <SiteLink
               to="/docs/getting-started"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-forge px-6 font-medium text-nordic shadow-[0_8px_30px_-6px_rgba(255,138,61,0.55)] transition-[background-color,transform] hover:-translate-y-px hover:bg-forge-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge"
@@ -237,14 +237,14 @@ function Hero({ stars }: { stars: number | null }) {
               {m.cta}
               <ArrowRight className="size-4" aria-hidden="true" />
             </SiteLink>
-            <StarsPill stars={stars} className="h-12 px-5" />
+            <StarsPill stars={stars} className="h-12 shrink-0 px-5" />
+            <Command
+              command="curl -fsSL https://brokspace.org/install.sh | sh"
+              className="h-12 w-full max-w-lg bg-ink-850/80 text-left backdrop-blur"
+            />
           </div>
-          <Command
-            command="curl -fsSL https://brokspace.org/install.sh | sh"
-            className="mx-auto mt-6 max-w-xl animate-rise bg-ink-850/80 backdrop-blur [animation-delay:320ms]"
-          />
         </div>
-        <div className="mx-auto mt-16 max-w-4xl animate-rise [animation-delay:420ms] sm:mt-20">
+        <div className="mx-auto mt-8 max-w-4xl animate-rise [animation-delay:420ms]">
           <TerminalDemo />
         </div>
       </div>
@@ -667,10 +667,19 @@ function GetStarted() {
             <InstallTabs />
           </Step>
           <Step n={2} title={m.setup}>
-            <Command command="cd ~/code/my-project && brok init" />
+            <Command command="cd ~/code/acme-web && brok init" />
             <p className="mt-3 text-sm text-ink-400">{m.setupNote}</p>
           </Step>
-          <Step n={3} title={m.ask}>
+          <Step n={3} title={m.addRepository}>
+            <Command command="cd ../acme-api && brok init" />
+            <Command command="cd ../acme-web && brok workspace add ../acme-api" className="mt-2" />
+            <p className="mt-3 text-sm text-ink-400">{m.addRepositoryNote}</p>
+          </Step>
+          <Step n={4} title={m.searchAll}>
+            <Command command='brok search --scope workspace "where do we refresh tokens"' />
+            <p className="mt-3 text-sm text-ink-400">{m.searchAllNote}</p>
+          </Step>
+          <Step n={5} title={m.ask}>
             <Command command={m.askCommand} />
             <p className="mt-3 text-sm text-ink-400">
               {m.askNoteBefore} <code className="font-mono text-mist">brok search</code>,{' '}
