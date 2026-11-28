@@ -8,7 +8,7 @@ description: "Brokspace remembers what matters between sessions, and knows about
 
 Brokspace remembers what matters between sessions, and knows about the
 other workspaces yours depends on. Both reach every way you use brok:
-`brok search` and `brok ask`, the VS Code extension, and your coding agents over MCP.
+`brok search` and `brok ask`, your editor, and your coding agents over MCP.
 
 ## Memories
 
@@ -23,17 +23,19 @@ brok memory list
 brok memory search "cache"
 brok memory show <id>
 brok memory forget <id>
+brok memory export --obsidian       # copy memories into your vault (see obsidian.md)
 ```
 
 Kinds: `note` (default), `decision`, `fact`, `session` and `handoff`.
 
 ### Where memories live
 
-| Scope               | Folder                                         | Who sees it                                            |
-| ------------------- | ---------------------------------------------- | ------------------------------------------------------ |
-| `private` (default) | `.brokspace/memory/`                           | You, in this workspace. Never committed.               |
-| `shared`            | `.brokspace-memory/` at the workspace root     | Everyone who clones the repository: commit the folder. |
-| `global`            | `memory/` in your user configuration directory | You, in every workspace (personal preferences).        |
+| Scope               | Folder                                                 | Who sees it                                                                                                                                        |
+| ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `private` (default) | `.brokspace/memory/`                                   | You, in this workspace. Ignored by git ([private files](/docs/troubleshooting#private-files-were-committed)).                                      |
+| `shared`            | `.brokspace-memory/` at the workspace root             | Everyone who clones the repository: commit the folder.                                                                                             |
+| `global`            | `memory/` in your user configuration directory         | You, in every workspace (personal preferences).                                                                                                    |
+| `obsidian`          | `<vault>/Brokspace/` in your Obsidian vault (optional) | You, in Obsidian and in every workspace that points at the vault. See [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md). |
 
 Pick the scope with `--scope`. The user configuration directory is
 `~/.config/brokspace` on Linux, `~/Library/Application Support/brokspace`
@@ -61,11 +63,11 @@ the title.
 
 ### How memories are captured
 
-- **By you**, with `brok memory add` or in the VS Code extension (Brokspace › Memory).
+- **By you**, with `brok memory add` or in your editor.
 - **By your coding agents**: `brok mcp` offers `brok_memory_save`,
   `brok_memory_search` and `brok_memory_recent`, and tells agents to catch up
   at the start of a task and to save decisions and handoffs.
-- **By the VS Code extension**: each chat with the Brokspace agent is saved as a `session`
+- **By your editor**: each chat with the Brokspace agent is saved as a `session`
   memory, so later questions can build on it. Turn this off with
   `memory.sessions: false`.
 
@@ -132,6 +134,9 @@ memory:
   enabled: true # search memories and let tools save them
   sessions: true # save editor chat sessions as memories
   global: true # search your global memories in this workspace
+  obsidian: # optional: an Obsidian vault as one more store
+    vault: ~/Documents/Obsidian/Main
+    folder: Brokspace
 search:
   link_weight: 0.8
 ```
