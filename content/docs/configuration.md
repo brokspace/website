@@ -48,14 +48,14 @@ Each `links.<name>` entry:
 
 ## `embeddings`
 
-| Key          | Default                 | Description                                                                                |
-| ------------ | ----------------------- | ------------------------------------------------------------------------------------------ |
-| `enabled`    | `true`                  | `false` runs on BM25 text search only: no download, minimal memory.                        |
-| `model`      | `nomic-embed-text-v1.5` | The only supported model today.                                                            |
-| `variant`    | `quantized`             | `quantized` (~140 MB, int8) or `full` (~550 MB, fp32).                                     |
-| `dimensions` | `768`                   | Matryoshka truncation: `64`, `128`, `256`, `512` or `768`.                                 |
-| `device`     | `auto`                  | `auto`, `cpu`, `cuda`, `coreml`, `directml` (GPU devices need the matching build feature). |
-| `batch_size` | `16`                    | Texts per inference batch.                                                                 |
+| Key          | Default                 | Description                                                                                                                                                                                                       |
+| ------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`    | `true`                  | `false` runs on BM25 text search only: no download, minimal memory.                                                                                                                                               |
+| `model`      | `nomic-embed-text-v1.5` | The only supported model today.                                                                                                                                                                                   |
+| `variant`    | `quantized`             | `quantized` (~140 MB, int8) or `full` (~550 MB, fp32).                                                                                                                                                            |
+| `dimensions` | `768`                   | Matryoshka truncation: `64`, `128`, `256`, `512` or `768`.                                                                                                                                                        |
+| `device`     | `auto`                  | `auto`, `cpu`, `cuda`, `coreml`, `directml` (GPU devices need the matching build feature).                                                                                                                        |
+| `batch_size` | `1`                     | Texts per inference batch. Memory grows steeply with it and a CPU gains no speed ([measurements](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#embedding-batch-size)); GPU builds may want more. |
 
 Model files are downloaded once per user and shared by every workspace:
 `~/.cache/brokspace/models` (Linux), `~/Library/Caches/brokspace/models`
@@ -80,11 +80,17 @@ applies it to every new workspace, so you choose a model once per machine.
 
 ## `memory`
 
-| Key        | Default | Description                                                                                         |
-| ---------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `enabled`  | `true`  | Search memories with the code and let `brok memory`, the VS Code extension and MCP tools save them. |
-| `sessions` | `true`  | Save editor chat sessions as `session` memories.                                                    |
-| `global`   | `true`  | Search your global memories (every workspace) here too.                                             |
+| Key                  | Default     | Description                                                                                                                                                                                              |
+| -------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`            | `true`      | Search memories with the code and let `brok memory`, editor extensions and MCP tools save them.                                                                                                          |
+| `sessions`           | `true`      | Save chats with the Brokspace agent in your editor as `session` memories.                                                                                                                                |
+| `global`             | `true`      | Search your global memories (every workspace) here too.                                                                                                                                                  |
+| `obsidian.vault`     | unset       | Folder of an Obsidian vault to use as one more memory store (`--scope obsidian`). Local or cloud-synced; it must exist. See [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md). |
+| `obsidian.folder`    | `Brokspace` | Folder inside the vault where brok reads and writes memories (relative, no `..`).                                                                                                                        |
+| `obsidian.search`    | `folder`    | `vault` also searches every note of the vault, read only. See [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md#searching-the-whole-vault).                                     |
+| `obsidian.names`     | `id`        | `title` names new notes after their title (`Use Redis.md`). See [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md#readable-names-links-and-export).                             |
+| `obsidian.read_only` | `false`     | Never write into the vault, for a mirrored copy. Needs `search: vault`.                                                                                                                                  |
+| `obsidian.exclude`   | `[]`        | Folders, files or globs of the vault never searched.                                                                                                                                                     |
 
 See [Memory and linked workspaces](/docs/memory) for where memories live and how they are captured.
 
