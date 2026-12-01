@@ -75,11 +75,14 @@ Clicking the Brokspace icon in the activity bar opens the chat. Settings and his
 ![Searching a workspace by meaning in VS Code with Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 
 - **Getting started.** A short checklist takes you from how your data is handled, through brok and the folder setup, to your first question. A model is optional; skip it and resume later. **Brokspace: Get Started** shows it again.
-- **Chat.** Answers cite the code they come from. Type `/` for commands (`/review`, `/skill`, `/search`, `/remember`); Up and Down recall earlier prompts.
+- **Chat.** Answers cite the code they come from. One message box: type `/` for commands (`/review`, `/skill`, `/search`, `/remember`), `@` or **+** for context, and pick the model next to **Send**. Up and Down recall earlier prompts.
 - **Context.** Attach the active file, the selection, your uncommitted changes, a folder, the open tabs, files you pick or the file's errors. They show as chips before you send, with what was done to them.
 - **Activity.** Under each answer, the steps the assistant took and whether each only read, sent your question to your LLM, or changed something. Saving a memory asks first.
 - **History.** Search, resume, rename and delete earlier chats of the workspace.
 - **Settings.** The model, memory, linked workspaces, metrics and diagnostics, in a tab next to the chat.
+- **Meta Workspace.** With member repositories, a sidebar view lists them, whether each is searched and how they relate, and **Export Handover Document** opens the shared knowledge for the next engineer.
+- **Isolated workspaces.** A workspace kept apart with [`brok isolate`](/docs/memory#isolated-workspaces) is shown as such, offers no global memories and asks before linking another folder (brok 0.15 or newer).
+- **Local fallback.** If you set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out), the chat says when it answered because the hosted model was out of quota or rate limited (extension 0.8.0, brok 0.17 and brok-agent 0.6 or newer).
 - **Status bar.** With brok 0.13 or newer and extension 0.6.0, its tooltip shows whether keyword search, search by meaning, the agent and the model are ready, and offers one next step, such as rebuilding an index that cannot be read.
 
 ### A look at each screen
@@ -162,6 +165,8 @@ and commit messages. Search works without an LLM.
 | **Brokspace: Set Up Workspace** | Create and index the Brokspace workspace. |
 | **Brokspace: Doctor** | Check the executable, workspace and services. |
 | **Brokspace: Report a Bug** | Open an issue with diagnostics, with secrets masked. |
+
+On a machine without internet access, see [Installing without internet](/docs/offline).
 
 For configuration and development details, see the
 [extension repository](https://github.com/brokspace/vscode).

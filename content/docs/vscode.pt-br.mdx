@@ -79,11 +79,14 @@ Clicar no ícone do Brokspace na barra de atividades abre o chat. As configuraç
 ![Buscando em um workspace pelo significado no VS Code com o Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 
 - **Primeiros passos.** Uma lista curta leva você de como seus dados são tratados, passando pelo brok e pela configuração da pasta, até a primeira pergunta. O modelo é opcional: pule e retome depois. **Brokspace: Get Started** mostra a lista de novo.
-- **Chat.** As respostas citam o código de onde vêm. Digite `/` para os comandos (`/review`, `/skill`, `/search`, `/remember`); as setas para cima e para baixo recuperam prompts anteriores.
+- **Chat.** As respostas citam o código de onde vêm. Uma única caixa de mensagem: digite `/` para os comandos (`/review`, `/skill`, `/search`, `/remember`), `@` ou **+** para o contexto, e escolha o modelo ao lado de **Enviar**. As setas para cima e para baixo recuperam prompts anteriores.
 - **Contexto.** Anexe o arquivo ativo, a seleção, suas alterações não commitadas, uma pasta, as abas abertas, arquivos que você escolher ou os erros do arquivo. Eles aparecem como chips antes do envio, com o que foi feito com cada um.
 - **Atividade.** Sob cada resposta, os passos que o assistente deu e se cada um só leu, enviou sua pergunta ao seu LLM ou alterou algo. Salvar uma memória pede confirmação.
 - **Histórico.** Busque, retome, renomeie e apague conversas anteriores do workspace.
 - **Configurações.** O modelo, a memória, os workspaces vinculados, as métricas e o diagnóstico, em uma aba ao lado do chat.
+- **Meta Workspace.** Com repositórios membros, uma visão na barra lateral mostra quais são, se cada um é pesquisado e como se relacionam, e **Export Handover Document** abre o conhecimento compartilhado para quem chega.
+- **Workspaces isolados.** Um workspace separado com [`brok isolate`](/pt-br/docs/memory#isolated-workspaces) é mostrado como tal, não oferece memórias globais e pergunta antes de vincular outra pasta (brok 0.15 ou mais recente).
+- **Modelo local reserva.** Se você configurar um [modelo local reserva](/pt-br/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out), o chat avisa quando ele respondeu porque o modelo hospedado estava sem cota ou com limite de requisições (extensão 0.8.0, brok 0.17 e brok-agent 0.6 ou mais recentes).
 - **Barra de status.** Com o brok 0.13 ou mais recente e a extensão 0.6.0, a dica mostra se a busca por palavras-chave, a busca por significado, o agente e o modelo estão prontos, e oferece um próximo passo, como reconstruir um índice que não pode ser lido.
 
 ### Um olhar em cada tela
@@ -168,6 +171,8 @@ e mensagens de commit. A busca funciona sem um LLM.
 | **Brokspace: Set Up Workspace** | Cria e indexa o workspace Brokspace. |
 | **Brokspace: Doctor** | Verifica o executável, workspace e serviços. |
 | **Brokspace: Report a Bug** | Abre uma issue com diagnósticos, com segredos ocultos. |
+
+Em uma máquina sem acesso à internet, veja [Installing without internet](/pt-br/docs/offline).
 
 Para detalhes de configuração e desenvolvimento, consulte o
 [repositório da extensão](https://github.com/brokspace/vscode).

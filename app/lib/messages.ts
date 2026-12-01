@@ -73,7 +73,7 @@ const en = {
     eyebrow: 'Meta Workspace',
     titleTop: 'Several repositories.',
     titleBottom: 'One workspace.',
-    lead: 'Register the repositories you work across, a frontend, the APIs it calls, the shared library, and search, ask and work across them. Each keeps its own Git history and its own index: it is not a monorepo, and Brokspace never writes inside them.',
+    lead: 'Register the repositories you work across, a frontend, the APIs it calls, the shared library, and search, ask and work across them. Each keeps its own Git history: it is not a monorepo, and Brokspace never writes inside them.',
     legend: 'Status of each capability:',
     available: 'Available',
     planned: 'Planned',
@@ -86,7 +86,7 @@ const en = {
       {
         status: 'available',
         title: 'Search across repositories',
-        body: 'brok search --scope workspace, the MCP brok_search tool and your shards search every member through its own index, read only, and name the repository of each hit.',
+        body: 'brok search --scope workspace, the MCP brok_search tool and your shards search every member, read only, through its own index or one the coordinating workspace keeps for it, and name the repository of each hit.',
       },
       {
         status: 'available',
@@ -113,7 +113,7 @@ const en = {
       },
       {
         title: 'The model you choose',
-        body: 'A local model by default. A hosted one only when you pick it, even for a single question.',
+        body: 'A local model by default. A hosted one only when you pick it, even for a single question, and if you want, your local one answers when the hosted one runs out of quota.',
       },
       {
         title: 'Always up to date',
@@ -273,7 +273,7 @@ const ptBr: Messages = {
     eyebrow: 'Meta Workspace',
     titleTop: 'Vários repositórios.',
     titleBottom: 'Um só workspace.',
-    lead: 'Registre os repositórios em que você trabalha, um frontend, as APIs que ele chama, a biblioteca compartilhada, e busque, pergunte e trabalhe entre eles. Cada um mantém seu próprio histórico Git e seu próprio índice: não é um monorepo, e o Brokspace nunca escreve dentro deles.',
+    lead: 'Registre os repositórios em que você trabalha, um frontend, as APIs que ele chama, a biblioteca compartilhada, e busque, pergunte e trabalhe entre eles. Cada um mantém seu próprio histórico Git: não é um monorepo, e o Brokspace nunca escreve dentro deles.',
     legend: 'Status de cada recurso:',
     available: 'Disponível',
     planned: 'Planejado',
@@ -286,7 +286,7 @@ const ptBr: Messages = {
       {
         status: 'available',
         title: 'Busca entre repositórios',
-        body: 'brok search --scope workspace, a ferramenta MCP brok_search e seus shards buscam em cada membro pelo índice dele, somente leitura, e informam o repositório de cada resultado.',
+        body: 'brok search --scope workspace, a ferramenta MCP brok_search e seus shards buscam em cada membro, somente leitura, pelo índice dele ou por um que o workspace coordenador mantém para ele, e informam o repositório de cada resultado.',
       },
       {
         status: 'available',
@@ -313,7 +313,7 @@ const ptBr: Messages = {
       },
       {
         title: 'O modelo que você escolhe',
-        body: 'Um modelo local por padrão. Um hospedado só quando você escolher, até para uma única pergunta.',
+        body: 'Um modelo local por padrão. Um hospedado só quando você escolher, até para uma única pergunta. Se quiser, o seu modelo local responde quando a cota do hospedado acabar.',
       },
       {
         title: 'Sempre atualizado',
