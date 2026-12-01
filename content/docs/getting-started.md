@@ -38,7 +38,11 @@ irm https://raw.githubusercontent.com/brokspace/brok/main/scripts/install.ps1 | 
 ```
 
 Both install two programs, `brok` and `brok-agent`, and check their
-checksums. Open a new terminal and check:
+checksums. On Windows both need the
+[Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)
+(x64): most machines have it, and the script says when it is missing
+(`winget install --id Microsoft.VCRedist.2015+.x64`). Open a new terminal and
+check:
 
 ```sh
 brok --version
@@ -50,6 +54,8 @@ brok --version
 brew install brokspace/brok/brok
 brew install brokspace/brok/brok-agent   # optional, the default agent
 ```
+
+**No internet access?** See [Installing without internet access](/docs/offline).
 
 **APT** (Debian and Ubuntu, `amd64` and `arm64`; on `arm64` glibc 2.39 or
 newer):
@@ -76,6 +82,18 @@ and `brok-agent-windows-x86_64.exe` from the
 [agent release](https://github.com/brokspace/brok-agent/releases/latest),
 rename them `brok.exe` and `brok-agent.exe`, put both in one folder and add
 that folder to your `PATH`.
+
+**Checking where a download was built.** Files of releases after 0.13.2
+(brok-agent: after 0.5.3) carry a build provenance attestation. With the
+[GitHub CLI](https://cli.github.com):
+
+```sh
+gh attestation verify brok-windows-x86_64.exe --repo brokspace/brok
+gh attestation verify brok-agent-windows-x86_64.exe --repo brokspace/brok-agent
+```
+
+It confirms that the file was built by the repository's release workflow. It
+is not code signing: Windows and macOS can still warn about the download.
 
 **Prefer Cargo?** `cargo install brok-cli brok-agent` (needs a C compiler and
 `protoc`), or `cargo install brok-cli brok-agent --no-default-features` for a
@@ -116,6 +134,9 @@ there.
 Prefer a graphical app? [LM Studio](https://lmstudio.ai) works too: download a
 model, open **Developer / Local Server** and press **Start Server**. More in
 [Local LLM setup](/docs/local-llm).
+
+Using a hosted model too? brok can [switch to your local one](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)
+when the hosted one is out of quota or rate limited.
 
 ---
 
@@ -172,18 +193,22 @@ The first `ask`, `chat`, `review` or `commit` starts brok in the background.
 From then on the index follows you: saved files, commits, pulls and branch
 switches are picked up within seconds.
 
-| You want to...                          | Run                                                               |
-| --------------------------------------- | ----------------------------------------------------------------- |
-| Start / stop the background service     | `brok start` / `brok stop`                                        |
-| Restart it after editing `brok.yml`     | `brok restart`                                                    |
-| See what it is doing                    | `brok logs -f`                                                    |
-| See what is indexed                     | `brok status`                                                     |
-| Review only staged changes, or a branch | `brok review --staged` / `brok review --base main`                |
-| Just print a commit message             | `brok commit --print`                                             |
-| Use a different model for one question  | `brok ask -p anthropic "..."`                                     |
-| Show whole results, or JSON for scripts | `brok search "..." --full` / `--json`                             |
-| Rebuild the index from scratch          | `brok index --rebuild`                                            |
-| Tab completion                          | `brok completions bash >> ~/.bashrc` (also zsh, fish, powershell) |
+| You want to...                                                           | Run                                                                            |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Start / stop the background service                                      | `brok start` / `brok stop`                                                     |
+| Restart it after editing `brok.yml`                                      | `brok restart`                                                                 |
+| See what it is doing                                                     | `brok logs -f`                                                                 |
+| See what is indexed                                                      | `brok status`                                                                  |
+| Review only staged changes, or a branch                                  | `brok review --staged` / `brok review --base main`                             |
+| Run the project's checks ([set them up](/docs/configuration#validation)) | `brok verify`                                                                  |
+| Just print a commit message                                              | `brok commit --print`                                                          |
+| Use a different model for one question                                   | `brok ask -p anthropic "..."`                                                  |
+| Show whole results, or JSON for scripts                                  | `brok search "..." --full` / `--json`                                          |
+| Rebuild the index from scratch                                           | `brok index --rebuild`                                                         |
+| Search several repositories together                                     | [Meta Workspace](/docs/meta-workspace): `brok workspace add <path or git URL>` |
+| Keep a client's work apart from the rest                                 | [`brok isolate`](/docs/memory#isolated-workspaces)                             |
+| Hand a workspace over to someone                                         | [`brok workspace export`](/docs/meta-workspace#handing-a-workspace-over)       |
+| Tab completion                                                           | `brok completions bash >> ~/.bashrc` (also zsh, fish, powershell)              |
 
 **About AI reviews.** With a local 7b model, `brok review` is a quick first
 pass: it catches slips you would rather not push, but it also gets things
@@ -327,17 +352,19 @@ them when installing. Guide: [Shards](/docs/shards).
 
 Start with `brok doctor`: it checks everything and prints the fix.
 
-| Symptom                                     | Fix                                                                                                                                                                                                                                 |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `no answer from the agent`                  | Start your LLM (open Ollama / LM Studio), then `brok doctor`                                                                                                                                                                        |
-| `ollama ... is not installed`               | `ollama pull <model>` as shown by `brok doctor`                                                                                                                                                                                     |
-| Answers take minutes                        | The model runs on your CPU. Normal for 7b on a laptop without a GPU (a review can take 3 to 5 minutes); for faster answers use 3b: `ollama pull qwen2.5-coder:3b`, then `brok setup llm --provider ollama --model qwen2.5-coder:3b` |
-| Search misses recent code                   | `brok status`; if the daemon is stopped, `brok start` catches up                                                                                                                                                                    |
-| `another brok process is writing the index` | `brok` is running in the background and already indexes for you; skip `brok index`, or `brok stop` first                                                                                                                            |
-| Results come back as text only              | The search model is missing: `brok model download`                                                                                                                                                                                  |
-| Agent does not show the brok tools          | `brok` must be on `PATH`; run `brok setup agents` and restart the agent                                                                                                                                                             |
-| Odd behavior after an upgrade               | `brok restart`; if it persists, `brok index --rebuild`                                                                                                                                                                              |
-| Windows: errors about long paths            | Enable long paths (`brok doctor` shows the command) or use a shorter folder                                                                                                                                                         |
+| Symptom                                         | Fix                                                                                                                                                                                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no answer from the agent`                      | Start your LLM (open Ollama / LM Studio), then `brok doctor`                                                                                                                                                                        |
+| `ollama ... is not installed`                   | `ollama pull <model>` as shown by `brok doctor`                                                                                                                                                                                     |
+| Answers take minutes                            | The model runs on your CPU. Normal for 7b on a laptop without a GPU (a review can take 3 to 5 minutes); for faster answers use 3b: `ollama pull qwen2.5-coder:3b`, then `brok setup llm --provider ollama --model qwen2.5-coder:3b` |
+| Search misses recent code                       | `brok status`; if the daemon is stopped, `brok start` catches up                                                                                                                                                                    |
+| `another brok process is writing the index`     | `brok` is running in the background and already indexes for you; skip `brok index`, or `brok stop` first                                                                                                                            |
+| Results come back as text only                  | The search model is missing: `brok model download`                                                                                                                                                                                  |
+| A `.env`, key or secrets file is not found      | On purpose: files that hold credentials are [never indexed](/docs/configuration#index)                                                                                                                                              |
+| `provider returned HTTP 429` or "out of credit" | Wait, pick another model (`-p`), or set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)                                                                                                   |
+| Agent does not show the brok tools              | `brok` must be on `PATH`; run `brok setup agents` and restart the agent                                                                                                                                                             |
+| Odd behavior after an upgrade                   | `brok restart`; if it persists, `brok index --rebuild`                                                                                                                                                                              |
+| Windows: errors about long paths                | Enable long paths (`brok doctor` shows the command) or use a shorter folder                                                                                                                                                         |
 
 Still stuck? Run `brok logs -n 100` and ask in
 [Discussions](https://github.com/brokspace/brok/discussions), including the
@@ -359,6 +386,11 @@ that restart). `brok doctor` tells you when a new version is out.
 
 Then run `brok skill export` in your workspaces so your coding agents get
 the updated built-in skills.
+
+**Coming from brok 0.15.0 or older?** Run `brok index --rebuild` in each workspace: those versions could
+index files that hold credentials, and a rebuild removes their content from disk
+([advisory](https://github.com/brokspace/brok/security/advisories/GHSA-mcpq-r36h-9ch9)). Change any
+credential that may have reached a hosted model.
 
 Installed another way? Upgrade the same way:
 
