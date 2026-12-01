@@ -19,6 +19,13 @@ same validation.
 Changing `embeddings.model`, `embeddings.dimensions` or `index.store`
 triggers a rebuild of the affected partitions on the next `brok index`.
 
+## `isolated`
+
+`isolated: true` keeps a workspace apart from your other ones: global memories and your Obsidian vault
+are neither read nor written in it ([Isolated workspaces](/docs/memory#isolated-workspaces)). It applies to
+everyone who uses the repository; `brok isolate` does it for your machine only. A brok older than this
+key stops on it.
+
 ## `workspace`
 
 | Key          | Default | Description                                                                                                                                                                          |
@@ -37,6 +44,14 @@ Each `links.<name>` entry:
 | `memory`      | `true`         | Also search its memories.                                                                    |
 
 ## `index`
+
+Files that hold credentials are never indexed, whatever the patterns say: `.env` and `.env.*` (except
+`.env.example`, `.env.sample` and `.env.template`), private keys and key stores (`id_rsa*` and the like,
+`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.kdbx`, `*.asc`, `*.gpg`), `.npmrc`, `.netrc`,
+`.pypirc`, `.git-credentials`, `credentials`, `credentials.json` and `secrets.json`/`.yml`/`.yaml`. This goes by
+file name: a secret written inside another file is indexed with it. `brok review` and `brok commit` leave changes
+to these files out of what the model sees, and say so. After upgrading from brok 0.15.0 or older, run
+`brok index --rebuild` to remove their earlier content from disk.
 
 | Key               | Default                                                                                                                                                                    | Description                                                                                             |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -68,7 +83,8 @@ older versions) keeps working.
 `brok setup llm` also stores your LLM choice in the user configuration
 (`~/.config/brokspace/config.yml`, `~/Library/Application Support/brokspace/`
 or `%APPDATA%\brokspace\`; override with `BROK_CONFIG_DIR`). `brok init`
-applies it to every new workspace, so you choose a model once per machine.
+applies it to every new workspace, so you choose a model once per machine. An
+[isolated workspace](/docs/memory#isolated-workspaces) neither takes it without your agreement nor changes it.
 
 ## `search`
 
@@ -103,6 +119,144 @@ See [Memory and linked workspaces](/docs/memory) for where memories live and how
 
 See [Troubleshooting, metrics and bug reports](/docs/troubleshooting#metrics) for what is recorded.
 
+## `validation`
+
+The project's checks, run by `brok verify`
+([ADR 0019](https://github.com/brokspace/brok/blob/main/docs/adr/0019-validation-profiles-and-approval.md)). Without this section, `brok.yml` and every
+other command behave as before.
+
+```yaml
+validation:
+  profiles:
+    default:
+      steps:
+        - name: format
+          command: cargo
+          args: [fmt, --check]
+          paths: ["**/*.rs", rustfmt.toml]
+        - name: tests
+          command: cargo
+          args: [test]
+          timeout_secs: 900
+```
+
+| Key                     | Description                                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles.<name>.steps` | Checks, run in order. `default` is used when no profile is named.                                                                 |
+| `name`                  | Name shown in results, unique in its profile.                                                                                     |
+| `command` / `args`      | One program and its arguments. There is no shell: no pipes, `&&` or variable expansion.                                           |
+| `paths`                 | Globs relative to the workspace that make the step apply when only changed or staged files are checked. Empty: it always applies. |
+| `timeout_secs`          | Default 600, at most 86400.                                                                                                       |
+| `required`              | Default `true`. An optional step never changes the overall result.                                                                |
+
+A brok older than this section stops on it as an unknown key.
+
+### Running the checks
+
+```sh
+brok verify                      # the default profile
+brok verify --profile release
+brok verify --changed            # only steps whose paths match what is not committed
+brok verify --staged             # only steps whose paths match what is staged
+brok verify --list               # show the commands, run nothing
+brok verify --yes                # for CI: approve this run only
+brok verify --yes --json         # the result as JSON
+```
+
+`brok.yml` comes with the repository, so `brok verify` shows the commands and asks before it runs them.
+Your answer is kept in your user configuration directory (`approvals.json`) for that folder and that
+profile, until the profile changes. Without a terminal, unapproved commands do not run.
+
+Approval is not a sandbox: the checks run with your permissions and environment, and approving
+`./scripts/test.sh` approves that command line, not what the script contains. Read them before you
+approve a repository you do not trust.
+
+| Result     | Meaning                                              | Exit code |
+| ---------- | ---------------------------------------------------- | --------: |
+| passed     | every required step passed                           |         0 |
+| partial    | all that applied passed, and some steps were skipped |         0 |
+| failed     | a required step failed or ran out of time            |         1 |
+| incomplete | a required step could not start, or did not run      |         3 |
+
+With `--changed` or `--staged` (both need Git), a step with `paths` runs only when one of them matches a
+changed path; `*` stays inside a folder and `**` crosses folders. Deleted files and both names of a
+renamed file count. Steps without `paths` always run, and a changed submodule or nested repository
+selects every step. `--staged` only chooses the steps: they run on the files as they are on disk, and
+brok says so when those differ from what is staged.
+
+Every step that applies runs, in order, even after one fails. When a step runs out of time, or you press Ctrl+C, the
+step and the processes it started are ended. The end of a failed step's output is shown, with what
+looks like a secret masked. On Windows, commands such as `npm` are found as `npm.cmd`.
+
+### JSON output
+
+`--json` prints one document on standard output, and nothing else there. It never asks: commands that are
+not approved do not run, and the result is `incomplete`. A problem with the command itself (no such
+profile, invalid `brok.yml`, `--changed` outside Git) prints an error and no document, with exit code 1.
+
+```json
+{
+  "schema_version": 1,
+  "profile": "default",
+  "scope": "all",
+  "result": "failed",
+  "approved": true,
+  "unstaged_changes": false,
+  "steps": [
+    {
+      "name": "tests",
+      "command": ["cargo", "test"],
+      "required": true,
+      "status": "failed",
+      "exit_code": 101,
+      "timed_out": false,
+      "duration_ms": 5210,
+      "output": "..."
+    }
+  ]
+}
+```
+
+| Field            | Values                                                                  |
+| ---------------- | ----------------------------------------------------------------------- |
+| `scope`          | `all`, `changed`, `staged`                                              |
+| `result`         | `passed`, `partial`, `failed`, `incomplete`                             |
+| `steps[].status` | `passed`, `failed`, `skipped`, `unavailable`, `not_run`                 |
+| `steps[].output` | The last 16 KB the step printed, secrets masked; for `unavailable`, why |
+
+Later versions add fields; any other change raises `schema_version`. Masking is a precaution, not a
+guarantee: treat a saved report like the build log it came from.
+
+### In CI
+
+Commit `.brokspace/brok.yml`, install brok, and approve the run with `--yes`. With GitHub Actions:
+
+```yaml
+name: Verify
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install brok
+        run: curl -fsSL https://raw.githubusercontent.com/brokspace/brok/main/scripts/install.sh | sh
+      - name: Run the checks
+        run: |
+          set -o pipefail
+          "$HOME/.local/bin/brok" verify --yes --json | tee verify.json
+```
+
+The tools your steps call (`cargo`, `npm`, ...) must be installed in the job, as for any build. Run every
+step in CI: a fresh checkout has nothing uncommitted, so `--changed` would skip each step with `paths`.
+
+`--yes` runs the commands of the branch being tested. As with any job that runs a contributor's code, give
+it no secrets: use `pull_request`, not `pull_request_target`.
+
 ## `llm`
 
 OpenAI-compatible chat completion endpoints used by `brok-agent`.
@@ -120,13 +274,17 @@ llm:
       max_tokens: 2048
 ```
 
-| Key                                           | Description                                                                           |
-| --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `default`                                     | Provider used unless `brok ask --provider` says otherwise. Must exist in `providers`. |
-| `providers.<name>.base_url`                   | URL up to and including `/v1`.                                                        |
-| `providers.<name>.model`                      | Model name as the provider expects it.                                                |
-| `providers.<name>.api_key_env`                | **Name** of the environment variable holding the key. Keys never go in this file.     |
-| `providers.<name>.temperature` / `max_tokens` | Optional sampling settings.                                                           |
+| Key                                           | Description                                                                                                                                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`                                     | Provider used unless `brok ask --provider` says otherwise. Must exist in `providers`.                                                                                                                            |
+| `providers.<name>.base_url`                   | URL up to and including `/v1`.                                                                                                                                                                                   |
+| `providers.<name>.model`                      | Model name as the provider expects it.                                                                                                                                                                           |
+| `providers.<name>.api_key_env`                | **Name** of the environment variable holding the key. Keys never go in this file.                                                                                                                                |
+| `providers.<name>.temperature` / `max_tokens` | Optional sampling settings.                                                                                                                                                                                      |
+| `providers.<name>.max_input_tokens`           | Estimated tokens a prompt for this model may use. The smaller of this and `shards.brok-agent.settings.context.max_input_tokens` applies.                                                                         |
+| `fallback`                                    | Provider **on this machine** that answers when another is out of quota or rate limited. Off unless set. See [Switching to a local model](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out). |
+
+A brok older than these two keys stops on them.
 
 ## `sync`
 
@@ -141,6 +299,12 @@ Where the index is mirrored, configured with `brok setup sync`.
 `git-lfs` tracks `.brokspace/databases/**` with Git LFS and stops ignoring it,
 so the index travels with the repository. The object storage sync engine
 (`brok sync`) is on the roadmap: today `brok setup sync` records the target.
+
+## `debug`
+
+| Key         | Description                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shard_log` | Default `false`. Record what brok does with shards in `.brokspace/audit/` ([Activity log](/docs/shards#activity-log-debugging)). A brok older than this key stops on it. |
 
 ## `shards`
 

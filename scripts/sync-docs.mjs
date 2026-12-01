@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const REPO = 'https://github.com/brokspace/brok';
 const GUIDES = [
   'getting-started',
+  'offline',
   'concepts',
   'meta-workspace',
   'local-llm',

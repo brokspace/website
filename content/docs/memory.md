@@ -77,6 +77,39 @@ passwords in `KEY=value` form, credentials in URLs) is replaced with
 memory moves it to `.forgotten/` next to it, so nothing is lost by mistake;
 a shared memory is deleted (git keeps its history).
 
+## Isolated workspaces
+
+When you work for several clients, or on anything that must not mix with the rest, isolate the workspace:
+
+```sh
+brok init --isolated  # a new workspace, isolated from the start
+brok isolate          # for this machine; the repository's files are not changed
+brok isolate --off
+```
+
+or put `isolated: true` in `brok.yml` so it applies to everyone who clones the repository.
+
+In an isolated workspace, global memories and your Obsidian vault are neither searched nor written: not by
+the CLI, the agent, the editor or the tools your coding agents use. Private and shared memories work as
+usual. `brok status` and `brok doctor` say that it is on and who turned it on.
+
+- **The stricter setting wins.** `brok isolate --off` does not override `brok.yml`.
+- **It takes effect at once**, also in processes already running. A setting file that cannot be read counts
+  as isolated.
+- The machine setting is `.brokspace/local.yml`, which Git ignores. A brok older than this feature does
+  not read it, so it does not isolate: check with `brok doctor`.
+- **Models stay apart.** `brok init --isolated` shows your default model and uses it only if you agree in
+  a terminal (`--yes` is not that agreement), and a model chosen with `brok setup llm` in an isolated
+  workspace does not become your default.
+- **What you register is still searched.** `brok link add` and `brok workspace add` ask before bringing
+  another folder's content into an isolated workspace (`--yes` without a terminal), and `brok status` and
+  `brok doctor` list what is searched from other folders.
+- **Others get less from it.** A workspace that links an isolated one, or has it as a member, searches its
+  code and shared memories, never its private memories. As a member, it also does not pass on what it
+  links.
+- It is not a sandbox: shards and coding agents run with your permissions and can read files. Memories
+  already saved as global stay global (`brok memory list --scope global`).
+
 ## Linked workspaces
 
 Services and libraries rarely live alone. When you work on the `user`
@@ -120,8 +153,8 @@ and are labeled with the link (`@checkout`). They are weighted by
 `search.link_weight` (0.8), so your own code wins ties. A link's
 description is searchable too: questions about the dependency find what it
 is and how you use it. Linked workspaces' shared memories (and private ones,
-when the link is a Brokspace workspace on your machine) are searched unless
-`memory: false`.
+when the link is a Brokspace workspace on your machine that is not
+[isolated](#isolated-workspaces)) are searched unless `memory: false`.
 
 Links do not chain: the links of a linked workspace are not followed.
 `brok link add` restarts the background brok when it runs, so searches see
