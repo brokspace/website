@@ -115,6 +115,98 @@ found in retrieved code are redacted before any prompt leaves your machine.
 - **Smaller is often better** for interactive use: a fast 7B beats a slow
   14B for everyday questions; switch per request with `-p`.
 
+## Several models for one answer
+
+Optional and off by default (brok-agent 0.7 or newer). Name the models for the roles, turn orchestration on,
+and pick a workflow per question:
+
+```sh
+brok config set llm.roles.reviewer ollama           # a role is an alias for a provider
+brok config set llm.roles.primary hosted
+brok config set shards.brok-agent.settings.orchestration.enabled true
+brok restart
+
+brok ask --workflow review "why is the build slow?"  # hosted drafts, ollama checks it and writes the answer
+brok ask --workflow panel  "how should we split this module?"
+```
+
+`review`: the `primary` model drafts, the `reviewer` model checks the draft against the same code and writes the
+final answer. `panel`: the `primary`, `planner` and `reviewer` models (different providers) answer at once and
+the `synthesizer` model merges them, saying where they disagree. Each step is a call to a model you
+configured, so a workflow costs several answers: `orchestration.max_model_calls` (default 4) refuses one that
+would cost more. A role that is not set uses `llm.default`. The agent settings, including rules and roles that
+may only run on this machine, are in the [brok-agent README](https://github.com/brokspace/brok-agent#configuration).
+
+`brok ask` prints the steps on stderr, and `--json` adds `"steps": [{"role", "provider", "model", "ok"}]` to the
+`done` event (no text). If the review step fails you get the draft, marked as not reviewed. Why the agent picked
+a provider is in its log (`brok logs`).
+
+### Only local models
+
+The quick start needs two models on this machine and no key. With Ollama:
+
+```yaml
+# .brokspace/brok.yml
+llm:
+  default: drafter
+  providers:
+    drafter: { base_url: http://localhost:11434/v1, model: qwen2.5-coder:7b }
+    checker: { base_url: http://localhost:11434/v1, model: llama3.1:8b }
+  roles:
+    reviewer: checker
+shards:
+  brok-agent:
+    settings:
+      orchestration:
+        enabled: true
+        local_only_roles: [primary, reviewer] # never served by a hosted provider
+```
+
+### Adding a hosted model
+
+Any OpenAI-compatible endpoint works. The key stays in your environment; the file holds only the name of the
+variable, and the values below are placeholders:
+
+```yaml
+llm:
+  providers:
+    hosted: { base_url: https://llm.example.com/v1, model: example-model, api_key_env: HOSTED_LLM_KEY }
+  roles:
+    primary: hosted
+```
+
+A hosted provider receives, for every step it serves, the question and the retrieved code, with secrets detected in
+the code
+redacted. It is only used when you name it as a provider or role.
+
+### Limits and what is not there
+
+- A step that exceeds `orchestration.timeout_seconds` (default 120) fails: a draft that fails ends the run, a
+  panel member that fails is left out, and a failed review gives you the draft marked as not reviewed.
+- A panel asks at most `orchestration.max_parallel` models at once (default 2) and needs two different providers.
+- There is no `auto` workflow, no tool or shell execution by models, no workflow language and no APIs other than
+  OpenAI-compatible ones. Nothing is trained.
+- Closing the `brok ask` that is waiting stops the calls still running.
+
+### The experimental local classifier
+
+brok-agent 0.8 has an optional model that guesses the kind of question and may pick one of your roles. It is off
+by default and **not in the released binaries**: you build the agent with `--features onnx`.
+
+|                          |                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Model and license        | [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small), MIT                               |
+| Install and update       | Download the files of the pinned revision by hand; they are checksum verified. Only a new agent version changes the revision |
+| Offline                  | It never downloads anything and runs on your CPU                                                                             |
+| Resources (default int8) | 135 MB on disk, about 430 MB of memory, a few milliseconds per question                                                      |
+| When it does not help    | Unsure, missing, damaged or slow: the question is routed as without it                                                       |
+| What it never overrides  | `--provider`, your rules and `local_only_roles`                                                                              |
+| Tokens and cost          | No saving is claimed: it makes the same calls with the same prompts, to a model that may cost more                           |
+
+It abstains on most questions, and whether its choices give better answers is not measured. Setup, checksums and
+results: [the classifier](https://github.com/brokspace/brok-agent/blob/main/docs/task-classifier.md) and
+[its evaluation](https://github.com/brokspace/brok-agent/blob/main/docs/task-classifier-evaluation.md).
+
 ## Switching to a local model when a hosted one runs out
 
 Name a model on this machine as the fallback (brok-agent 0.6 or newer):

@@ -29,23 +29,37 @@ backends are cargo features, so the pure-Rust build always works.
 ## Workspace layout
 
 ```text
-<workspace>/.brokspace/
-├── brok.yml                configuration
-├── .gitignore              runtime state is never committed by accident
-├── cache/models/           ONNX weights + tokenizer
+<workspace>/.brokspace/             what describes the project (commit it)
+├── brok.yml                        configuration
+├── skills/                         the project's own skills
+├── .gitignore                      keeps this machine's files out of git
+├── local.yml                       this machine's settings (isolation), ignored by git
+├── id                              workspace id (a cuid), ignored by git
+├── shards-data/  reports/          files shards and `brok bug` write for you
+
+~/.brokspace/workspaces/<id>/       what brok generates on this machine
+├── workspace.json                  which project this is; written last by a migration
+├── cache/models/                   ONNX weights + tokenizer (a copy; the shared cache is preferred)
 ├── databases/
-│   ├── .lock               exclusive writer lock (brok index / brok run)
-│   ├── cold/               root repository partition
-│   └── hot/<submodule-id>/ one micro-database per git submodule
-│       ├── files.json      manifest: path → sha256, size, mtime, chunk count
-│       ├── bm25.bin        BM25 index (postcard)
+│   ├── .lock                       exclusive writer lock (brok index / brok run)
+│   ├── cold/                       root repository partition
+│   └── hot/<submodule-id>/         one micro-database per git submodule
+│       ├── files.json              manifest: path → sha256, size, mtime, chunk count
+│       ├── bm25.bin                BM25 index (postcard)
 │       └── chunks.lance/ | CURRENT + chunks-NNNNNNNN.arrow
+├── memory/  metrics/  audit/       private memories, usage metrics, shard activity log
+├── links/  members/                clones and indexes of linked workspaces and members
 ├── shards/
-│   ├── shards.lock         provenance + binary sha256 of every shard
+│   ├── shards.lock                 provenance + binary sha256 of every shard
 │   └── <name>/{shard.json, bin/…}
-├── run/                    operator.token (0600), brok.pid, brok.sock (Unix)
+├── run/                            operator.token (0600), brok.pid, brok.sock (Unix)
 └── logs/<shard>.log
 ```
+
+The home is `~/.brokspace`, or `$BROKSPACE_HOME`. A workspace whose state is still in
+`.brokspace/` (made by brok 0.18 or older) keeps working there until it is moved, which
+every command does by itself when no brok is running in it (`brok migrate` does it on
+request). What git tracks stays in the project. See [ADR 0023](https://github.com/brokspace/brok/blob/main/docs/adr/0023-workspace-state-in-the-user-home.md).
 
 ## Source-control providers
 
@@ -53,7 +67,12 @@ Brok talks to source control through the `SourceControl` trait in `brok-core` (`
 
 A provider declares a contract version and its capabilities (`status`, `history`, `submodules`, and later `diff`, `watch`, `worktrees`). Only `is_repository` and `nested_repositories` are required; any other operation on a provider that lacks the capability returns `ProviderError::Unsupported`, never an empty success. Revisions are opaque strings. Provider settings may hold credential references, never secret values.
 
-Link management (`brok link`, which clones and fetches), git URL members and `brok setup lfs` remain Git-specific on purpose.
+These call Git directly and are Git-specific on purpose:
+
+- clones of Git links and members (`brok link`, `brok workspace add <url>`), and `brok setup lfs`;
+- `brok review` and `brok commit`, which need diffs and make commits: the contract has no `diff` operation, and changing a repository is not part of it;
+- installing shards and importing skills from a Git URL;
+- change tracking in `brok-agent`, which would need the contract in `brok-sdk` ([ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)).
 
 ### Adding a provider
 
@@ -145,10 +164,12 @@ Both stores share one Arrow schema (`brok-index/src/schema.rs`): `id`, `path`,
   partition is searched by meaning once 95% of its chunks have a vector. The
   daemon holds the index only while saving, and takes over from a `brok index`
   that was writing when it started.
-- **Arrow IPC**: each commit writes a new immutable generation file and flips
-  `CURRENT`. Files are memory-mapped and decoded zero-copy; immutability is
-  what makes `mmap` sound and lets readers keep an old generation (Windows
-  cannot replace a mapped file). Vector search is exact (dot product over
+- **Arrow IPC**: a commit writes only what changed: the new rows in one
+  immutable segment file, and the rows that went away in a manifest, then
+  flips `CURRENT`. Small segments are merged now and then, and a segment that
+  is mostly removed rows is rewritten. Files are memory-mapped and decoded
+  zero-copy; immutability is what makes `mmap` sound and lets readers keep an
+  old generation (Windows cannot replace a mapped file). Vector search is exact (dot product over
   normalized vectors).
 
 ## Search
@@ -161,7 +182,7 @@ The final top-k chunk ids are materialized from their stores.
 
 ## Event bus
 
-- **Transport**: Unix domain socket at `.brokspace/run/brok.sock` (falls back
+- **Transport**: Unix domain socket at `<state>/run/brok.sock` (falls back
   to `$XDG_RUNTIME_DIR` for long paths) or the named pipe
   `\\.\pipe\brok-<hash of the workspace path>`. Frames are a 4-byte big-endian
   length plus JSON, capped at 16 MiB.
@@ -200,7 +221,7 @@ Types live in `brok_sdk::payload`.
 ## Daemon lifecycle
 
 `brok run` is the daemon in the foreground; `brok start` launches the same
-process detached (output in `.brokspace/logs/brok.log`), and `brok ask`,
+process detached (output in `<state>/logs/brok.log`, `brok logs`), and `brok ask`,
 `chat`, `review`, `commit` and `skill run` start it on demand. Readiness means
 the bus is listening and, when installed, `brok-agent` is connected; the CLI
 checks it with a `daemon:status` request.
@@ -222,6 +243,14 @@ between the two commits; root, submodules and nested repositories alike.
 
 Crashing shards restart with exponential backoff (1 s … 30 s); five crashes
 within a minute and the supervisor gives up.
+
+## Model workflows
+
+The optional `review` and `panel` workflows live in brok-agent (`src/orchestrate/`), not in this repository
+([ADR 0022](https://github.com/brokspace/brok/blob/main/docs/adr/0022-orchestration-boundary.md)). brok owns `llm.providers` and `llm.roles`, and `brok ask
+--workflow` only puts the name in the request; the agent routes, limits and runs the steps. Off by default.
+The experimental [local classifier](/docs/local-llm#the-experimental-local-classifier) is also the agent's, behind a
+build feature. The MCP server has no tool that asks a model, so workflows are reached through `brok ask`.
 
 ## Memory profile
 
