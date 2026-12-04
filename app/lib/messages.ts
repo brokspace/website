@@ -109,7 +109,7 @@ const en = {
     points: [
       {
         title: 'Indexed on your machine',
-        body: 'The index lives in .brokspace/, next to your code. No account, no upload, works offline.',
+        body: 'The index lives in your home folder, under ~/.brokspace. No account, no upload, works offline.',
       },
       {
         title: 'The model you choose',
@@ -124,7 +124,7 @@ const en = {
   modes: {
     eyebrow: 'CLI and VS Code',
     title: 'One workspace. Two ways in.',
-    lead: 'Use brok in any terminal, then use the same workspace through the Brokspace extension in VS Code and compatible editors. They all read the same .brokspace/ folder.',
+    lead: 'Use brok in any terminal, then use the same workspace through the Brokspace extension in VS Code and compatible editors. They all use the same workspace: its configuration, index and memories.',
     cliBody: 'Every feature, scriptable, with JSON output for your own tools.',
     commands: {
       search: 'find code by meaning or by name',
@@ -309,7 +309,7 @@ const ptBr: Messages = {
     points: [
       {
         title: 'Indexado na sua máquina',
-        body: 'O índice fica em .brokspace/, ao lado do seu código. Sem conta, sem upload, funciona offline.',
+        body: 'O índice fica na sua pasta pessoal, em ~/.brokspace. Sem conta, sem upload, funciona offline.',
       },
       {
         title: 'O modelo que você escolhe',
@@ -324,7 +324,7 @@ const ptBr: Messages = {
   modes: {
     eyebrow: 'CLI e VS Code',
     title: 'Um workspace. Duas portas de entrada.',
-    lead: 'Use o brok em qualquer terminal, depois use o mesmo workspace pela extensão Brokspace no VS Code e em editores compatíveis. Todos leem a mesma pasta .brokspace/.',
+    lead: 'Use o brok em qualquer terminal, depois use o mesmo workspace pela extensão Brokspace no VS Code e em editores compatíveis. Todos usam o mesmo workspace: a configuração, o índice e as memórias.',
     cliBody: 'Todos os recursos, scriptáveis, com saída JSON para as suas ferramentas.',
     commands: {
       search: 'encontre código pelo significado ou pelo nome',

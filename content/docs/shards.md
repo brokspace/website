@@ -17,11 +17,14 @@ repository is the quickest starting point.
 
 ## Shards made by Brokspace
 
-| Shard                                                                   | What it does                                                                             |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [brok-agent](https://github.com/brokspace/brok-agent)                   | The default system shard: tracks changes, reviews them and answers `brok ask`.           |
-| [brok-obsidian](https://github.com/brokspace/brok-obsidian)             | Mirrors a remote Obsidian vault into a read-only copy you can search (not released yet). |
-| [brok-shard-template](https://github.com/brokspace/brok-shard-template) | The example to copy: reports `TODO`, `FIXME` and `HACK` markers.                         |
+| Shard                                                                   | What it does                                                                                                                                                                   |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [brok-agent](https://github.com/brokspace/brok-agent)                   | The default system shard: tracks changes, reviews them and answers `brok ask`.                                                                                                 |
+| [brok-obsidian](https://github.com/brokspace/brok-obsidian)             | Mirrors a remote Obsidian vault into a read-only copy you can search (not released yet).                                                                                       |
+| [brok-fde](https://github.com/brokspace/brok-fde)                       | A skill shard for Forward Deployed Engineers: client discovery, contract drift and security review drafts. Install: `brok shard install https://github.com/brokspace/brok-fde` |
+| [brok-dock](https://github.com/brokspace/brok-dock)                     | A skill shard that maps, and starts, the local infrastructure of your repositories with dock-local. Install: `brok shard install https://github.com/brokspace/brok-dock`       |
+| [brok-api-watch](https://github.com/brokspace/brok-api-watch)           | Warns which Meta Workspace members an API change may affect (brok 0.19 or newer).                                                                                              |
+| [brok-shard-template](https://github.com/brokspace/brok-shard-template) | The example to copy: reports `TODO`, `FIXME` and `HACK` markers.                                                                                                               |
 
 ## Lifecycle
 
@@ -51,7 +54,7 @@ Installing:
    - a release asset for this platform, verified against its SHA-256;
    - the manifest's `build.command`, run in the repository;
    - an `entrypoint` already present in the repository;
-5. moves it into `.brokspace/shards/<name>/` and records the source, commit and
+5. moves it into `shards/<name>/` of the workspace state (`~/.brokspace/workspaces/<id>/`) and records the source, commit and
    binary hash in `shards.lock`.
 
 Disable a shard without removing it in `brok.yml`:
@@ -143,7 +146,7 @@ listed in [Architecture](/docs/architecture#well-known-topics).
 | `BROK_NETWORK`                   | `1` or `0`                         |
 
 - stdout and stderr are captured line by line, prefixed with the shard name in
-  the `brok run` output and appended to `.brokspace/logs/<name>.log`. Log to
+  the `brok run` output and appended to `logs/<name>.log` in the workspace state. Log to
   stderr.
 - On `system:shutdown` (delivered without subscribing), exit within 3 seconds.
 - A non-zero exit is a crash: the shard is restarted with backoff.
@@ -203,7 +206,7 @@ brok status                              # says that it is on
 brok config set debug.shard_log false
 ```
 
-While on, `.brokspace/audit/shards.jsonl` gets one JSON line per event: `installed` (version, source, how
+While on, `audit/shards.jsonl` in the workspace state gets one JSON line per event: `installed` (version, source, how
 it was approved, the permissions shown), `install_failed`, `removed`, `started` (process id, the **names** of
 the environment variables passed, the topics it may use, whether it declared network access), `start_failed`,
 `exited`, `stopped`, `killed` and `gave_up`. No payloads, file contents or variable values, and nothing
@@ -214,6 +217,17 @@ permissions ([ADR 0004](https://github.com/brokspace/brok/blob/main/docs/adr/000
 debugging aid, not tamper-evident proof: anything running as you can change it.
 
 ## Security
+
+### Approval on each machine
+
+brok starts a shard only after you installed or approved it **on this machine**. A repository can carry
+shards in `.brokspace/shards/`, and cloning one must not be enough to run its programs. `brok shard install`
+records the approval; for a shard that came with the files, `brok start` says it is not started and
+`brok trust` shows what it asks for and lets you approve it. The approval is kept in your configuration
+directory with a hash of the shard's folder, so a changed shard asks again. The brok-agent that ships with
+brok needs no approval: brok installs its own copy over any other.
+
+In CI, for a repository you control: `brok trust --yes`.
 
 What the runtime **enforces**: topic ACLs, `source` stamping, reply routing,
 the scrubbed environment, the working directory.

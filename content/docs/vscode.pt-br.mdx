@@ -7,7 +7,7 @@ A extensão Brokspace leva seu workspace local do Brokspace para o VS Code.
 Ela foi feita para o VS Code e projetada para rodar em editores baseados nele
 (veja [Outros editores](#outros-editores)). A extensão
 usa a CLI `brok`, então seu terminal, agentes de código e editor compartilham
-a mesma pasta `.brokspace/`, índice, configurações de LLM e memórias.
+o mesmo workspace: a configuração, o índice, as configurações de LLM e as memórias.
 
 ## Instalação
 
@@ -44,7 +44,7 @@ para github.com uma vez.
 ### Outros editores
 
 O Visual Studio Code é o editor suportado e testado. A extensão usa apenas a
-API pública de extensões do VS Code e declara o VS Code 1.90 como mínimo,
+API pública de extensões do VS Code e declara o VS Code 1.94 como mínimo,
 então foi projetada para instalar em editores que implementam essa API, como
 Cursor, Windsurf, Devin Desktop e VSCodium. É um objetivo de projeto, não uma
 garantia:
@@ -74,7 +74,9 @@ Workspace** na barra lateral do Brokspace ou na Paleta de Comandos. Isso cria
 
 ## O workspace com o chat em primeiro lugar
 
-Clicar no ícone do Brokspace na barra de atividades abre o chat. As configurações e o histórico ficam na mesma barra lateral, então você não sai dela para configurar ou retomar o trabalho.
+No VS Code 1.106 ou mais recente, o Brokspace fica na **Barra Lateral Secundária**, à direita por padrão; abra com
+**Brokspace: Open Chat**. No VS Code 1.94 a 1.105 há um ícone na Barra de Atividades. As configurações e o
+histórico ficam na mesma barra lateral, então você não sai dela para configurar ou retomar o trabalho (extensão 0.10.0).
 
 ![Buscando em um workspace pelo significado no VS Code com o Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 
@@ -87,6 +89,9 @@ Clicar no ícone do Brokspace na barra de atividades abre o chat. As configuraç
 - **Meta Workspace.** Com repositórios membros, uma visão na barra lateral mostra quais são, se cada um é pesquisado e como se relacionam, e **Export Handover Document** abre o conhecimento compartilhado para quem chega.
 - **Workspaces isolados.** Um workspace separado com [`brok isolate`](/pt-br/docs/memory#isolated-workspaces) é mostrado como tal, não oferece memórias globais e pergunta antes de vincular outra pasta (brok 0.15 ou mais recente).
 - **Modelo local reserva.** Se você configurar um [modelo local reserva](/pt-br/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out), o chat avisa quando ele respondeu porque o modelo hospedado estava sem cota ou com limite de requisições (extensão 0.8.0, brok 0.17 e brok-agent 0.6 ou mais recentes).
+- **Agentes de código.** **Integrations (MCP)**, no menu Ferramentas do chat, diz como o servidor MCP do brok chega ao seu editor (extensão 0.10.0).
+- **Em segundo plano.** Configurar uma pasta, indexar e baixar arquivos não cobrem mais o editor; a barra de status gira (extensão 0.9.0).
+- **Atualizações.** Instalações pelo Marketplace e pelo Open VSX se atualizam pelo editor. Em uma instalação por `.vsix`, `brokspace.updates.check` (desligado por padrão) pergunta ao GitHub uma vez por dia se há uma versão mais nova.
 - **Barra de status.** Com o brok 0.13 ou mais recente e a extensão 0.6.0, a dica mostra se a busca por palavras-chave, a busca por significado, o agente e o modelo estão prontos, e oferece um próximo passo, como reconstruir um índice que não pode ser lido.
 
 ### Um olhar em cada tela
@@ -144,9 +149,16 @@ Os dois usam o mesmo brok, índice e memórias. O chat da barra lateral é a exp
 
 ### O que fica local e o que é enviado
 
-- Local: o índice, as memórias, o histórico de conversas e a busca. A própria extensão só usa a rede para o download opcional do brok, depois da sua confirmação.
+- Local: o índice, as memórias, o histórico de conversas e a busca. A própria extensão só usa a rede para o download opcional do brok, depois da sua confirmação, e para a verificação de atualização que você ativar.
 - Enviado ao seu modelo: quando você pergunta, o brok envia a pergunta, os trechos que recuperou, os turnos recentes da conversa e o contexto que você anexou ao LLM que você configurou. Com um modelo local (Ollama, LM Studio), isso fica na sua máquina.
 - O contexto anexado nunca inclui arquivos com credenciais nem arquivos ignorados pelo Git, segredos em texto são ocultados e os tamanhos são limitados. Sem um LLM configurado, nada é enviado.
+
+### Repositórios que pedem aprovação
+
+Um repositório clonado pode pedir para executar um shard, enviar uma chave ou suas perguntas a um servidor, ou ler
+pastas fora dele. O brok não faz nada disso até você aprovar. A extensão ainda não mostra esses pedidos: se algo
+estiver faltando, execute [`brok trust`](/pt-br/docs/configuration#where-your-keys-questions-and-files-may-go) em um
+terminal no workspace e reinicie o brok.
 
 ## O que você pode fazer
 

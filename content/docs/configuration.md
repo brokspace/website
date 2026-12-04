@@ -16,8 +16,10 @@ Changes take effect on the next command (or after restarting `brok run`).
 `brok config get [key]`, `brok config set <key> <value>` and `brok config
 unset <key>` read and change the file from scripts and editors, with the
 same validation.
-Changing `embeddings.model`, `embeddings.dimensions` or `index.store`
-triggers a rebuild of the affected partitions on the next `brok index`.
+Changing `embeddings.model`, `embeddings.dimensions` or setting `index.store` to a store other than the
+index has triggers a rebuild of the affected partitions on the next `brok index`. With `auto`, an index made
+with LanceDB is left alone: `brok status` and `brok doctor` say so, and `brok index --rebuild` converts it to
+the built-in store (embedding everything again).
 
 ## `isolated`
 
@@ -38,7 +40,7 @@ Each `links.<name>` entry:
 | Key           | Default        | Description                                                                                  |
 | ------------- | -------------- | -------------------------------------------------------------------------------------------- |
 | `path`        |                | A directory, absolute or relative to this workspace's root. Set `path` or `git`.             |
-| `git`         |                | A git URL, cloned into `.brokspace/links/<name>/src/` by `brok link sync`.                   |
+| `git`         |                | A git URL, cloned into `links/<name>/src/` of the workspace state by `brok link sync`.       |
 | `branch`      | remote default | Branch of a `git` link.                                                                      |
 | `description` |                | What it is and how this workspace uses it; searched, so the LLM learns about the dependency. |
 | `memory`      | `true`         | Also search its memories.                                                                    |
@@ -53,13 +55,13 @@ file name: a secret written inside another file is indexed with it. `brok review
 to these files out of what the model sees, and say so. After upgrading from brok 0.15.0 or older, run
 `brok index --rebuild` to remove their earlier content from disk.
 
-| Key               | Default                                                                                                                                                                    | Description                                                                                             |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `include`         | `["**/*"]`                                                                                                                                                                 | Globs (relative to the workspace root) of files to index.                                               |
-| `exclude`         | `.git`, `.brokspace`, `target`, `node_modules`, `dist`, `build`, lock files (`*.lock`, `pnpm-lock.yaml`, `package-lock.json`, `npm-shrinkwrap.json`, `go.sum`), `*.min.js` | Globs to skip. `.gitignore` files are always honored on top of this.                                    |
-| `max_file_kb`     | `512`                                                                                                                                                                      | Larger files are skipped. Binary files (NUL bytes) and non UTF-8 files are always skipped.              |
-| `max_chunk_lines` | `120`                                                                                                                                                                      | A syntactic unit longer than this is split: containers into members, other nodes at line boundaries.    |
-| `store`           | `auto`                                                                                                                                                                     | `auto` (LanceDB when compiled in), `lancedb` or `arrow` (memory-mapped Arrow IPC, exact vector search). |
+| Key               | Default                                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `include`         | `["**/*"]`                                                                                                                                                                 | Globs (relative to the workspace root) of files to index.                                                                                                                                                                                                                                      |
+| `exclude`         | `.git`, `.brokspace`, `target`, `node_modules`, `dist`, `build`, lock files (`*.lock`, `pnpm-lock.yaml`, `package-lock.json`, `npm-shrinkwrap.json`, `go.sum`), `*.min.js` | Globs to skip. `.gitignore` files are always honored on top of this.                                                                                                                                                                                                                           |
+| `max_file_kb`     | `512`                                                                                                                                                                      | Larger files are skipped. Binary files (NUL bytes) and non UTF-8 files are always skipped.                                                                                                                                                                                                     |
+| `max_chunk_lines` | `120`                                                                                                                                                                      | A syntactic unit longer than this is split: containers into members, other nodes at line boundaries.                                                                                                                                                                                           |
+| `store`           | `auto`                                                                                                                                                                     | `auto` (a new index uses the built-in store, `arrow`; an index made with LanceDB keeps it while this build has it), `lancedb` (needs a build with LanceDB: `cargo install brok-cli --features lancedb`) or `arrow` (memory-mapped Arrow IPC, exact vector search, up to about 100 000 chunks). |
 
 ## `embeddings`
 
@@ -75,7 +77,7 @@ to these files out of what the model sees, and say so. After upgrading from brok
 Model files are downloaded once per user and shared by every workspace:
 `~/.cache/brokspace/models` (Linux), `~/Library/Caches/brokspace/models`
 (macOS), `%LOCALAPPDATA%\brokspace\models` (Windows). Set `BROK_MODELS_DIR`
-to use another directory. A copy inside `.brokspace/cache/models/` (from
+to use another directory. A copy inside `cache/models/` of the workspace state (from
 older versions) keeps working.
 
 ## User defaults
@@ -96,26 +98,26 @@ applies it to every new workspace, so you choose a model once per machine. An
 
 ## `memory`
 
-| Key                  | Default     | Description                                                                                                                                                                                              |
-| -------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`            | `true`      | Search memories with the code and let `brok memory`, editor extensions and MCP tools save them.                                                                                                          |
-| `sessions`           | `true`      | Save chats with the Brokspace agent in your editor as `session` memories.                                                                                                                                |
-| `global`             | `true`      | Search your global memories (every workspace) here too.                                                                                                                                                  |
-| `obsidian.vault`     | unset       | Folder of an Obsidian vault to use as one more memory store (`--scope obsidian`). Local or cloud-synced; it must exist. See [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md). |
-| `obsidian.folder`    | `Brokspace` | Folder inside the vault where brok reads and writes memories (relative, no `..`).                                                                                                                        |
-| `obsidian.search`    | `folder`    | `vault` also searches every note of the vault, read only. See [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md#searching-the-whole-vault).                                     |
-| `obsidian.names`     | `id`        | `title` names new notes after their title (`Use Redis.md`). See [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md#readable-names-links-and-export).                             |
-| `obsidian.read_only` | `false`     | Never write into the vault, for a mirrored copy. Needs `search: vault`.                                                                                                                                  |
-| `obsidian.exclude`   | `[]`        | Folders, files or globs of the vault never searched.                                                                                                                                                     |
+| Key                  | Default     | Description                                                                                                                                                                      |
+| -------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`            | `true`      | Search memories with the code and let `brok memory`, editor extensions and MCP tools save them.                                                                                  |
+| `sessions`           | `true`      | Save chats with the Brokspace agent in your editor as `session` memories.                                                                                                        |
+| `global`             | `true`      | Search your global memories (every workspace) here too.                                                                                                                          |
+| `obsidian.vault`     | unset       | Folder of an Obsidian vault to use as one more memory store (`--scope obsidian`). Local or cloud-synced; it must exist. See [Obsidian: memory and second brain](/docs/obsidian). |
+| `obsidian.folder`    | `Brokspace` | Folder inside the vault where brok reads and writes memories (relative, no `..`).                                                                                                |
+| `obsidian.search`    | `folder`    | `vault` also searches every note of the vault, read only. See [Obsidian: memory and second brain](/docs/obsidian#searching-the-whole-vault).                                     |
+| `obsidian.names`     | `id`        | `title` names new notes after their title (`Use Redis.md`). See [Obsidian: memory and second brain](/docs/obsidian#readable-names-links-and-export).                             |
+| `obsidian.read_only` | `false`     | Never write into the vault, for a mirrored copy. Needs `search: vault`.                                                                                                          |
+| `obsidian.exclude`   | `[]`        | Folders, files or globs of the vault never searched.                                                                                                                             |
 
 See [Memory and linked workspaces](/docs/memory) for where memories live and how they are captured.
 
 ## `metrics`
 
-| Key              | Default | Description                                                                                                                                          |
-| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`        | `true`  | Record timings and counts of searches, answers, indexing and errors in `.brokspace/metrics/`. They never leave the machine; `brok stats` shows them. |
-| `retention_days` | `90`    | Older months are deleted when brok starts (1 to 3650).                                                                                               |
+| Key              | Default | Description                                                                                                                                                      |
+| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`        | `true`  | Record timings and counts of searches, answers, indexing and errors in `metrics/` of the workspace state. They never leave the machine; `brok stats` shows them. |
+| `retention_days` | `90`    | Older months are deleted when brok starts (1 to 3650).                                                                                                           |
 
 See [Troubleshooting, metrics and bug reports](/docs/troubleshooting#metrics) for what is recorded.
 
@@ -284,7 +286,42 @@ llm:
 | `providers.<name>.max_input_tokens`           | Estimated tokens a prompt for this model may use. The smaller of this and `shards.brok-agent.settings.context.max_input_tokens` applies.                                                                         |
 | `fallback`                                    | Provider **on this machine** that answers when another is out of quota or rate limited. Off unless set. See [Switching to a local model](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out). |
 
-A brok older than these two keys stops on them.
+| `roles.<role>` | Names the provider a model workflow uses for a role: `primary`, `planner`, `reviewer` or `synthesizer` ([ADR 0022](https://github.com/brokspace/brok/blob/main/docs/adr/0022-orchestration-boundary.md)). A role is only an alias for an entry of `providers`; one that is not set uses `default`. brok-agent 0.7 or newer reads roles when its orchestration is on ([several models for one answer](/docs/local-llm#several-models-for-one-answer)); `brok config set llm.roles.reviewer ollama` checks the name and the provider. |
+
+### Where your keys, questions and files may go
+
+`brok.yml` can come with a repository, so a key is not handed to shards just because the file names it.
+It is without asking when the server is on this machine (`localhost`, `127.0.0.1`, `[::1]`), when it is the
+company that issued the key over HTTPS (for example `ANTHROPIC_API_KEY` to `api.anthropic.com`), or when
+the same server and variable are in your own defaults (`brok setup llm`). Otherwise brok withholds the
+variable and says so; `brok trust` shows where it would go and lets you approve it for this workspace.
+
+The same applies to the server itself, with or without a key: brok-agent only receives providers that run on
+this machine, belong to one of those companies, are in your own defaults, or that you approved. A server
+elsewhere on your network is asked about once.
+
+And to what is read: a link, a Meta Workspace member or an Obsidian vault **outside the project folder**, or
+a git link to a repository on this machine, is not read until you approve it with `brok trust`. Adding it
+with `brok link add` or `brok workspace add` is that approval. Git repositories on other machines need none.
+
+A local-only setup, and one that adds a hosted model for the roles that need it (the key stays in the environment):
+
+```yaml
+llm: # everything on this machine
+  default: ollama
+  providers:
+    ollama: { base_url: http://localhost:11434/v1, model: qwen2.5-coder:7b }
+  roles: { reviewer: ollama }
+
+llm: # a hosted model for planning and synthesis only
+  default: ollama
+  providers:
+    ollama: { base_url: http://localhost:11434/v1, model: qwen2.5-coder:7b }
+    hosted: { base_url: https://llm.example.com/v1, model: example-model, api_key_env: HOSTED_LLM_KEY }
+  roles: { planner: hosted, reviewer: ollama, synthesizer: hosted }
+```
+
+A brok older than the `fallback`, `max_input_tokens` and `roles` keys stops on them.
 
 ## `sync`
 
@@ -297,14 +334,14 @@ Where the index is mirrored, configured with `brok setup sync`.
 | `remote.access_key_env` / `secret_key_env`         | Names of the variables holding the credentials (default `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`). |
 
 `git-lfs` tracks `.brokspace/databases/**` with Git LFS and stops ignoring it,
-so the index travels with the repository. The object storage sync engine
+so the index travels with the repository (it stays in `.brokspace/databases/` of the project, the one folder of state that does). The object storage sync engine
 (`brok sync`) is on the roadmap: today `brok setup sync` records the target.
 
 ## `debug`
 
-| Key         | Description                                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `shard_log` | Default `false`. Record what brok does with shards in `.brokspace/audit/` ([Activity log](/docs/shards#activity-log-debugging)). A brok older than this key stops on it. |
+| Key         | Description                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shard_log` | Default `false`. Record what brok does with shards in `audit/` of the workspace state ([Activity log](/docs/shards#activity-log-debugging)). A brok older than this key stops on it. |
 
 ## `shards`
 

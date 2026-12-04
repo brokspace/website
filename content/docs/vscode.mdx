@@ -7,7 +7,7 @@ The Brokspace extension brings your local Brokspace workspace into VS Code.
 It is built for VS Code and designed to run in editors based on it (see
 [Other editors](#other-editors)). The extension
 uses the `brok` CLI, so your terminal, coding agents and editor share the
-same `.brokspace/` folder, index, LLM settings and memories.
+same workspace: its configuration, index, LLM settings and memories.
 
 ## Install
 
@@ -44,7 +44,7 @@ github.com once.
 ### Other editors
 
 Visual Studio Code is the supported and tested editor. The extension uses only
-the public VS Code extension API and declares VS Code 1.90 as its minimum, so it
+the public VS Code extension API and declares VS Code 1.94 as its minimum, so it
 is designed to install in editors that implement that API, such as Cursor,
 Windsurf, Devin Desktop and VSCodium. That is a design goal, not a guarantee:
 
@@ -70,7 +70,9 @@ indexes the folder and starts Brokspace.
 
 ## The chat-first workspace
 
-Clicking the Brokspace icon in the activity bar opens the chat. Settings and history are in the same sidebar, so you never leave it to configure or resume work.
+In VS Code 1.106 or newer, Brokspace is in the **Secondary Side Bar**, on the right by default; show it with
+**Brokspace: Open Chat**. In VS Code 1.94 to 1.105 it has an icon in the Activity Bar. Settings and history are in
+the same side bar, so you never leave it to configure or resume work (extension 0.10.0).
 
 ![Searching a workspace by meaning in VS Code with Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 
@@ -83,6 +85,9 @@ Clicking the Brokspace icon in the activity bar opens the chat. Settings and his
 - **Meta Workspace.** With member repositories, a sidebar view lists them, whether each is searched and how they relate, and **Export Handover Document** opens the shared knowledge for the next engineer.
 - **Isolated workspaces.** A workspace kept apart with [`brok isolate`](/docs/memory#isolated-workspaces) is shown as such, offers no global memories and asks before linking another folder (brok 0.15 or newer).
 - **Local fallback.** If you set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out), the chat says when it answered because the hosted model was out of quota or rate limited (extension 0.8.0, brok 0.17 and brok-agent 0.6 or newer).
+- **Coding agents.** **Integrations (MCP)** in the chat's Tools menu says how brok's MCP server reaches your editor (extension 0.10.0).
+- **In the background.** Setting up a folder, indexing and downloads run without covering the editor; the status bar spins (extension 0.9.0).
+- **Updates.** Marketplace and Open VSX installs update through the editor. For a `.vsix` install, `brokspace.updates.check` (off by default) asks GitHub once a day whether a newer release exists.
 - **Status bar.** With brok 0.13 or newer and extension 0.6.0, its tooltip shows whether keyword search, search by meaning, the agent and the model are ready, and offers one next step, such as rebuilding an index that cannot be read.
 
 ### A look at each screen
@@ -140,9 +145,16 @@ Both use the same brok, index and memories. The sidebar chat is the full experie
 
 ### What stays local and what is sent
 
-- Local: the index, memories, chat history and search. The extension itself only touches the network for the optional brok download, after you agree.
+- Local: the index, memories, chat history and search. The extension itself only touches the network for the optional brok download, after you agree, and for the update check you turn on.
 - Sent to your model: when you ask, brok sends your question, the passages it retrieved, the recent turns of the conversation and the context you attached to the LLM you configured. With a local model (Ollama, LM Studio) that stays on your machine.
 - Attached context never includes files that hold credentials or files Git ignores, secrets in text are masked, and sizes are bounded. With no LLM configured, nothing is sent.
+
+### Repositories that ask for approval
+
+A cloned repository can ask to run a shard, to send a key or your questions to a server, or to read folders
+outside itself. brok does none of that until you approve it. The extension does not show these requests yet:
+if something is missing, run [`brok trust`](/docs/configuration#where-your-keys-questions-and-files-may-go) in a
+terminal in the workspace, then restart brok.
 
 ## What you can do
 

@@ -8,15 +8,15 @@ description: "Brokspace stays small and plugs into the tools you already use."
 
 Brokspace stays small and plugs into the tools you already use.
 
-| Integration                                                     | How                                                                                                              | Setup                                          |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Coding agents (Claude Code, Cursor, VS Code / Copilot, Codex)   | MCP tools + skills                                                                                               | `brok setup agents`                            |
-| Local LLMs (Ollama, LM Studio)                                  | OpenAI-compatible API                                                                                            | `brok setup llm`                               |
-| Hosted LLMs (Anthropic, DeepSeek, any OpenAI-compatible)        | `llm.providers` in `brok.yml`                                                                                    | export the API key                             |
-| Git and submodules                                              | change tracking, hot/cold partitions                                                                             | automatic                                      |
-| Team storage (S3, R2, MinIO, Git LFS)                           | index mirroring                                                                                                  | `brok setup sync`                              |
-| Obsidian (memory and second brain, local or cloud-synced vault) | `memory.obsidian` in `brok.yml`; see [obsidian.md](https://github.com/brokspace/brok/blob/main/docs/obsidian.md) | `brok config set memory.obsidian.vault <path>` |
-| Anything else                                                   | write a shard                                                                                                    | `brok shard new`                               |
+| Integration                                                     | How                                                                                      | Setup                                          |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Coding agents (Claude Code, Cursor, VS Code / Copilot, Codex)   | MCP tools + skills                                                                       | `brok setup agents`                            |
+| Local LLMs (Ollama, LM Studio)                                  | OpenAI-compatible API                                                                    | `brok setup llm`                               |
+| Hosted LLMs (Anthropic, DeepSeek, any OpenAI-compatible)        | `llm.providers` in `brok.yml`                                                            | export the API key                             |
+| Git and submodules                                              | change tracking, hot/cold partitions                                                     | automatic                                      |
+| Team storage (S3, R2, MinIO, Git LFS)                           | index mirroring                                                                          | `brok setup sync`                              |
+| Obsidian (memory and second brain, local or cloud-synced vault) | `memory.obsidian` in `brok.yml`; see [Obsidian: memory and second brain](/docs/obsidian) | `brok config set memory.obsidian.vault <path>` |
+| Anything else                                                   | write a shard                                                                            | `brok shard new`                               |
 
 ## Coding agents
 
@@ -131,7 +131,8 @@ Streaming events:
 ```
 
 When the [fallback model](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out) answered
-instead of the provider that was asked, the `done` event also has `"fallback_from": "<provider>"`.
+instead of the provider that was asked, the `done` event also has `"fallback_from": "<provider>"`. When a [workflow](/docs/local-llm#several-models-for-one-answer) answered, it also has
+`"steps": [{"role": "reviewer", "provider": "ollama", "model": "qwen2.5-coder:7b", "ok": true}]`: names only.
 
 A failure ends the stream with a non-zero exit code and the message on
 stderr. Follow-up questions pass the conversation so far:

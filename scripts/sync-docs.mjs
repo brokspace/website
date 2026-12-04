@@ -28,6 +28,7 @@ const GUIDES = [
   'shards-other-languages',
   'integrations',
   'memory',
+  'obsidian',
   'troubleshooting',
   'configuration',
   'architecture',

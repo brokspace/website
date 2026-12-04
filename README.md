@@ -42,7 +42,8 @@ Two kinds of pages live in `content/docs/`:
 
 - **Site pages** (`index.mdx`, `vscode.mdx`, `hub.mdx`): edit them here.
 - **CLI guides** (`getting-started.md`, `local-llm.md`, `skills.md`,
-  `shards.md`, `integrations.md`, `configuration.md`, `architecture.md`):
+  `shards.md`, `integrations.md`, `memory.md`, `obsidian.md`, `configuration.md`,
+  `architecture.md` and the rest listed in `scripts/sync-docs.mjs`):
   copied from [brokspace/brok `docs/`](https://github.com/brokspace/brok/tree/main/docs),
   which stays their source of truth. Edit them there, then refresh the
   copies:
