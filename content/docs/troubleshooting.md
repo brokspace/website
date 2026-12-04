@@ -22,25 +22,27 @@ Add `-v` (or `-vv`) to any command for more detail on stderr, and `--json` to
 
 ## Common problems
 
-| Symptom                                                                               | Likely cause                                                                          | Fix                                                                                                                                                                                              |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Windows: `brok` or `brok-agent` ends at once with no output (exit code `-1073741515`) | The Microsoft Visual C++ Redistributable (x64) is missing                             | `winget install --id Microsoft.VCRedist.2015+.x64`, then open a new terminal                                                                                                                     |
-| `brok ask` says "no answer from the agent"                                            | The LLM is not running or not reachable                                               | Start Ollama or LM Studio; `brok doctor` shows the URL brok tries                                                                                                                                |
-| Answers are slow to start                                                             | A large local model on the CPU                                                        | `brok stats` shows the time to the first words; pick a smaller model with `brok setup llm`                                                                                                       |
-| Search misses recent edits                                                            | The background brok is stopped                                                        | `brok start` (it follows your edits); or `brok index`                                                                                                                                            |
-| Search only matches words                                                             | Embeddings are off or the model is missing                                            | `brok model download`, then `brok index`                                                                                                                                                         |
-| A `.env`, key or secrets file is not in the results                                   | brok never indexes [files that hold credentials](/docs/configuration#index)           | Nothing to do                                                                                                                                                                                    |
-| An API route or a table is not found as one result                                    | The index was built before brok 0.16                                                  | `brok index --rebuild`                                                                                                                                                                           |
-| `provider returned HTTP 429`, or "out of credit"                                      | The hosted model's quota or rate limit                                                | Wait, use `-p <provider>`, or set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)                                                                      |
-| Results from a linked workspace are missing                                           | The link is not indexed                                                               | `brok link list`, then `brok link sync <name>`                                                                                                                                                   |
-| Memories are not found                                                                | Memory is off                                                                         | `brok config get memory`; `brok config set memory.enabled true`                                                                                                                                  |
-| A workspace search skips a member                                                     | It is not cloned or indexed yet, its directory is missing, or its index is unreadable | `brok workspace status`, then `brok workspace sync <id>` (for a member with a Brokspace of its own, `brok index` in it); see [Concepts](/docs/concepts#when-a-provider-or-member-is-unavailable) |
-| "another brok process is writing the index"                                           | `brok run` is indexing                                                                | Wait, or `brok stop` before `brok index --rebuild`                                                                                                                                               |
+| Symptom                                                                               | Likely cause                                                                                                                                 | Fix                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Windows: `brok` or `brok-agent` ends at once with no output (exit code `-1073741515`) | The Microsoft Visual C++ Redistributable (x64) is missing                                                                                    | `winget install --id Microsoft.VCRedist.2015+.x64`, then open a new terminal                                                                                                                     |
+| `brok ask` says "no answer from the agent"                                            | The LLM is not running or not reachable                                                                                                      | Start Ollama or LM Studio; `brok doctor` shows the URL brok tries                                                                                                                                |
+| Answers are slow to start                                                             | A large local model on the CPU                                                                                                               | `brok stats` shows the time to the first words; pick a smaller model with `brok setup llm`                                                                                                       |
+| Search misses recent edits                                                            | The background brok is stopped                                                                                                               | `brok start` (it follows your edits); or `brok index`                                                                                                                                            |
+| Search only matches words                                                             | Embeddings are off or the model is missing                                                                                                   | `brok model download`, then `brok index`                                                                                                                                                         |
+| A `.env`, key or secrets file is not in the results                                   | brok never indexes [files that hold credentials](/docs/configuration#index)                                                                  | Nothing to do                                                                                                                                                                                    |
+| An API route or a table is not found as one result                                    | The index was built before brok 0.16                                                                                                         | `brok index --rebuild`                                                                                                                                                                           |
+| `provider returned HTTP 429`, or "out of credit"                                      | The hosted model's quota or rate limit                                                                                                       | Wait, use `-p <provider>`, or set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)                                                                      |
+| Results from a linked workspace are missing                                           | The link is not indexed                                                                                                                      | `brok link list`, then `brok link sync <name>`                                                                                                                                                   |
+| Memories are not found                                                                | Memory is off                                                                                                                                | `brok config get memory`; `brok config set memory.enabled true`                                                                                                                                  |
+| A workspace search skips a member                                                     | It is not cloned or indexed yet, its directory is missing, or its index is unreadable                                                        | `brok workspace status`, then `brok workspace sync <id>` (for a member with a Brokspace of its own, `brok index` in it); see [Concepts](/docs/concepts#when-a-provider-or-member-is-unavailable) |
+| "index made with LanceDB, which this brok cannot read"                                | Made by brok 0.17 or earlier                                                                                                                 | `brok index --rebuild`; for what brok indexes itself, `brok workspace sync --rebuild` (members) or `brok link sync --rebuild` (links)                                                            |
+| `... is not started`, `not used`, `withheld` or `not read: you have not approved`     | The workspace asks for something you have not agreed to on this machine. Since brok 0.20.1 and 0.20.2 this includes setups you made yourself | [`brok trust`](/docs/configuration#where-your-keys-questions-and-files-may-go) lists it and asks; then `brok restart`                                                                            |
+| "another brok process is writing the index"                                           | `brok run` is indexing                                                                                                                       | Wait, or `brok stop` before `brok index --rebuild`                                                                                                                                               |
 
 ## Metrics
 
 brok records how long searches, answers and indexing take, and which
-commands failed, in `.brokspace/metrics/` (one JSON line per event, one file
+commands failed, in `metrics/` of the workspace state (`brok status` or `brok doctor` shows where; one JSON line per event, one file
 per month). They stay on your machine: nothing is sent anywhere.
 
 ```sh
@@ -103,7 +105,28 @@ Editors call `brok bug --json` (with `--title`, `--what-happened`,
 Security issues never go in a public issue: see the repository's security
 policy.
 
-## `.brokspace/` takes too much space
+## Where did the index, memory and logs of `.brokspace/` go?
+
+From brok 0.19 the project's `.brokspace/` keeps only its configuration (`brok.yml`, `skills/`, `local.yml`, `.gitignore`
+and an `id`). What brok generates on your machine is in `~/.brokspace/workspaces/<id>/` (`$BROKSPACE_HOME` changes the
+folder; the `id` file in the project says which one). `brok doctor` prints it, `brok logs` and `brok storage` show paths
+in it.
+
+A workspace of an older brok moves there by itself the first time a command runs, if no brok is running in it. If one
+is, the command says so and the workspace keeps working where it is: `brok stop`, then any command (or `brok migrate`;
+`brok migrate --dry-run` shows what moves). Things to know:
+
+- **Nothing is deleted before it is copied whole**, and a move that was interrupted is finished by the next command.
+- **Git keeps its folders**: a folder git tracks (a team that commits `shards/`), one your `.gitignore` opts in with
+  `!/memory/`, and the index when you chose Git LFS (`brok setup sync`) stay in `.brokspace/`.
+- **Mixed versions**: a brok older than 0.19 on a migrated project starts an empty state in `.brokspace/`. Update
+  everyone who uses the workspace; `BROKSPACE_NO_MIGRATE=1` keeps a workspace where it is meanwhile.
+- **A project you deleted** leaves its folder in `~/.brokspace/workspaces/`; it holds a `workspace.json` that names the
+  project, so you know what to remove.
+- **A read only home** (some containers and CI) cannot hold the state: point `BROKSPACE_HOME` at a writable folder, or
+  brok keeps the state in the project as before.
+
+## A workspace takes too much space
 
 Run `brok storage` (or `brok storage --json`). It shows the size of each kind of data and of each
 partition's index, the embedding models shared by your workspaces, and what looks left over:
@@ -116,6 +139,16 @@ partition's index, the embedding models shared by your workspaces, and what look
 The command only reads. Check a path before removing it, with brok stopped. To rebuild an index from
 scratch, use `brok index --rebuild`. Old versions kept inside a LanceDB store are not reported as
 left over.
+
+### An index made with LanceDB
+
+Releases before 0.18 made new indexes with LanceDB, and 0.18 and later builds do not include it. A brok
+without LanceDB that meets such an index says so and changes nothing; `brok search` still finds by words.
+To use it as it is, install a build that has it: `cargo install brok-cli --features lancedb` (needs `protoc`
+and a C++ toolchain; set `index.store: lancedb` to also make new indexes with it). To convert it, run
+`brok index --rebuild`: the index is made again in the built-in store, which embeds every file again (minutes
+to hours, depending on the size and the model). The built-in store searches exactly up to about 100 000
+chunks (15 000 source files); `brok status` says when an index is larger.
 
 Indexes created by brok 0.10 or earlier keep `float32` vectors, which take twice the space of the
 `float16` ones new indexes use. `brok index --rebuild` converts the index; it embeds every file again.

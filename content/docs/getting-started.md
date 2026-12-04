@@ -189,6 +189,11 @@ brok review                                   # AI review of your uncommitted ch
 git add -p && brok commit                     # commit message written from the staged diff
 ```
 
+**A repository that already has `.brokspace/`** (you cloned it) may ask to run a shard, to send a key or your
+questions to a server, or to read folders outside itself. None of that happens until you approve it: brok says
+what is waiting, and `brok trust` lists it and asks. See
+[Where your keys, questions and files may go](/docs/configuration#where-your-keys-questions-and-files-may-go).
+
 The first `ask`, `chat`, `review` or `commit` starts brok in the background.
 From then on the index follows you: saved files, commits, pulls and branch
 switches are picked up within seconds.
@@ -197,6 +202,7 @@ switches are picked up within seconds.
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | Start / stop the background service                                      | `brok start` / `brok stop`                                                     |
 | Restart it after editing `brok.yml`                                      | `brok restart`                                                                 |
+| Approve what a repository asks of your machine                           | `brok trust`, then `brok restart`                                              |
 | See what it is doing                                                     | `brok logs -f`                                                                 |
 | See what is indexed                                                      | `brok status`                                                                  |
 | Review only staged changes, or a branch                                  | `brok review --staged` / `brok review --base main`                             |
@@ -352,19 +358,20 @@ them when installing. Guide: [Shards](/docs/shards).
 
 Start with `brok doctor`: it checks everything and prints the fix.
 
-| Symptom                                         | Fix                                                                                                                                                                                                                                 |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `no answer from the agent`                      | Start your LLM (open Ollama / LM Studio), then `brok doctor`                                                                                                                                                                        |
-| `ollama ... is not installed`                   | `ollama pull <model>` as shown by `brok doctor`                                                                                                                                                                                     |
-| Answers take minutes                            | The model runs on your CPU. Normal for 7b on a laptop without a GPU (a review can take 3 to 5 minutes); for faster answers use 3b: `ollama pull qwen2.5-coder:3b`, then `brok setup llm --provider ollama --model qwen2.5-coder:3b` |
-| Search misses recent code                       | `brok status`; if the daemon is stopped, `brok start` catches up                                                                                                                                                                    |
-| `another brok process is writing the index`     | `brok` is running in the background and already indexes for you; skip `brok index`, or `brok stop` first                                                                                                                            |
-| Results come back as text only                  | The search model is missing: `brok model download`                                                                                                                                                                                  |
-| A `.env`, key or secrets file is not found      | On purpose: files that hold credentials are [never indexed](/docs/configuration#index)                                                                                                                                              |
-| `provider returned HTTP 429` or "out of credit" | Wait, pick another model (`-p`), or set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)                                                                                                   |
-| Agent does not show the brok tools              | `brok` must be on `PATH`; run `brok setup agents` and restart the agent                                                                                                                                                             |
-| Odd behavior after an upgrade                   | `brok restart`; if it persists, `brok index --rebuild`                                                                                                                                                                              |
-| Windows: errors about long paths                | Enable long paths (`brok doctor` shows the command) or use a shorter folder                                                                                                                                                         |
+| Symptom                                                                           | Fix                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no answer from the agent`                                                        | Start your LLM (open Ollama / LM Studio), then `brok doctor`                                                                                                                                                                        |
+| `ollama ... is not installed`                                                     | `ollama pull <model>` as shown by `brok doctor`                                                                                                                                                                                     |
+| Answers take minutes                                                              | The model runs on your CPU. Normal for 7b on a laptop without a GPU (a review can take 3 to 5 minutes); for faster answers use 3b: `ollama pull qwen2.5-coder:3b`, then `brok setup llm --provider ollama --model qwen2.5-coder:3b` |
+| Search misses recent code                                                         | `brok status`; if the daemon is stopped, `brok start` catches up                                                                                                                                                                    |
+| `another brok process is writing the index`                                       | `brok` is running in the background and already indexes for you; skip `brok index`, or `brok stop` first                                                                                                                            |
+| Results come back as text only                                                    | The search model is missing: `brok model download`                                                                                                                                                                                  |
+| A `.env`, key or secrets file is not found                                        | On purpose: files that hold credentials are [never indexed](/docs/configuration#index)                                                                                                                                              |
+| `provider returned HTTP 429` or "out of credit"                                   | Wait, pick another model (`-p`), or set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)                                                                                                   |
+| Agent does not show the brok tools                                                | `brok` must be on `PATH`; run `brok setup agents` and restart the agent                                                                                                                                                             |
+| `... is not started`, `not used`, `withheld` or `not read: you have not approved` | `brok trust` shows what is waiting; approve what you recognise, then `brok restart`                                                                                                                                                 |
+| Odd behavior after an upgrade                                                     | `brok restart`; if it persists, `brok index --rebuild`                                                                                                                                                                              |
+| Windows: errors about long paths                                                  | Enable long paths (`brok doctor` shows the command) or use a shorter folder                                                                                                                                                         |
 
 Still stuck? Run `brok logs -n 100` and ask in
 [Discussions](https://github.com/brokspace/brok/discussions), including the
@@ -413,6 +420,8 @@ brok stop                    # in each workspace where it runs
 
 Then delete:
 
+- `~/.brokspace` (the indexes, memories and logs of your workspaces: **memories not shared through git are
+  lost**);
 - the `.brokspace/` folder of each workspace (plus `.agents/skills`,
   `.claude/skills` and the MCP files if you no longer want them);
 - the shared model cache: `~/.cache/brokspace` (Linux),
