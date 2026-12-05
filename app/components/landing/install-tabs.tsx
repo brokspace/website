@@ -6,6 +6,7 @@ import { links } from '@/lib/shared';
 import { useLang, useMessages } from '@/lib/use-lang';
 import { Command } from './copy-button';
 
+/** Ways to install the optional brok CLI. The extension is installed from the editor. */
 const OPTIONS = [
   {
     id: 'unix',
@@ -18,14 +19,14 @@ const OPTIONS = [
     command: 'irm https://brokspace.org/install.ps1 | iex',
   },
   {
+    id: 'homebrew',
+    label: 'Homebrew',
+    command: 'brew install brokspace/brok/brok brokspace/brok/brok-agent',
+  },
+  {
     id: 'cargo',
     label: 'Cargo',
     command: 'cargo install brok-cli brok-agent',
-  },
-  {
-    id: 'vscode',
-    label: 'VS Code',
-    command: 'code --install-extension brokspace.brokspace',
   },
 ] as const;
 
@@ -60,14 +61,7 @@ export function InstallTabs() {
         <Command command={option.command} />
         <p className="mt-3 text-sm text-ink-400">
           {m[option.id]}{' '}
-          {option.id === 'vscode' ? (
-            <Link
-              to={localize(lang, '/docs/vscode')}
-              className="text-mist underline-offset-4 hover:text-snow hover:underline"
-            >
-              {m.vscodeLink}
-            </Link>
-          ) : option.id === 'windows' ? (
+          {option.id === 'windows' ? (
             <Link
               to={localize(lang, '/docs/getting-started#1-install-brok')}
               className="text-mist underline-offset-4 hover:text-snow hover:underline"

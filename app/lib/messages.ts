@@ -8,7 +8,7 @@ import type { Lang } from './i18n';
 const en = {
   meta: {
     description:
-      'The Meta Workspace for AI-powered software engineering. Connect your repositories, your LLM and your coding agents in one local-first workspace, without replacing the Git, editor and agents you already use.',
+      'Brokspace brings local-first code search, answers with sources, reviews and memory into VS Code, Cursor and Windsurf. Your repositories, your model and your coding agents in one workspace, on your machine.',
   },
   tagline: 'The Meta Workspace for AI-powered Software Engineering.',
   pitch: 'One workspace. Multiple repositories. Connected engineering intelligence.',
@@ -20,7 +20,12 @@ const en = {
     vscode: 'VS Code',
     hub: 'Hub',
     soon: 'Soon',
+    features: 'Features',
+    useCases: 'Use cases',
     getStarted: 'Get started',
+    learn: 'Cookbooks',
+    quickstarts: 'Quickstarts',
+    install: 'Install',
     language: 'Language',
   },
   stars: {
@@ -30,166 +35,238 @@ const en = {
   },
   hero: {
     badge: 'New',
-    announcement: 'Brokspace for VS Code: search, chat and review in your editor',
-    titleTop: 'Search all your repositories',
-    titleAccent: 'with one command.',
-    lead: 'Add the APIs your app calls and search them together: every result names its repository and file. That is a local-first Meta Workspace, next to your Git and editor.',
-    cta: 'Get started',
-  },
-  worksWith: {
-    title: 'Works with',
-    anyApi: 'any OpenAI-compatible API',
+    announcement: 'Extension 0.10: chat, history and settings in one side bar',
+    titleTop: 'Your workspace,',
+    titleAccent: 'understood.',
+    lead: 'Brokspace lives in your editor. Search every repository by meaning, ask questions answered by your own model with the code they come from, review your changes and keep the decisions that matter. Local-first, open source, no account.',
+    primary: 'Install for VS Code',
+    secondary: 'Cursor and Windsurf: Open VSX',
+    quickstart: 'Read the 5-minute quickstart',
+    caption:
+      'The Brokspace chat in VS Code: an answer with its context, activity and sources. Illustration with sample data.',
+    runsIn: 'Runs in',
+    available: 'Available',
+    optional: 'Optional',
+    soon: 'Coming soon',
+    cli: 'brok CLI',
+    desktop: 'Desktop app',
   },
   features: {
-    eyebrow: 'What it does',
-    title: 'Context, everywhere you work.',
-    lead: 'One local index of your code, shared by the terminal, VS Code, your LLM and every coding agent you use.',
-    search: {
-      title: 'Search that reads code like you do',
-      body: 'Functions, classes and doc sections are indexed whole, then found by meaning or by name: hybrid BM25 and semantic search over one repository, its submodules, or a folder full of them.',
+    eyebrow: 'Our features',
+    title: 'Everything your workspace knows, one shortcut away.',
+    lead: 'One local index of your code and your decisions, shared by the editor, the terminal and every coding agent you use.',
+    docs: 'Read the extension guide',
+    labels: {
+      editor: 'In the editor',
+      agents: 'For your agents',
+      build: 'Build on it',
+      local: 'Local-first',
     },
-    answers: {
-      title: 'Answers that cite their sources',
-      body: 'Ask Ollama, LM Studio or any OpenAI-compatible model about your workspace. Every answer lists the code it was built from.',
+    items: {
+      search: {
+        title: 'Search by meaning',
+        body: 'Functions, classes and doc sections are indexed whole and found by what they do or by their name, as you type.',
+      },
+      ask: {
+        title: 'Answers with sources',
+        body: 'Ask in the chat and get an answer from the model you chose, with links to the lines it used. Attach files, a selection or your changes.',
+      },
+      review: {
+        title: 'Reviews and commit messages',
+        body: 'A first-pass review of your uncommitted or staged changes, and a commit message written from the diff, right in Source Control.',
+      },
+      memory: {
+        title: 'Memory that lasts',
+        body: 'Save a decision or the selected code. Answers next week start from what you settled today, in the editor and in your agents.',
+      },
+      workspace: {
+        title: 'Several repositories, one workspace',
+        body: 'Link the API your app calls and the shared library, then search them together. Each hit names its repository.',
+      },
+      agents: {
+        title: 'Context for your coding agents',
+        body: 'Claude Code, Cursor, Copilot and Codex get Brokspace search and memory over MCP, plus 20 built-in skills.',
+      },
+      local: {
+        title: 'Your machine, your model',
+        body: 'The index stays on your machine. Use Ollama or LM Studio, or a hosted model only when you pick it.',
+      },
+      shards: {
+        title: 'Skills and shards',
+        body: 'Write a workflow in a SKILL.md, or a shard in any language that reacts to workspace events within the permissions it declares.',
+      },
     },
-    agents: {
-      title: 'Context for the agents you already use',
-      body: 'One command gives Claude Code, Cursor, Copilot and Codex a search tool over MCP, plus your skills.',
+    soonTitle: 'On the way',
+    soon: {
+      hub: {
+        title: 'Shard Hub',
+        body: 'A catalog of reviewed shards, skills and agents, with their permissions shown before you install.',
+      },
+      desktop: {
+        title: 'Brokspace Desktop',
+        body: 'Brokspace without an editor open, for Windows, macOS and Linux.',
+      },
+      floating: {
+        title: 'Floating app',
+        body: 'A small launcher that keeps search and chat one shortcut away, over any window.',
+      },
     },
-    review: {
-      title: 'Reviews and commit messages',
-      body: 'A first-pass review of your uncommitted, staged or branch changes, and the commit message written from the staged diff.',
-    },
-    skills: {
-      title: '20 skills, built in',
-      body: 'Proven workflows your LLM and your agents follow. Write your own in a SKILL.md and share it with your team.',
-    },
-    shards: {
-      title: 'Shards: your workspace, programmable',
-      body: 'Small programs in any language that react to workspace events on a local bus, each limited to the files, programs and network it declares up front. Start from the template, share them as git repositories.',
-    },
+    soonLabel: 'Coming soon',
   },
-  metaWorkspace: {
-    eyebrow: 'Meta Workspace',
-    titleTop: 'Several repositories.',
-    titleBottom: 'One workspace.',
-    lead: 'Register the repositories you work across, a frontend, the APIs it calls, the shared library, and search, ask and work across them. Each keeps its own Git history: it is not a monorepo, and Brokspace never writes inside them.',
-    legend: 'Status of each capability:',
-    available: 'Available',
-    planned: 'Planned',
-    items: [
-      {
-        status: 'available',
-        title: 'Members, not a monorepo',
-        body: 'Add local folders or Git URLs as members, with typed relationships such as consumes_api. Adopt it step by step: a workspace without members works exactly as before.',
+  useCases: {
+    eyebrow: 'Use cases',
+    title: 'See it work on real tasks.',
+    lead: 'Five things people do with Brokspace in their first hour. Pick one, then try the examples on your own code.',
+    examples: 'Try it with',
+    howTo: 'Step by step',
+    illustration: 'Illustration with sample data',
+    recording: 'Real recording',
+    tabs: 'Use cases',
+    items: {
+      search: {
+        tab: 'Find code',
+        title: 'Find the code that does it',
+        body: 'Describe what the code does, not what it is called. Brokspace searches functions, classes and docs by meaning and by name, as you type.',
+        examples: ['where do we refresh tokens', 'rate limit per tenant', 'how are emails queued'],
       },
-      {
-        status: 'available',
-        title: 'Search across repositories',
-        body: 'brok search --scope workspace, the MCP brok_search tool and your shards search every member, read only, through its own index or one the coordinating workspace keeps for it, and name the repository of each hit.',
+      ask: {
+        tab: 'Understand',
+        title: 'Understand unfamiliar code',
+        body: 'Ask how something works. The answer comes from your model, cites the files and lines it used, and lists every step it took.',
+        examples: [
+          'How does the refresh flow work?',
+          'Where is authentication handled?',
+          'What can make this return 401? (with the selection attached)',
+        ],
       },
-      {
-        status: 'available',
-        title: 'Git today, behind a contract',
-        body: 'Git is the built-in source-control provider and behaves as before. Source control sits behind a capability contract, so other systems can be added without changing the rest.',
+      across: {
+        tab: 'Across repositories',
+        title: 'Work across a frontend and its API',
+        body: 'Link the API your app calls, then search and ask across both. Every hit starts with the repository it comes from.',
+        examples: ['where does the web app call /auth/refresh', 'which handler validates the refresh token'],
       },
-      {
-        status: 'planned',
-        title: 'Engineering context and agent runtimes',
-        body: 'Providers that bring in context from other tools and run agents under permission boundaries are designed, not shipped. No third-party integration is available yet.',
+      review: {
+        tab: 'Review',
+        title: 'Review before you push',
+        body: 'Get a first-pass review of your staged changes, then let your model write the commit message from the diff. Read findings as questions, not verdicts.',
+        examples: ['/review staged', 'Write Commit Message, in the Source Control bar'],
       },
-    ],
-    docs: 'Read the concepts',
-  },
-  localFirst: {
-    eyebrow: 'Local-first',
-    titleTop: 'Nothing leaves your machine.',
-    titleBottom: 'Unless you say so.',
-    lead: 'Brokspace runs next to your code. Your repositories are never sent anywhere to be indexed, and answers come from the model you point it at.',
-    points: [
-      {
-        title: 'Indexed on your machine',
-        body: 'The index lives in your home folder, under ~/.brokspace. No account, no upload, works offline.',
+      memory: {
+        tab: 'Remember',
+        title: 'Keep decisions where answers find them',
+        body: 'Select code, press Ctrl+Alt+M and say why. Memories are plain Markdown, searched with your code and shared with your coding agents.',
+        examples: ['Ctrl+Alt+M on a selection', '/remember Profiles are cached for 5 minutes'],
       },
-      {
-        title: 'The model you choose',
-        body: 'A local model by default. A hosted one only when you pick it, even for a single question, and if you want, your local one answers when the hosted one runs out of quota.',
-      },
-      {
-        title: 'Always up to date',
-        body: 'Saves, commits, pulls and branch switches reach the index within seconds.',
-      },
-    ],
-  },
-  modes: {
-    eyebrow: 'CLI and VS Code',
-    title: 'One workspace. Two ways in.',
-    lead: 'Use brok in any terminal, then use the same workspace through the Brokspace extension in VS Code and compatible editors. They all use the same workspace: its configuration, index and memories.',
-    cliBody: 'Every feature, scriptable, with JSON output for your own tools.',
-    commands: {
-      search: 'find code by meaning or by name',
-      ask: 'an answer, with sources',
-      chat: 'follow-up questions',
-      review: 'review your changes',
-      commit: 'write the commit message',
-      skill: 'run a workflow',
-      shard: 'add an integration',
     },
-    gettingStarted: 'Getting started',
-    vscodeBody:
-      'Search, chat with the Brokspace agent, manage memories, links, skills and shards, review and commit without leaving the editor. Works in VS Code and compatible editors, in English and Portuguese.',
-    installExtension: 'Install the extension',
   },
   getStarted: {
     eyebrow: 'Get started',
-    title: 'From one repository to all of them.',
-    lead: 'About fifteen minutes from zero, including a local model. Search works right away, even without one.',
-    install: 'Install brok',
-    setup: 'Set up your workspace',
-    setupNote:
-      'Six guided steps: it picks a model that fits your machine, indexes your code and connects your coding agents. It asks before anything big.',
-    addRepository: 'Add a second repository',
-    addRepositoryNote:
-      'A local directory needs its own brok init. A Git URL works too: brok clones it, read only, and indexes it.',
-    searchAll: 'Search both',
-    searchAllNote: 'Every result from a member starts with its name.',
-    ask: 'Ask away',
-    askCommand: 'brok ask "how does the refresh flow work?"',
-    askNoteBefore: 'Or',
-    askNoteAfter: 'The index follows your edits from now on.',
+    title: 'From install to your first answer in five minutes.',
+    lead: 'Start in your editor. Brokspace sets up the rest and asks before anything big.',
+    steps: {
+      install: {
+        title: 'Install the extension',
+        body: 'From the VS Code Marketplace, or from Open VSX in Cursor, Windsurf and VSCodium.',
+      },
+      setup: {
+        title: 'Open a folder and set it up',
+        body: 'Follow the checklist in the Brokspace chat, or run Brokspace: Set Up Workspace. No brok yet? The extension offers to download it and checks it against its published SHA-256.',
+      },
+      model: {
+        title: 'Pick a model, if you want',
+        body: 'Ollama or LM Studio keep everything on your machine, and a hosted model works too. Search works without any model.',
+      },
+      use: {
+        title: 'Search and ask',
+        body: 'Search the workspace, or open the chat and ask your first question.',
+        search: 'Search',
+        chat: 'Chat',
+        mac: 'On macOS: Cmd+Shift+Option+F and Cmd+Shift+Option+B.',
+      },
+    },
+    marketplace: 'VS Code Marketplace',
+    openVsx: 'Open VSX',
+    quickstart: 'Read the full quickstart',
+    cli: {
+      eyebrow: 'Optional',
+      title: 'Prefer the terminal?',
+      body: 'The brok CLI does everything the extension does, scriptable, with JSON output. Both use the same workspace.',
+      link: 'The CLI in 15 minutes',
+    },
+    build: {
+      eyebrow: 'For developers',
+      title: 'Building an integration?',
+      body: 'Give coding agents Brokspace over MCP, script brok with --json, or write a shard that reacts to workspace events.',
+      agents: 'Connect coding agents',
+      shard: 'Write your first shard',
+      integrations: 'All integrations',
+    },
   },
   install: {
     tabs: 'Install options',
     unix: 'Installs brok and brok-agent and verifies their checksums.',
     windows: 'In PowerShell. Script blocked by IT? The getting started guide has a manual install.',
+    homebrew: 'macOS and Linux. Updated after each release, so it can be a version behind.',
     cargo: 'Needs a C compiler and protoc. Add --no-default-features for a text-search-only build.',
-    vscode:
-      'Install the extension from VS Code or with this command. It uses the brok already installed on your machine.',
-    vscodeLink: 'VS Code extension guide',
     manual: 'Manual install',
     releaseNotes: 'Release notes',
   },
-  openSource: {
-    title: 'Built in the open.',
-    lead: 'MIT or Apache-2.0, developed on GitHub. Star the project, open an issue, ask in Discussions, or build a shard.',
-    discuss: 'Join the discussion',
-    repos: {
-      brok: 'The CLI: index, search, ask, review, skills and shards.',
-      agent: 'The helper that tracks changes and talks to the LLM.',
-      sdk: 'Rust SDK and protocol for the event bus.',
-      shardTemplate: 'Start a new shard in minutes.',
-      vscode: 'Brokspace for VS Code, Cursor, Windsurf, Devin Desktop and VSCodium.',
-      example: 'A sample project to try Brokspace on.',
+  learn: {
+    eyebrow: 'Cookbooks and quickstarts',
+    title: 'Learn by doing.',
+    lead: 'Short guides that start in the editor and go as deep as you want, each with the commands to copy.',
+    docs: 'Read documentation',
+    quickstart: 'Quickstart',
+    cookbook: 'Cookbook',
+    minutes: (n: number) => `${n} min`,
+    read: 'Read',
+    items: {
+      editor: {
+        title: 'Brokspace in your editor',
+        body: 'Install the extension in VS Code, Cursor or Windsurf, set up a folder and ask your first question.',
+      },
+      agents: {
+        title: 'Give your coding agent context',
+        body: 'Connect Claude Code, Cursor, Copilot or Codex to Brokspace search and memory over MCP.',
+      },
+      localLlm: {
+        title: 'Run a local model',
+        body: 'Pick a model that fits your machine and serve it with Ollama or LM Studio.',
+      },
+      cli: {
+        title: 'The CLI in 15 minutes',
+        body: 'Install brok, set up a workspace and use search, ask, review and commit in the terminal.',
+      },
+      crossRepo: {
+        title: 'Search a frontend and its API together',
+        body: 'Link or add the repositories you work across and search all of them at once.',
+      },
+      review: {
+        title: 'Review and commit with your own model',
+        body: 'A first-pass review of your staged changes and a commit message from the diff.',
+      },
+      memory: {
+        title: 'Keep decisions and hand a workspace over',
+        body: 'Save decisions as memories, share them with the team and export a handover document.',
+      },
+      shard: {
+        title: 'Write your first shard',
+        body: 'Build a small program that reacts to workspace events and uses the index.',
+      },
     },
   },
   footer: {
     product: 'Product',
+    learn: 'Learn',
     build: 'Build',
     community: 'Community',
     docs: 'Docs',
-    gettingStarted: 'Getting started',
     vscode: 'VS Code extension',
     hub: 'Shard Hub',
+    cli: 'CLI',
+    quickstarts: 'Quickstarts',
+    cookbooks: 'Cookbooks',
+    localLlm: 'Local LLM',
     skills: 'Skills',
     shards: 'Shards',
     integrations: 'Integrations',
@@ -208,7 +285,7 @@ export type Messages = typeof en;
 const ptBr: Messages = {
   meta: {
     description:
-      'O Meta Workspace para Engenharia de Software com IA. Conecte seus repositórios, seu LLM e seus agentes de código em um workspace local-first, sem substituir o Git, o editor e os agentes que você já usa.',
+      'O Brokspace traz busca de código local-first, respostas com fontes, revisões e memória para o VS Code, o Cursor e o Windsurf. Seus repositórios, seu modelo e seus agentes de código em um só workspace, na sua máquina.',
   },
   tagline: 'O Meta Workspace para Engenharia de Software com IA.',
   pitch: 'Um workspace. Vários repositórios. Inteligência de engenharia conectada.',
@@ -220,7 +297,12 @@ const ptBr: Messages = {
     vscode: 'VS Code',
     hub: 'Hub',
     soon: 'Em breve',
+    features: 'Recursos',
+    useCases: 'Casos de uso',
     getStarted: 'Começar',
+    learn: 'Cookbooks',
+    quickstarts: 'Guias rápidos',
+    install: 'Instalar',
     language: 'Idioma',
   },
   stars: {
@@ -230,167 +312,243 @@ const ptBr: Messages = {
   },
   hero: {
     badge: 'Novo',
-    announcement: 'Brokspace para VS Code: busca, chat e revisão no editor',
-    titleTop: 'Busque em todos os seus repositórios',
-    titleAccent: 'com um comando.',
-    lead: 'Adicione as APIs que seu app chama e busque em todas juntas: cada resultado indica o repositório e o arquivo. Isso é um Meta Workspace local-first, ao lado do seu Git e editor.',
-    cta: 'Começar',
-  },
-  worksWith: {
-    title: 'Funciona com',
-    anyApi: 'qualquer API compatível com OpenAI',
+    announcement: 'Extensão 0.10: chat, histórico e configurações em uma barra lateral',
+    titleTop: 'Seu workspace,',
+    titleAccent: 'compreendido.',
+    lead: 'O Brokspace fica no seu editor. Busque em todos os repositórios pelo significado, faça perguntas respondidas pelo seu próprio modelo com o código de onde vieram, revise suas alterações e guarde as decisões que importam. Local-first, código aberto, sem conta.',
+    primary: 'Instalar no VS Code',
+    secondary: 'Cursor e Windsurf: Open VSX',
+    quickstart: 'Leia o guia rápido de 5 minutos',
+    caption:
+      'O chat do Brokspace no VS Code: uma resposta com contexto, atividade e fontes. Ilustração com dados de exemplo.',
+    runsIn: 'Funciona no',
+    available: 'Disponível',
+    optional: 'Opcional',
+    soon: 'Em breve',
+    cli: 'CLI brok',
+    desktop: 'App desktop',
   },
   features: {
-    eyebrow: 'O que ele faz',
-    title: 'Contexto, onde quer que você trabalhe.',
-    lead: 'Um único índice local do seu código, compartilhado pelo terminal, pelo VS Code, pelo seu LLM e por todos os agentes de código que você usa.',
-    search: {
-      title: 'Busca que lê código como você',
-      body: 'Funções, classes e seções de documentação são indexadas inteiras e encontradas pelo significado ou pelo nome: busca híbrida BM25 e semântica em um repositório, nos seus submódulos ou em uma pasta cheia deles.',
+    eyebrow: 'Nossos recursos',
+    title: 'Tudo o que seu workspace sabe, a um atalho de distância.',
+    lead: 'Um índice local do seu código e das suas decisões, compartilhado pelo editor, pelo terminal e por todos os agentes de código que você usa.',
+    docs: 'Leia o guia da extensão',
+    labels: {
+      editor: 'No editor',
+      agents: 'Para seus agentes',
+      build: 'Construa em cima',
+      local: 'Local-first',
     },
-    answers: {
-      title: 'Respostas que citam as fontes',
-      body: 'Pergunte ao Ollama, ao LM Studio ou a qualquer modelo compatível com OpenAI sobre o seu workspace. Toda resposta lista o código de onde veio.',
+    items: {
+      search: {
+        title: 'Busca pelo significado',
+        body: 'Funções, classes e seções de documentação são indexadas inteiras e encontradas pelo que fazem ou pelo nome, enquanto você digita.',
+      },
+      ask: {
+        title: 'Respostas com fontes',
+        body: 'Pergunte no chat e receba uma resposta do modelo que você escolheu, com links para as linhas usadas. Anexe arquivos, uma seleção ou suas alterações.',
+      },
+      review: {
+        title: 'Revisões e mensagens de commit',
+        body: 'Uma primeira revisão das suas alterações não commitadas ou preparadas, e a mensagem de commit escrita a partir do diff, direto no Source Control.',
+      },
+      memory: {
+        title: 'Memória que dura',
+        body: 'Salve uma decisão ou o código selecionado. As respostas da próxima semana partem do que você decidiu hoje, no editor e nos seus agentes.',
+      },
+      workspace: {
+        title: 'Vários repositórios, um workspace',
+        body: 'Vincule a API que seu app chama e a biblioteca compartilhada e busque em todos juntos. Cada resultado indica o repositório.',
+      },
+      agents: {
+        title: 'Contexto para seus agentes de código',
+        body: 'Claude Code, Cursor, Copilot e Codex ganham a busca e a memória do Brokspace via MCP, além de 20 skills incluídas.',
+      },
+      local: {
+        title: 'Sua máquina, seu modelo',
+        body: 'O índice fica na sua máquina. Use Ollama ou LM Studio, ou um modelo hospedado só quando você escolher.',
+      },
+      shards: {
+        title: 'Skills e shards',
+        body: 'Escreva um fluxo em um SKILL.md, ou um shard em qualquer linguagem que reage a eventos do workspace dentro das permissões que declara.',
+      },
     },
-    agents: {
-      title: 'Contexto para os agentes que você já usa',
-      body: 'Um comando dá ao Claude Code, Cursor, Copilot e Codex uma ferramenta de busca via MCP, além das suas skills.',
+    soonTitle: 'A caminho',
+    soon: {
+      hub: {
+        title: 'Shard Hub',
+        body: 'Um catálogo de shards, skills e agentes revisados, com as permissões mostradas antes de instalar.',
+      },
+      desktop: {
+        title: 'Brokspace Desktop',
+        body: 'O Brokspace sem um editor aberto, para Windows, macOS e Linux.',
+      },
+      floating: {
+        title: 'App flutuante',
+        body: 'Um pequeno lançador que deixa a busca e o chat a um atalho de distância, sobre qualquer janela.',
+      },
     },
-    review: {
-      title: 'Revisões e mensagens de commit',
-      body: 'Uma primeira revisão das suas alterações não commitadas, preparadas ou do branch, e a mensagem de commit escrita a partir do diff preparado.',
-    },
-    skills: {
-      title: '20 skills, já incluídas',
-      body: 'Fluxos de trabalho comprovados que seu LLM e seus agentes seguem. Escreva as suas em um SKILL.md e compartilhe com o time.',
-    },
-    shards: {
-      title: 'Shards: seu workspace, programável',
-      body: 'Pequenos programas em qualquer linguagem que reagem a eventos do workspace em um barramento local, cada um limitado aos arquivos, programas e rede que declara de antemão. Comece pelo template e compartilhe como repositórios git.',
-    },
+    soonLabel: 'Em breve',
   },
-  metaWorkspace: {
-    eyebrow: 'Meta Workspace',
-    titleTop: 'Vários repositórios.',
-    titleBottom: 'Um só workspace.',
-    lead: 'Registre os repositórios em que você trabalha, um frontend, as APIs que ele chama, a biblioteca compartilhada, e busque, pergunte e trabalhe entre eles. Cada um mantém seu próprio histórico Git: não é um monorepo, e o Brokspace nunca escreve dentro deles.',
-    legend: 'Status de cada recurso:',
-    available: 'Disponível',
-    planned: 'Planejado',
-    items: [
-      {
-        status: 'available',
-        title: 'Membros, não um monorepo',
-        body: 'Adicione pastas locais ou URLs Git como membros, com relações tipadas como consumes_api. Adote aos poucos: um workspace sem membros funciona exatamente como antes.',
+  useCases: {
+    eyebrow: 'Casos de uso',
+    title: 'Veja funcionando em tarefas reais.',
+    lead: 'Cinco coisas que as pessoas fazem com o Brokspace na primeira hora. Escolha uma e teste os exemplos no seu próprio código.',
+    examples: 'Experimente com',
+    howTo: 'Passo a passo',
+    illustration: 'Ilustração com dados de exemplo',
+    recording: 'Gravação real',
+    tabs: 'Casos de uso',
+    items: {
+      search: {
+        tab: 'Encontrar código',
+        title: 'Encontre o código que faz isso',
+        body: 'Descreva o que o código faz, não como ele se chama. O Brokspace busca funções, classes e documentação pelo significado e pelo nome, enquanto você digita.',
+        examples: [
+          'onde renovamos os tokens',
+          'limite de requisições por tenant',
+          'como os e-mails entram na fila',
+        ],
       },
-      {
-        status: 'available',
-        title: 'Busca entre repositórios',
-        body: 'brok search --scope workspace, a ferramenta MCP brok_search e seus shards buscam em cada membro, somente leitura, pelo índice dele ou por um que o workspace coordenador mantém para ele, e informam o repositório de cada resultado.',
+      ask: {
+        tab: 'Entender',
+        title: 'Entenda código desconhecido',
+        body: 'Pergunte como algo funciona. A resposta vem do seu modelo, cita os arquivos e linhas usados e lista cada passo que ele deu.',
+        examples: [
+          'Como funciona o fluxo de refresh?',
+          'Onde a autenticação é tratada?',
+          'O que pode fazer isto retornar 401? (com a seleção anexada)',
+        ],
       },
-      {
-        status: 'available',
-        title: 'Git hoje, atrás de um contrato',
-        body: 'O Git é o provedor de controle de versão embutido e se comporta como antes. O controle de versão fica atrás de um contrato de capacidades, para que outros sistemas possam ser adicionados sem mudar o resto.',
+      across: {
+        tab: 'Entre repositórios',
+        title: 'Trabalhe em um frontend e na API dele',
+        body: 'Vincule a API que seu app chama e busque e pergunte nos dois. Cada resultado começa com o repositório de onde veio.',
+        examples: ['onde o app web chama /auth/refresh', 'qual handler valida o refresh token'],
       },
-      {
-        status: 'planned',
-        title: 'Contexto de engenharia e agentes',
-        body: 'Provedores que trazem contexto de outras ferramentas e executam agentes com limites de permissão estão desenhados, não entregues. Nenhuma integração de terceiros está disponível ainda.',
+      review: {
+        tab: 'Revisar',
+        title: 'Revise antes do push',
+        body: 'Receba uma primeira revisão das alterações preparadas e deixe seu modelo escrever a mensagem de commit a partir do diff. Leia os achados como perguntas, não como veredictos.',
+        examples: ['/review staged', 'Write Commit Message, na barra do Source Control'],
       },
-    ],
-    docs: 'Leia os conceitos',
-  },
-  localFirst: {
-    eyebrow: 'Local-first',
-    titleTop: 'Nada sai da sua máquina.',
-    titleBottom: 'A menos que você queira.',
-    lead: 'O Brokspace roda ao lado do seu código. Seus repositórios nunca são enviados a lugar nenhum para indexação, e as respostas vêm do modelo que você escolher.',
-    points: [
-      {
-        title: 'Indexado na sua máquina',
-        body: 'O índice fica na sua pasta pessoal, em ~/.brokspace. Sem conta, sem upload, funciona offline.',
+      memory: {
+        tab: 'Lembrar',
+        title: 'Guarde decisões onde as respostas as encontram',
+        body: 'Selecione o código, aperte Ctrl+Alt+M e diga por quê. Memórias são Markdown simples, buscadas junto com o código e compartilhadas com seus agentes.',
+        examples: ['Ctrl+Alt+M em uma seleção', '/remember Perfis ficam em cache por 5 minutos'],
       },
-      {
-        title: 'O modelo que você escolhe',
-        body: 'Um modelo local por padrão. Um hospedado só quando você escolher, até para uma única pergunta. Se quiser, o seu modelo local responde quando a cota do hospedado acabar.',
-      },
-      {
-        title: 'Sempre atualizado',
-        body: 'Salvamentos, commits, pulls e trocas de branch chegam ao índice em segundos.',
-      },
-    ],
-  },
-  modes: {
-    eyebrow: 'CLI e VS Code',
-    title: 'Um workspace. Duas portas de entrada.',
-    lead: 'Use o brok em qualquer terminal, depois use o mesmo workspace pela extensão Brokspace no VS Code e em editores compatíveis. Todos usam o mesmo workspace: a configuração, o índice e as memórias.',
-    cliBody: 'Todos os recursos, scriptáveis, com saída JSON para as suas ferramentas.',
-    commands: {
-      search: 'encontre código pelo significado ou pelo nome',
-      ask: 'uma resposta, com fontes',
-      chat: 'perguntas de acompanhamento',
-      review: 'revise suas alterações',
-      commit: 'escreva a mensagem de commit',
-      skill: 'execute um fluxo de trabalho',
-      shard: 'adicione uma integração',
     },
-    gettingStarted: 'Primeiros passos',
-    vscodeBody:
-      'Busque, converse com o agente Brokspace, gerencie memórias, links, skills e shards, revise e faça commit sem sair do editor. Funciona no VS Code e em editores compatíveis, em português e inglês.',
-    installExtension: 'Instale a extensão',
   },
   getStarted: {
     eyebrow: 'Começar',
-    title: 'De um repositório a todos eles.',
-    lead: 'Cerca de quinze minutos do zero, incluindo um modelo local. A busca funciona na hora, mesmo sem ele.',
-    install: 'Instale o brok',
-    setup: 'Configure seu workspace',
-    setupNote:
-      'Seis passos guiados: ele escolhe um modelo adequado à sua máquina, indexa seu código e conecta seus agentes de código. Pergunta antes de qualquer coisa grande.',
-    addRepository: 'Adicione um segundo repositório',
-    addRepositoryNote:
-      'Um diretório local precisa do próprio brok init. Uma URL Git também serve: o brok clona, somente leitura, e indexa.',
-    searchAll: 'Busque nos dois',
-    searchAllNote: 'Todo resultado de um membro começa com o nome dele.',
-    ask: 'Pergunte',
-    askCommand: 'brok ask "como funciona o fluxo de refresh?"',
-    askNoteBefore: 'Ou',
-    askNoteAfter: 'A partir de agora, o índice acompanha suas edições.',
+    title: 'Da instalação à primeira resposta em cinco minutos.',
+    lead: 'Comece no seu editor. O Brokspace configura o resto e pergunta antes de qualquer coisa grande.',
+    steps: {
+      install: {
+        title: 'Instale a extensão',
+        body: 'Pelo VS Code Marketplace, ou pelo Open VSX no Cursor, no Windsurf e no VSCodium.',
+      },
+      setup: {
+        title: 'Abra uma pasta e configure',
+        body: 'Siga o checklist no chat do Brokspace, ou rode Brokspace: Set Up Workspace. Ainda sem o brok? A extensão oferece baixá-lo e confere o SHA-256 publicado.',
+      },
+      model: {
+        title: 'Escolha um modelo, se quiser',
+        body: 'Ollama ou LM Studio mantêm tudo na sua máquina, e um modelo hospedado também funciona. A busca funciona sem modelo nenhum.',
+      },
+      use: {
+        title: 'Busque e pergunte',
+        body: 'Busque no workspace, ou abra o chat e faça a primeira pergunta.',
+        search: 'Busca',
+        chat: 'Chat',
+        mac: 'No macOS: Cmd+Shift+Option+F e Cmd+Shift+Option+B.',
+      },
+    },
+    marketplace: 'VS Code Marketplace',
+    openVsx: 'Open VSX',
+    quickstart: 'Leia o guia rápido completo',
+    cli: {
+      eyebrow: 'Opcional',
+      title: 'Prefere o terminal?',
+      body: 'A CLI brok faz tudo o que a extensão faz, scriptável, com saída JSON. As duas usam o mesmo workspace.',
+      link: 'A CLI em 15 minutos',
+    },
+    build: {
+      eyebrow: 'Para desenvolvedores',
+      title: 'Construindo uma integração?',
+      body: 'Dê o Brokspace aos agentes de código via MCP, automatize o brok com --json, ou escreva um shard que reage a eventos do workspace.',
+      agents: 'Conecte agentes de código',
+      shard: 'Escreva seu primeiro shard',
+      integrations: 'Todas as integrações',
+    },
   },
   install: {
     tabs: 'Opções de instalação',
     unix: 'Instala o brok e o brok-agent e verifica os checksums.',
     windows: 'No PowerShell. Script bloqueado pela TI? O guia de primeiros passos tem uma instalação manual.',
+    homebrew: 'macOS e Linux. Atualizado depois de cada versão, então pode estar uma versão atrás.',
     cargo:
       'Precisa de um compilador C e do protoc. Use --no-default-features para uma versão só com busca textual.',
-    vscode:
-      'Instale a extensão pelo VS Code ou com este comando. Ela usa o brok já instalado na sua máquina.',
-    vscodeLink: 'Guia da extensão para VS Code',
     manual: 'Instalação manual',
     releaseNotes: 'Notas da versão',
   },
-  openSource: {
-    title: 'Feito em código aberto.',
-    lead: 'MIT ou Apache-2.0, desenvolvido no GitHub. Dê uma estrela, abra uma issue, pergunte nas Discussions ou crie um shard.',
-    discuss: 'Participe da conversa',
-    repos: {
-      brok: 'A CLI: índice, busca, perguntas, revisão, skills e shards.',
-      agent: 'O auxiliar que acompanha as alterações e conversa com o LLM.',
-      sdk: 'SDK em Rust e protocolo do barramento de eventos.',
-      shardTemplate: 'Comece um shard novo em minutos.',
-      vscode: 'Brokspace para VS Code, Cursor, Windsurf, Devin Desktop e VSCodium.',
-      example: 'Um projeto de exemplo para experimentar o Brokspace.',
+  learn: {
+    eyebrow: 'Cookbooks e guias rápidos',
+    title: 'Aprenda fazendo.',
+    lead: 'Guias curtos que começam no editor e vão tão fundo quanto você quiser, cada um com os comandos para copiar.',
+    docs: 'Ler a documentação',
+    quickstart: 'Guia rápido',
+    cookbook: 'Cookbook',
+    minutes: (n: number) => `${n} min`,
+    read: 'Ler',
+    items: {
+      editor: {
+        title: 'O Brokspace no seu editor',
+        body: 'Instale a extensão no VS Code, no Cursor ou no Windsurf, configure uma pasta e faça a primeira pergunta.',
+      },
+      agents: {
+        title: 'Dê contexto ao seu agente de código',
+        body: 'Conecte Claude Code, Cursor, Copilot ou Codex à busca e à memória do Brokspace via MCP.',
+      },
+      localLlm: {
+        title: 'Rode um modelo local',
+        body: 'Escolha um modelo que caiba na sua máquina e sirva com Ollama ou LM Studio.',
+      },
+      cli: {
+        title: 'A CLI em 15 minutos',
+        body: 'Instale o brok, configure um workspace e use search, ask, review e commit no terminal.',
+      },
+      crossRepo: {
+        title: 'Busque em um frontend e na API dele',
+        body: 'Vincule ou adicione os repositórios em que você trabalha e busque em todos de uma vez.',
+      },
+      review: {
+        title: 'Revise e faça commit com seu modelo',
+        body: 'Uma primeira revisão das alterações preparadas e uma mensagem de commit a partir do diff.',
+      },
+      memory: {
+        title: 'Guarde decisões e passe o workspace adiante',
+        body: 'Salve decisões como memórias, compartilhe com o time e exporte um documento de passagem.',
+      },
+      shard: {
+        title: 'Escreva seu primeiro shard',
+        body: 'Construa um pequeno programa que reage a eventos do workspace e usa o índice.',
+      },
     },
   },
   footer: {
     product: 'Produto',
+    learn: 'Aprender',
     build: 'Construir',
     community: 'Comunidade',
     docs: 'Docs',
-    gettingStarted: 'Primeiros passos',
     vscode: 'Extensão para VS Code',
     hub: 'Shard Hub',
+    cli: 'CLI',
+    quickstarts: 'Guias rápidos',
+    cookbooks: 'Cookbooks',
+    localLlm: 'LLM local',
     skills: 'Skills',
     shards: 'Shards',
     integrations: 'Integrações',
