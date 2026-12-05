@@ -25,6 +25,8 @@ export const links = {
   agent: 'https://github.com/brokspace/brok-agent',
   shardTemplate: 'https://github.com/brokspace/brok-shard-template',
   example: 'https://github.com/brokspace/example-nestjs',
+  marketplace: 'https://marketplace.visualstudio.com/items?itemName=brokspace.brokspace',
+  openVsx: 'https://open-vsx.org/extension/brokspace/brokspace',
 };
 
 /** Guides synced from brokspace/brok by scripts/sync-docs.mjs: edited there, not here. */
