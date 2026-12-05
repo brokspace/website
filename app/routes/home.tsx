@@ -27,6 +27,7 @@ import { Command } from '@/components/landing/copy-button';
 import { InstallTabs } from '@/components/landing/install-tabs';
 import { LanguageSwitch } from '@/components/landing/language-switch';
 import { AskScene } from '@/components/landing/mockups';
+import { Recording } from '@/components/landing/recording';
 import { UseCases } from '@/components/landing/use-cases';
 import { Logo, Mark } from '@/components/logo';
 import { cn } from '@/lib/cn';
@@ -263,7 +264,11 @@ function Hero() {
 
         <div className="mx-auto mt-12 max-w-5xl animate-rise [animation-delay:420ms]">
           <figure>
-            <AskScene />
+            <Recording
+              clip={{ name: 'hero-chat', alt: m.alt, width: 1440, height: 900 }}
+              className="shadow-[0_40px_120px_-40px_rgba(255,138,61,0.35)]"
+              fallback={<AskScene />}
+            />
             <figcaption className="mt-3 text-center text-xs text-ink-400">{m.caption}</figcaption>
           </figure>
         </div>

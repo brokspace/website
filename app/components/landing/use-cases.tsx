@@ -6,68 +6,81 @@ import { localize } from '@/lib/i18n';
 import type { Messages } from '@/lib/messages';
 import { useLang, useMessages } from '@/lib/use-lang';
 import { AcrossScene, AskScene, MemoryScene, ReviewScene, type Start } from './mockups';
+import { type Clip, Recording } from './recording';
 
 type Id = keyof Messages['useCases']['items'];
 
 /**
- * The use cases of the home page, in order. Each shows either a real
- * recording (`media`) or an animated illustration (`Scene`).
+ * The use cases of the home page, in order. Each shows either a recording of
+ * the extension (`clip`, files in public/media/, see `Recording`) or an
+ * animated illustration (`Scene`).
  *
- * To swap an illustration for a recording: put the file in public/media/
- * (an MP4 or WebM loop, or a GIF) and set `media`, for example
- * `media: { src: '/media/use-case-ask.mp4', alt: '...', width: 1280, height: 800 }`.
- * The `Scene` is then ignored and the caption says "Real recording".
+ * The recordings show the real extension in VS Code. Their answers come from
+ * a stand-in model with sample answers, so they are captioned as
+ * illustrations with sample data; set `real: true` only for a clip recorded
+ * with a real model.
  */
 const USE_CASES: {
   id: Id;
   docs: string;
-  media?: { src: string; alt: string; width: number; height: number };
+  clip?: Clip & { real?: boolean };
   Scene?: ComponentType<{ start?: Start }>;
 }[] = [
   {
     id: 'search',
     docs: '/docs/quickstarts/editor',
-    media: {
-      src: '/media/vscode-search.gif',
-      alt: 'Brokspace: Search in VS Code. A question is typed, results appear as you type, and picking one opens the matching lines.',
-      width: 1000,
-      height: 563,
+    clip: {
+      name: 'use-case-search',
+      alt: 'Brokspace: Search the Workspace in VS Code. "where do we refresh tokens" is typed, results appear as you type, and picking rotateRefreshToken opens its lines.',
+      width: 1440,
+      height: 900,
     },
   },
-  { id: 'ask', docs: '/docs/quickstarts/editor', Scene: AskScene },
-  { id: 'across', docs: '/docs/cookbooks/search-across-repositories', Scene: AcrossScene },
-  { id: 'review', docs: '/docs/cookbooks/review-and-commit', Scene: ReviewScene },
-  { id: 'memory', docs: '/docs/cookbooks/memory-and-handover', Scene: MemoryScene },
+  {
+    id: 'ask',
+    docs: '/docs/quickstarts/editor',
+    Scene: AskScene,
+    clip: {
+      name: 'use-case-ask',
+      alt: 'The Brokspace chat in the Secondary Side Bar of VS Code. The requireSession function is selected and attached with @selection, the question "What can make this return 401?" is answered with sources, and clicking a source opens its lines.',
+      width: 1440,
+      height: 900,
+    },
+  },
+  {
+    id: 'across',
+    docs: '/docs/cookbooks/search-across-repositories',
+    Scene: AcrossScene,
+    clip: {
+      name: 'use-case-across',
+      alt: 'In the larkspur-web workspace, Brokspace: Link a Workspace links ../larkspur-api. A search for "refresh the token on 401" then shows results from both repositories, and picking one from larkspur-api opens it.',
+      width: 1440,
+      height: 900,
+    },
+  },
+  {
+    id: 'review',
+    docs: '/docs/cookbooks/review-and-commit',
+    Scene: ReviewScene,
+    clip: {
+      name: 'use-case-review',
+      alt: '/review staged in the Brokspace chat lists findings on a staged change, then Write Commit Message in the Source Control bar fills in the commit message.',
+      width: 1440,
+      height: 900,
+    },
+  },
+  {
+    id: 'memory',
+    docs: '/docs/cookbooks/memory-and-handover',
+    Scene: MemoryScene,
+    clip: {
+      name: 'use-case-memory',
+      alt: 'Two lines of code are selected and Ctrl+Alt+M saves them as a shared decision. A later question about the profile cache is answered citing that memory.',
+      width: 1440,
+      height: 900,
+    },
+  },
 ];
-
-function Media({ src, alt, width, height }: { src: string; alt: string; width: number; height: number }) {
-  if (/\.(mp4|webm)$/.test(src)) {
-    return (
-      <video
-        src={src}
-        aria-label={alt}
-        width={width}
-        height={height}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="h-auto w-full rounded-xl border border-white/10"
-      />
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      loading="lazy"
-      decoding="async"
-      className="h-auto w-full rounded-xl border border-white/10 shadow-[0_40px_120px_-40px_rgba(255,138,61,0.35)]"
-    />
-  );
-}
 
 export function UseCases() {
   const lang = useLang();
@@ -137,14 +150,22 @@ export function UseCases() {
         </div>
 
         <figure key={`${current.id}-media`} className="min-w-0 animate-rise [animation-delay:80ms]">
-          {current.media ? <Media {...current.media} /> : Scene && <Scene start="begin" />}
+          {current.clip ? (
+            <Recording
+              clip={current.clip}
+              className="shadow-[0_40px_120px_-40px_rgba(255,138,61,0.35)]"
+              fallback={Scene && <Scene start="begin" />}
+            />
+          ) : (
+            Scene && <Scene start="begin" />
+          )}
           <figcaption className="mt-3 flex items-center gap-1.5 text-xs text-ink-400">
-            {current.media ? (
+            {current.clip ? (
               <Film className="size-3.5" aria-hidden="true" />
             ) : (
               <Sparkles className="size-3.5" aria-hidden="true" />
             )}
-            {current.media ? m.recording : m.illustration}
+            {current.clip?.real ? m.recording : current.clip ? m.sample : m.illustration}
           </figcaption>
         </figure>
       </div>

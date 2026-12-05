@@ -42,8 +42,9 @@ const en = {
     primary: 'Install for VS Code',
     secondary: 'Cursor and Windsurf: Open VSX',
     quickstart: 'Read the 5-minute quickstart',
+    alt: 'VS Code with the Brokspace chat in the Secondary Side Bar. The question "How does the refresh flow work?" is typed and answered step by step, citing src/auth files, and the answer ends with its sources.',
     caption:
-      'The Brokspace chat in VS Code: an answer with its context, activity and sources. Illustration with sample data.',
+      'The Brokspace chat in the Secondary Side Bar of VS Code: an answer with its activity and sources. Illustration with sample data: the real extension, answers from a stand-in model.',
     runsIn: 'Runs in',
     available: 'Available',
     optional: 'Optional',
@@ -120,6 +121,7 @@ const en = {
     examples: 'Try it with',
     howTo: 'Step by step',
     illustration: 'Illustration with sample data',
+    sample: 'Illustration with sample data: the real extension, answers from a stand-in model',
     recording: 'Real recording',
     tabs: 'Use cases',
     items: {
@@ -319,8 +321,9 @@ const ptBr: Messages = {
     primary: 'Instalar no VS Code',
     secondary: 'Cursor e Windsurf: Open VSX',
     quickstart: 'Leia o guia rápido de 5 minutos',
+    alt: 'VS Code com o chat do Brokspace na Barra Lateral Secundária. A pergunta "How does the refresh flow work?" é digitada e respondida passo a passo, citando arquivos de src/auth, e a resposta termina com as fontes.',
     caption:
-      'O chat do Brokspace no VS Code: uma resposta com contexto, atividade e fontes. Ilustração com dados de exemplo.',
+      'O chat do Brokspace na Barra Lateral Secundária do VS Code: uma resposta com a atividade e as fontes. Ilustração com dados de exemplo: a extensão real, respostas de um modelo substituto.',
     runsIn: 'Funciona no',
     available: 'Disponível',
     optional: 'Opcional',
@@ -397,6 +400,7 @@ const ptBr: Messages = {
     examples: 'Experimente com',
     howTo: 'Passo a passo',
     illustration: 'Ilustração com dados de exemplo',
+    sample: 'Ilustração com dados de exemplo: a extensão real, respostas de um modelo substituto',
     recording: 'Gravação real',
     tabs: 'Casos de uso',
     items: {
