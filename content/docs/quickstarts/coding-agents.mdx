@@ -1,0 +1,101 @@
+---
+title: Give your coding agent context
+description: Connect Claude Code, Cursor, VS Code with Copilot or Codex to Brokspace search and memory over MCP, with the built-in skills.
+---
+
+Your coding agent greps one repository at a time and forgets everything
+between sessions. Connected to Brokspace, it searches your index by meaning,
+across the repositories of your workspace, and reads and saves the same
+memories as your editor.
+
+**You need:** a folder set up with Brokspace (see
+[Brokspace in your editor](/docs/quickstarts/editor)) and `brok` on your
+`PATH`, because agents start `brok mcp` themselves. If the extension
+downloaded brok for you, it is in the extension's own folder and not on your
+`PATH`: install the CLI with
+[the install script, Homebrew or APT](/docs/getting-started#1-install-brok).
+`brok doctor` checks it.
+
+<Steps>
+<Step>
+
+### Connect your agents
+
+In the editor, run **Brokspace: Connect Coding Agents** from the Command
+Palette. Or, in a terminal in the workspace:
+
+```sh
+brok setup agents            # detects your agents and asks which to connect
+brok setup agents --dry-run  # only shows what it would write
+```
+
+For each agent it registers the Brokspace MCP server and exports the
+[skills](/docs/skills):
+
+| Agent             | Files written                                                       |
+| ----------------- | ------------------------------------------------------------------- |
+| Claude Code       | `.mcp.json`, `.claude/skills/`                                      |
+| Cursor            | `.cursor/mcp.json`, `.agents/skills/`                               |
+| VS Code / Copilot | `.vscode/mcp.json`, `.agents/skills/`                               |
+| Codex             | `.agents/skills/` (prints the MCP lines for `~/.codex/config.toml`) |
+
+Existing entries in those files are kept; only `brokspace` is added or
+updated. In VS Code, the extension also registers the MCP server for Copilot
+agent mode; **Integrations (MCP)** in the chat's Tools menu shows how it
+reaches your editor.
+
+</Step>
+<Step>
+
+### Restart the agent
+
+Restart the agent, or reload its MCP servers, so it starts `brok mcp`. It now
+has these tools:
+
+| Tool                 | What it does                                                                   |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `brok_search`        | Searches the index, the linked workspaces and the memories, returns whole functions and classes with `path:start-end` |
+| `brok_status`        | What is indexed and linked, and whether brok is running                         |
+| `brok_memory_save`   | Saves a decision, fact, note or handoff for later sessions                     |
+| `brok_memory_search` | Searches the memories                                                          |
+| `brok_memory_recent` | The latest memories, to catch up at the start of a task                       |
+
+</Step>
+<Step>
+
+### Try it
+
+In your agent, start with `/ask-brok` and describe what you want to do, or
+ask something that needs the whole workspace:
+
+```text
+/ask-brok where do we refresh tokens, and which services call it?
+```
+
+The agent calls `brok_search` before it greps, and cites `path:start-end`
+ranges you can open. Ask it to remember a decision and it saves a memory
+your editor shows too.
+
+</Step>
+<Step>
+
+### Share it with your team
+
+Commit the generated files (`.mcp.json`, `.cursor/mcp.json`,
+`.vscode/mcp.json`, `.claude/skills/`, `.agents/skills/`). Everyone who
+clones the repository and has brok installed gets the same setup. See
+[Share one setup with your team](/docs/cookbooks/team-setup).
+
+</Step>
+</Steps>
+
+## Keep it current
+
+After `brok upgrade`, run `brok skill export` (or **Brokspace: Export Skills
+to Coding Agents**) so your agents get the updated built-in skills.
+
+## Go further
+
+- [Integrations](/docs/integrations): every integration and its setup.
+- [Skills](/docs/skills): the 20 built-in workflows and how to write your own.
+- [Memory and linked workspaces](/docs/memory): where memories live and who sees them.

@@ -1,0 +1,54 @@
+---
+title: Review and commit with your own model
+description: Get a first-pass review of your staged changes, then let your model write the commit message from the diff, in the editor or the terminal.
+---
+
+Before you push, ask your model to read the change, then let it draft the
+commit message from what you actually staged. Both run on the model you
+configured: with Ollama or LM Studio, your code stays on your machine.
+
+**You need:** a folder set up with Brokspace and a model (see
+[Pick a model](/docs/quickstarts/editor#pick-a-model-optional)). Reviews and
+commit messages are much better with a 7b model or larger.
+
+## In the editor
+
+1. Stage what you want to commit in **Source Control**.
+2. In the Brokspace chat, type `/review staged`, or run **Brokspace: Review
+   Staged Changes**. **Review Uncommitted Changes** reads everything not yet
+   committed instead.
+3. Read the findings and fix what is real. Ask follow-up questions in the
+   same chat.
+4. Click **Write Commit Message** (the sparkle icon in the Source Control
+   title bar). The message box fills in from the staged changes; edit it and
+   commit as usual.
+
+## In a terminal
+
+```sh
+brok review --staged          # only what is staged
+brok review                   # everything uncommitted
+brok review --base main       # the whole branch against main
+git add -p && brok commit     # write the message from the staged diff, then commit
+brok commit --print           # only print the message
+```
+
+For one review you want to rely on, use a larger or hosted model for that run
+only: `brok review -p anthropic` (the provider name from your `brok.yml`).
+
+## Read findings as questions
+
+With a local 7b model, a review is a quick first pass: it catches slips you
+would rather not push, and it also gets things wrong. Treat each finding as a
+question to check, not a verdict. Without a GPU, a 7b model can take a few
+minutes per review; a 3b model is faster and weaker.
+
+## Make it a habit
+
+- Run your project's checks with the review: set them up under
+  [`validation`](/docs/configuration#validation), then `brok verify`.
+- Review matching files automatically on change with the agent's `review`
+  setting, for example only `src/api/**` (see
+  [Configure](/docs/getting-started#6-configure)).
+- The `code-review` skill gives your coding agent the same checklist
+  ([Skills](/docs/skills)).
