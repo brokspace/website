@@ -1,0 +1,69 @@
+---
+title: Keep decisions and hand a workspace over
+description: Save decisions as memories that answers and agents find, share them with your team, and export a handover document for the next engineer.
+---
+
+The reason behind a cache timeout or a retry rule usually lives in someone's
+head. A Brokspace memory is a short Markdown note, searched with your code, so
+next week's answer starts from what you settled today, in the editor, the
+terminal and your coding agents.
+
+## Save a decision
+
+**In the editor:** select the code it is about and press `Ctrl+Alt+M`
+(`Cmd+Alt+M` on macOS), or run **Brokspace: Remember…** without a selection.
+Write one line, such as `Profiles are cached for 5 minutes`, then pick:
+
+- **what it is:** a note, a decision, a fact or a handoff;
+- **who it is for:** private (only you, this workspace), shared (your team,
+  through Git) or global (you, in every workspace).
+
+In the chat, `/remember Profiles are cached for 5 minutes` saves a note in one step, and
+**Memory** in the Brokspace side bar lists, searches and forgets memories.
+
+**In a terminal:**
+
+```sh
+brok memory add "Profiles are cached for 5 minutes" --kind decision --scope shared \
+  --body "loadProfile goes through Redis; invalidate on profile updates."
+brok memory search "cache"
+```
+
+## Let answers use it
+
+Ask in the chat: `How long are profiles cached?` The answer can cite the
+memory next to the code. Your coding agents read the same memories with
+`brok_memory_search` and `brok_memory_recent`, and save their own with
+`brok_memory_save` ([Give your coding agent context](/docs/quickstarts/coding-agents)).
+
+## Share it with your team
+
+Shared memories are files in `.brokspace-memory/` at the root of the
+workspace. Commit the folder and everyone who clones the repository gets
+them. Private memories stay in your Brokspace folder and are ignored by Git.
+
+## Hand the workspace over
+
+When someone takes over, give them the shared knowledge in one document:
+
+- **In the editor:** run **Brokspace: Export Handover Document** (brok 0.15
+  or newer). It opens as an unsaved Markdown document, so you read it before
+  deciding where it goes.
+- **In a terminal:**
+
+  ```sh
+  brok workspace export -o HANDOVER.md
+  ```
+
+It lists the members and their relationships, the linked workspaces, the
+shared memories, the workspace's own skills and the installed shards with the
+permissions they declare. Private memories need `--include-private`, global
+ones `--include-global`; chat sessions and source code are never included.
+Secrets that brok recognizes are masked, but read the document before you
+share it.
+
+## Go further
+
+- [Memory and linked workspaces](/docs/memory): scopes, kinds and isolated workspaces.
+- [Obsidian: memory and second brain](/docs/obsidian): keep memories in your vault.
+- [Meta Workspace](/docs/meta-workspace#handing-a-workspace-over): every option of the export.

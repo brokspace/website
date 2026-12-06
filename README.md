@@ -22,25 +22,26 @@ pnpm build && pnpm start   # production build (build/client), http://localhost:4
 
 ## Where things are
 
-| Path                      | What                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------ |
-| `app/routes/home.tsx`     | The landing page                                                                                 |
-| `app/components/landing/` | Terminal demo, install tabs, copy buttons                                                        |
-| `app/components/logo.tsx` | The mark and logo, adapting to light and dark                                                    |
-| `app/app.css`             | Brand tokens and the Fumadocs theme (from [brokspace/brand](https://github.com/brokspace/brand)) |
-| `app/lib/github.ts`       | GitHub stars: fetched when the page is rendered, refreshed in the browser                        |
-| `app/routes/install.ts`   | `brokspace.org/install.sh` and `/install.ps1`, redirects to the scripts in brokspace/brok        |
-| `app/routes/og.docs.tsx`  | Open Graph images for docs pages                                                                 |
-| `content/docs/`           | The documentation (MDX and Markdown); order and sections in `meta.json`                          |
-| `public/`                 | Favicons, social image and brand SVGs                                                            |
-| `app/lib/i18n.ts`         | Languages, URL helpers (`localize`, `switchLang`)                                                |
-| `app/lib/messages.ts`     | Every landing and site string in English and Portuguese, plus Fumadocs UI strings in Portuguese  |
+| Path                      | What                                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `app/routes/home.tsx`     | The landing page                                                                                      |
+| `app/components/landing/` | Use cases and their animated mockups (`use-cases.tsx`, `mockups.tsx`), CLI install tabs, copy buttons |
+| `app/components/logo.tsx` | The mark and logo, adapting to light and dark                                                         |
+| `app/app.css`             | Brand tokens and the Fumadocs theme (from [brokspace/brand](https://github.com/brokspace/brand))      |
+| `app/lib/github.ts`       | GitHub stars: fetched when the page is rendered, refreshed in the browser                             |
+| `app/routes/install.ts`   | `brokspace.org/install.sh` and `/install.ps1`, redirects to the scripts in brokspace/brok             |
+| `app/routes/og.docs.tsx`  | Open Graph images for docs pages                                                                      |
+| `content/docs/`           | The documentation (MDX and Markdown); order and sections in `meta.json`                               |
+| `public/`                 | Favicons, social image and brand SVGs; recordings of the extension in `public/media/`                 |
+| `app/lib/i18n.ts`         | Languages, URL helpers (`localize`, `switchLang`)                                                     |
+| `app/lib/messages.ts`     | Every landing and site string in English and Portuguese, plus Fumadocs UI strings in Portuguese       |
 
 ## Documentation
 
 Two kinds of pages live in `content/docs/`:
 
-- **Site pages** (`index.mdx`, `vscode.mdx`, `hub.mdx`): edit them here.
+- **Site pages** (`index.mdx`, `vscode.mdx`, `hub.mdx`, and the quickstarts and
+  cookbooks in `quickstarts/` and `cookbooks/`): edit them here.
 - **CLI guides** (`getting-started.md`, `local-llm.md`, `skills.md`,
   `shards.md`, `integrations.md`, `memory.md`, `obsidian.md`, `configuration.md`,
   `architecture.md` and the rest listed in `scripts/sync-docs.mjs`):

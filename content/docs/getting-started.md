@@ -4,7 +4,7 @@ title: "Getting started with Brokspace"
 description: "From zero to a productive workspace in about 15 minutes."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/getting-started.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/getting-started.md by scripts/sync-docs.mjs. Edit it there. -->
 
 From zero to a productive workspace in about 15 minutes. Each step is short;
 skip what you do not need.
@@ -198,23 +198,25 @@ The first `ask`, `chat`, `review` or `commit` starts brok in the background.
 From then on the index follows you: saved files, commits, pulls and branch
 switches are picked up within seconds.
 
-| You want to...                                                           | Run                                                                            |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Start / stop the background service                                      | `brok start` / `brok stop`                                                     |
-| Restart it after editing `brok.yml`                                      | `brok restart`                                                                 |
-| Approve what a repository asks of your machine                           | `brok trust`, then `brok restart`                                              |
-| See what it is doing                                                     | `brok logs -f`                                                                 |
-| See what is indexed                                                      | `brok status`                                                                  |
-| Review only staged changes, or a branch                                  | `brok review --staged` / `brok review --base main`                             |
-| Run the project's checks ([set them up](/docs/configuration#validation)) | `brok verify`                                                                  |
-| Just print a commit message                                              | `brok commit --print`                                                          |
-| Use a different model for one question                                   | `brok ask -p anthropic "..."`                                                  |
-| Show whole results, or JSON for scripts                                  | `brok search "..." --full` / `--json`                                          |
-| Rebuild the index from scratch                                           | `brok index --rebuild`                                                         |
-| Search several repositories together                                     | [Meta Workspace](/docs/meta-workspace): `brok workspace add <path or git URL>` |
-| Keep a client's work apart from the rest                                 | [`brok isolate`](/docs/memory#isolated-workspaces)                             |
-| Hand a workspace over to someone                                         | [`brok workspace export`](/docs/meta-workspace#handing-a-workspace-over)       |
-| Tab completion                                                           | `brok completions bash >> ~/.bashrc` (also zsh, fish, powershell)              |
+| You want to...                                                           | Run                                                                                                                                                    |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Start / stop the background service                                      | `brok start` / `brok stop`                                                                                                                             |
+| Restart it after editing `brok.yml`                                      | `brok restart`                                                                                                                                         |
+| Approve what a repository asks of your machine                           | `brok trust`, then `brok restart`                                                                                                                      |
+| See what it is doing                                                     | `brok logs -f`                                                                                                                                         |
+| See what is indexed                                                      | `brok status`                                                                                                                                          |
+| Review only staged changes, or a branch                                  | `brok review --staged` / `brok review --base main`                                                                                                     |
+| Review without a model: a report for people, scripts or CI               | `brok review --report --format markdown` ([details](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md#running-a-review))   |
+| The same report, plus your model's findings as hypotheses                | `brok review --report --with-model` ([what is sent where](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md#model-review)) |
+| Run the project's checks ([set them up](/docs/configuration#validation)) | `brok verify`                                                                                                                                          |
+| Just print a commit message                                              | `brok commit --print`                                                                                                                                  |
+| Use a different model for one question                                   | `brok ask -p anthropic "..."`                                                                                                                          |
+| Show whole results, or JSON for scripts                                  | `brok search "..." --full` / `--json`                                                                                                                  |
+| Rebuild the index from scratch                                           | `brok index --rebuild`                                                                                                                                 |
+| Search several repositories together                                     | [Meta Workspace](/docs/meta-workspace): `brok workspace add <path or git URL>`                                                                         |
+| Keep a client's work apart from the rest                                 | [`brok isolate`](/docs/memory#isolated-workspaces)                                                                                                     |
+| Hand a workspace over to someone                                         | [`brok workspace export`](/docs/meta-workspace#handing-a-workspace-over)                                                                               |
+| Tab completion                                                           | `brok completions bash >> ~/.bashrc` (also zsh, fish, powershell)                                                                                      |
 
 **About AI reviews.** With a local 7b model, `brok review` is a quick first
 pass: it catches slips you would rather not push, but it also gets things
@@ -310,7 +312,7 @@ are removed from the context before anything is sent to an LLM.
 ## 7. Skills
 
 A skill is a small, reusable workflow for AI: a `SKILL.md` file with
-instructions. Brokspace ships 20 of them.
+instructions. Brokspace ships 23 of them.
 
 ```sh
 brok skill list                                    # what is available

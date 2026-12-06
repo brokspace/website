@@ -3,28 +3,48 @@ title: Introduction
 description: Brokspace makes any development workspace searchable and agent-ready, on your machine.
 ---
 
-Brokspace (`brok`) indexes your code (one repository, its submodules, or a
-whole folder of repositories) into a local hybrid search engine, connects it
-to the LLM you choose, and plugs it into the coding agents you already use.
-Nothing leaves your machine unless you choose a hosted model.
+Brokspace indexes your code (one repository, its submodules, or a whole
+folder of repositories) into a local hybrid search engine, connects it to the
+LLM you choose, and plugs it into the coding agents you already use. Nothing
+leaves your machine unless you choose a hosted model.
 
-## Two ways to use it
+## Start in your editor
+
+The Brokspace extension is the main way to use Brokspace. It runs in VS Code
+and installs in Cursor, Windsurf and VSCodium from Open VSX, and it sets up
+everything else for you.
 
 <Cards>
-  <Card title="CLI mode: brok" href="/docs/getting-started">
-    In any terminal and any editor. `brok search`, `ask`, `chat`, `review`,
-    `commit`, skills and shards. Your coding agents get the `brok_search`
-    tool through MCP.
+  <Card title="Quickstart: Brokspace in your editor" href="/docs/quickstarts/editor">
+    Install the extension, set up a folder and ask your first question, in
+    about five minutes.
   </Card>
-  <Card title="VS Code: Brokspace extension" href="/docs/vscode">
-    Use Brokspace in VS Code, with search, chat, reviews, commit messages,
-    memories, skills and shards in the editor. Editors based on VS Code can
-    install it too (see the compatibility note).
+  <Card title="The VS Code extension" href="/docs/vscode">
+    Search, chat, reviews, commit messages, memories, skills and shards in the
+    editor: every screen and command.
   </Card>
 </Cards>
 
-Both use the same workspace (its `.brokspace/brok.yml`, index and memories),
-so your terminal, editor and coding agents stay in sync.
+## Or use the CLI
+
+The `brok` CLI is optional. Use it when you prefer a terminal-only workflow,
+in scripts and CI with JSON output, or to build integrations. It uses the same
+workspace as the extension (its `.brokspace/brok.yml`, index and memories), so
+your terminal, editor and coding agents stay in sync.
+
+<Cards>
+  <Card title="Getting started with the CLI" href="/docs/getting-started">
+    `brok search`, `ask`, `chat`, `review`, `commit`, skills and shards, in
+    about 15 minutes.
+  </Card>
+  <Card title="Give your coding agent context" href="/docs/quickstarts/coding-agents">
+    Brokspace search and memory in Claude Code, Cursor, Copilot and Codex
+    over MCP.
+  </Card>
+</Cards>
+
+Coming soon: the [Shard Hub](/docs/hub), Brokspace Desktop and a floating
+app that keeps search and chat one shortcut away.
 
 ## What you get
 
@@ -38,11 +58,11 @@ so your terminal, editor and coding agents stay in sync.
 - **Shards:** small programs that react to your workspace through a local,
   permissioned event bus.
 
-## Start
+## Learn more
 
 <Cards>
-  <Card title="Getting started" href="/docs/getting-started">
-    Install, set up your first workspace, use it every day: about 15 minutes.
+  <Card title="Cookbooks" href="/docs/cookbooks">
+    Recipes for real tasks: several repositories, reviews, memory, team setup.
   </Card>
   <Card title="Local LLM" href="/docs/local-llm">
     Pick a model that fits your machine and run it with Ollama or LM Studio.

@@ -4,7 +4,7 @@ title: "Shards"
 description: "Shards are small programs that react to workspace events."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/shards.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/shards.md by scripts/sync-docs.mjs. Edit it there. -->
 
 Shards are small programs that react to workspace events. Each one is a
 separate process connected to the `brok run` event bus, restricted to the
@@ -213,7 +213,7 @@ the environment variables passed, the topics it may use, whether it declared net
 leaves your machine. The file rotates at 1 MB, three earlier ones are kept, and Git ignores the folder.
 
 It does **not** record which files a shard read or what it connected to: brok does not enforce those
-permissions ([ADR 0004](https://github.com/brokspace/brok/blob/main/docs/adr/0004-advisory-filesystem-and-network-sandbox.md)), so it cannot know. It is a
+permissions ([ADR 0004](https://github.com/brokspace/brok/blob/staging/docs/adr/0004-advisory-filesystem-and-network-sandbox.md)), so it cannot know. It is a
 debugging aid, not tamper-evident proof: anything running as you can change it.
 
 ## Security

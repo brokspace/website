@@ -1,0 +1,87 @@
+---
+title: Search a frontend and its API together
+description: Link or add the repositories you work across, then search and ask across all of them, with each result naming its repository.
+---
+
+Your web app calls an API that lives in another repository, and both use a
+shared library. This recipe makes one search cover the three, without
+turning them into a monorepo: each keeps its own Git history, and Brokspace
+never writes inside them.
+
+There are two ways to connect repositories. Pick one:
+
+| | Linked workspaces | Meta Workspace members |
+|---|---|---|
+| Best for | "My service also depends on that one" | A set of repositories you work across as one |
+| Set up from | The editor (**Link a Workspace…**) or `brok link add` | `brok workspace add` |
+| Relationships | No | Typed between members, such as `uses_library` |
+| Handover document | No | Yes, `brok workspace export` |
+
+Details of both: [Memory and linked workspaces](/docs/memory#linked-workspaces)
+and [Meta Workspace](/docs/meta-workspace).
+
+## In the editor: link a workspace
+
+1. Open the web app's folder, set up with Brokspace.
+2. Run **Brokspace: Link a Workspace…**. It opens the linked workspaces in
+   Brokspace's settings.
+3. Add the API: a local folder (`../acme-api`) or a Git URL. A Git URL is
+   cloned read only and indexed by Brokspace.
+4. Search with `Ctrl+Alt+F`: `where does the web app call /auth/refresh`.
+   Results now come from both.
+
+**Brokspace: Sync Linked Workspaces** pulls Git links and re-indexes them.
+
+## In a terminal: a Meta Workspace
+
+Run this in the repository that coordinates the others, here the web app:
+
+```sh
+cd ~/code/acme-web
+brok workspace discover                       # repositories next to it that are not members yet
+brok workspace add ../acme-api -d "Public API"
+brok workspace add ../shared-lib
+brok workspace relate acme-api uses_library shared-lib
+brok workspace status
+```
+
+A member with its own Brokspace (its own `brok init`) is searched through its
+own index; a plain directory is indexed by the coordinating workspace, read
+only. A Git URL works too:
+
+```sh
+brok workspace add https://github.com/acme/payment-api.git --id payments
+brok workspace sync payments                  # pull and re-index later
+```
+
+Then search all members:
+
+```sh
+brok search --scope workspace "where do we refresh tokens"
+```
+
+Every hit from a member starts with its id, such as
+`acme-api:src/auth/auth.controller.ts`. In the editor, a **Meta Workspace**
+view lists the members, whether each is searched and how they relate.
+
+## Ask across them
+
+The chat and `brok ask` use the same search, so a question can draw on every
+repository:
+
+```text
+Which handler validates the refresh token, and where does the web app call it?
+```
+
+Your coding agents get the same scope through `brok_search`
+([Give your coding agent context](/docs/quickstarts/coding-agents)).
+
+## Good to know
+
+- Registering a repository is read only: Brokspace never writes inside a
+  member or a link.
+- Configuration is not merged: each member keeps its own `brok.yml`.
+- What a cloned repository asks of your machine waits for your approval
+  (`brok trust`).
+- Review across repositories does not exist yet; see
+  [Status](/docs/meta-workspace#status).
