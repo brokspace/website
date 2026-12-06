@@ -1,0 +1,75 @@
+---
+title: Revisando alterações
+description: Revise uma alteração no editor ou no terminal, com um relatório determinístico que não envia nada a lugar nenhum, e seu próprio modelo só quando você pedir.
+---
+
+O Brokspace revisa uma alteração de duas formas, e você escolhe até onde seu código vai.
+
+- **O relatório de revisão** (`brok review --report`) roda analisadores determinísticos sobre o diff:
+  quais arquivos mudaram e por que alguns são ignorados, quais definições a alteração toca, valores que
+  parecem segredos, código alterado sem teste por perto e, se quiser, as verificações do projeto. Sem
+  modelo, sem rede, sem credenciais: nada sai da sua máquina. Gera JSON, Markdown ou SARIF, para pessoas,
+  scripts e CI.
+- **Uma revisão por modelo** acrescenta a opinião do seu modelo. No editor é `/review`; no terminal,
+  `brok review` ou `brok review --report --with-model`.
+
+<Callout title="Novo no brok 0.22">
+  `brok review --report`, `--with-model` e o contexto da revisão estão no branch `staging` do brok e
+  saem na próxima versão (depois da 0.21.0). O formato completo está em
+  [the review report](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md) (em inglês).
+</Callout>
+
+## No editor
+
+Prepare (stage) o que quer revisar e digite `/review staged` no chat do Brokspace, ou execute
+**Brokspace: Review Staged Changes**. **Review Uncommitted Changes** lê tudo o que ainda não foi commitado.
+É uma revisão por modelo: precisa de um modelo e do shard `brok-agent`. Veja
+[Review and commit](/pt-br/docs/cookbooks/review-and-commit).
+
+## No terminal
+
+```sh
+brok review --report                              # alterações não commitadas, JSON na saída
+brok review --report review.md --format markdown  # em um arquivo, para pessoas
+brok review --staged --report --format sarif      # o que está preparado, SARIF 2.1.0
+brok review --base main --head feature --report   # main...feature, lido dos objetos do git
+brok review --report --verify default --yes       # também roda um perfil de validação (CI)
+brok review --report --with-model                 # também pergunta ao seu modelo, pelo brok-agent
+```
+
+| Opção | Significado |
+|---|---|
+| `--report [ARQUIVO]` | Grava o relatório em `ARQUIVO`, ou na saída padrão. |
+| `--format json\|markdown\|sarif` | `json` (padrão), ou um mapeamento dele. |
+| `--staged` / `--base <rev>` / `--head <rev>` | O que revisar. Com `--head`, os arquivos são lidos dos objetos do git; nada é feito checkout. |
+| `--fail-on note\|warning\|error` | A menor severidade que faz a execução falhar (padrão `error`). |
+| `--verify <perfil>` | Também roda um perfil de [validação](/pt-br/docs/configuration#validation), com as regras de aprovação do `brok verify`. |
+| `--with-model` | Também pede achados a um modelo ([abaixo](#o-que-é-enviado-e-para-onde)). |
+| `--fail-on-hypotheses` | Com `--with-model`: achados do modelo também podem falhar a execução. |
+
+Os códigos de saída são os do `brok verify`: `0` nada atinge `--fail-on`, `1` um achado ou uma
+verificação obrigatória falhou, `2` erro de uso, `3` um analisador obrigatório não pôde rodar.
+
+Quando a pasta tem um índice do Brokspace, o relatório também traz o código em volta da alteração:
+definições dos símbolos alterados, lugares que os citam e testes, limitado por `review.context` na
+[configuração](/pt-br/docs/configuration#review). Rode `brok index` antes, ou mantenha o `brok run` ativo.
+
+## O que é enviado e para onde
+
+| Você executa | O que sai do processo | Para onde vai |
+|---|---|---|
+| `brok review --report` | Nada. | Lugar nenhum. |
+| `--report --with-model`, provedor local (Ollama, LM Studio) | Um prompt: o diff mascarado e até 3.000 caracteres de contexto. | brok-agent, depois o servidor local. Nada sai da máquina. |
+| `--report --with-model`, provedor hospedado | O mesmo prompt. | Esse provedor, só quando você o nomeia com `--provider` ou `llm.roles.reviewer`. `llm.default` sozinho nunca envia um diff para fora da máquina. |
+| `brok review` (sem `--report`), ou `/review` no editor | O diff (até 14.000 caracteres) e quatro trechos do índice. | O provedor configurado. |
+
+Arquivos com credenciais nunca são enviados, e valores que parecem segredos viram `[secret]`. O brok
+mostra no stderr para qual provedor envia e o que deixou de fora.
+
+## Lendo os achados
+
+Cada achado tem uma **severidade** (quanto importa se for verdade) e uma **confiança** (qual a chance de
+ser verdade). Achados dos analisadores são **observados**; os do modelo são sempre **hipóteses**,
+conferidas contra o diff (um achado cuja evidência não está na alteração é descartado), e nunca falham a
+execução a menos que você passe `--fail-on-hypotheses`. Um padrão não é prova: um achado de segredo diz
+que um valor parece um segredo.

@@ -4,7 +4,7 @@ title: "Configuration reference"
 description: "Changes take effect on the next command (or after restarting brok run)."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/configuration.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/configuration.md by scripts/sync-docs.mjs. Edit it there. -->
 
 `brok init` writes `.brokspace/brok.yml` with comments (commands that change
 the file, like `brok setup llm`, keep them; comments you add yourself are
@@ -65,14 +65,14 @@ to these files out of what the model sees, and say so. After upgrading from brok
 
 ## `embeddings`
 
-| Key          | Default                 | Description                                                                                                                                                                                                       |
-| ------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`    | `true`                  | `false` runs on BM25 text search only: no download, minimal memory.                                                                                                                                               |
-| `model`      | `nomic-embed-text-v1.5` | The only supported model today.                                                                                                                                                                                   |
-| `variant`    | `quantized`             | `quantized` (~140 MB, int8) or `full` (~550 MB, fp32).                                                                                                                                                            |
-| `dimensions` | `768`                   | Matryoshka truncation: `64`, `128`, `256`, `512` or `768`.                                                                                                                                                        |
-| `device`     | `auto`                  | `auto`, `cpu`, `cuda`, `coreml`, `directml` (GPU devices need the matching build feature).                                                                                                                        |
-| `batch_size` | `1`                     | Texts per inference batch. Memory grows steeply with it and a CPU gains no speed ([measurements](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#embedding-batch-size)); GPU builds may want more. |
+| Key          | Default                 | Description                                                                                                                                                                                                          |
+| ------------ | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`    | `true`                  | `false` runs on BM25 text search only: no download, minimal memory.                                                                                                                                                  |
+| `model`      | `nomic-embed-text-v1.5` | The only supported model today.                                                                                                                                                                                      |
+| `variant`    | `quantized`             | `quantized` (~140 MB, int8) or `full` (~550 MB, fp32).                                                                                                                                                               |
+| `dimensions` | `768`                   | Matryoshka truncation: `64`, `128`, `256`, `512` or `768`.                                                                                                                                                           |
+| `device`     | `auto`                  | `auto`, `cpu`, `cuda`, `coreml`, `directml` (GPU devices need the matching build feature).                                                                                                                           |
+| `batch_size` | `1`                     | Texts per inference batch. Memory grows steeply with it and a CPU gains no speed ([measurements](https://github.com/brokspace/brok/blob/staging/docs/benchmarks.md#embedding-batch-size)); GPU builds may want more. |
 
 Model files are downloaded once per user and shared by every workspace:
 `~/.cache/brokspace/models` (Linux), `~/Library/Caches/brokspace/models`
@@ -87,6 +87,12 @@ older versions) keeps working.
 or `%APPDATA%\brokspace\`; override with `BROK_CONFIG_DIR`). `brok init`
 applies it to every new workspace, so you choose a model once per machine. An
 [isolated workspace](/docs/memory#isolated-workspaces) neither takes it without your agreement nor changes it.
+
+The same file keeps your default [level](/docs/levels) under `level`
+(`brok level set <level> --user`), used by every workspace that sets none
+(`brok level set <level>` sets one for a workspace on this machine, in its
+git-ignored `.brokspace/local.yml`, never in `brok.yml`). A brok older than
+levels reads a user configuration holding one as unreadable and ignores it.
 
 ## `search`
 
@@ -121,10 +127,27 @@ See [Memory and linked workspaces](/docs/memory) for where memories live and how
 
 See [Troubleshooting, metrics and bug reports](/docs/troubleshooting#metrics) for what is recorded.
 
+## `storage`
+
+When `brok doctor` and `brok storage` warn about disk use. Both keys are in MiB; 0 turns a warning off.
+
+| Key                   | Default | Description                                                                                                                         |
+| --------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `warn_above_mb`       | `5120`  | Warn when this workspace keeps more (its state and shared memories; the embedding models shared by all workspaces are not counted). |
+| `warn_reclaimable_mb` | `1024`  | Warn when `brok gc` could free more.                                                                                                |
+
+```yaml
+storage:
+  warn_above_mb: 10240
+  warn_reclaimable_mb: 0 # never warn about leftovers
+```
+
+See [Troubleshooting, metrics and bug reports](/docs/troubleshooting#a-workspace-takes-too-much-space) for what counts and what `brok gc` removes.
+
 ## `validation`
 
 The project's checks, run by `brok verify`
-([ADR 0019](https://github.com/brokspace/brok/blob/main/docs/adr/0019-validation-profiles-and-approval.md)). Without this section, `brok.yml` and every
+([ADR 0019](https://github.com/brokspace/brok/blob/staging/docs/adr/0019-validation-profiles-and-approval.md)). Without this section, `brok.yml` and every
 other command behave as before.
 
 ```yaml
@@ -259,6 +282,34 @@ step in CI: a fresh checkout has nothing uncommitted, so `--changed` would skip 
 `--yes` runs the commands of the branch being tested. As with any job that runs a contributor's code, give
 it no secrets: use `pull_request`, not `pull_request_target`.
 
+## `review`
+
+Settings of `brok review --report` ([the review report](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md)). A brok older than this
+key stops on it.
+
+`review.context` bounds the code around a change that the report takes from the index
+([Context](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md#context)):
+
+| Key                    | Default | Description                                                                                       |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| `max_symbols`          | `20`    | Changed symbols looked up, in the order of the diff.                                              |
+| `max_items`            | `40`    | Items in all.                                                                                     |
+| `max_items_per_symbol` | `6`     | Items per symbol.                                                                                 |
+| `max_bytes`            | `32768` | Bytes of all the excerpts.                                                                        |
+| `max_ms`               | `3000`  | Time for the whole lookup, in milliseconds.                                                       |
+| `exclude`              | `[]`    | Globs (relative to the workspace root) of files never used as context, on top of `index.exclude`. |
+
+What a limit leaves out is counted in the report, and the context is then `partial`.
+
+`review.model` is for `brok review --report --with-model` ([Model review](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md#model-review)):
+
+| Key            | Default | Description                                                                                                                                                                             |
+| -------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timeout_secs` | `600`   | Seconds to wait for the model's whole answer. Then the `model` analyzer is `failed` and the rest of the report is kept. A 7B model on a laptop CPU can take minutes to read the prompt. |
+
+The provider is `--provider`, else `llm.roles.reviewer`, else `llm.default`; one that does not run on this
+machine is used only when named by `--provider` or `llm.roles.reviewer`.
+
 ## `llm`
 
 OpenAI-compatible chat completion endpoints used by `brok-agent`.
@@ -286,7 +337,7 @@ llm:
 | `providers.<name>.max_input_tokens`           | Estimated tokens a prompt for this model may use. The smaller of this and `shards.brok-agent.settings.context.max_input_tokens` applies.                                                                         |
 | `fallback`                                    | Provider **on this machine** that answers when another is out of quota or rate limited. Off unless set. See [Switching to a local model](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out). |
 
-| `roles.<role>` | Names the provider a model workflow uses for a role: `primary`, `planner`, `reviewer` or `synthesizer` ([ADR 0022](https://github.com/brokspace/brok/blob/main/docs/adr/0022-orchestration-boundary.md)). A role is only an alias for an entry of `providers`; one that is not set uses `default`. brok-agent 0.7 or newer reads roles when its orchestration is on ([several models for one answer](/docs/local-llm#several-models-for-one-answer)); `brok config set llm.roles.reviewer ollama` checks the name and the provider. |
+| `roles.<role>` | Names the provider a model workflow uses for a role: `primary`, `planner`, `reviewer` or `synthesizer` ([ADR 0022](https://github.com/brokspace/brok/blob/staging/docs/adr/0022-orchestration-boundary.md)). A role is only an alias for an entry of `providers`; one that is not set uses `default`. brok-agent 0.7 or newer reads roles when its orchestration is on ([several models for one answer](/docs/local-llm#several-models-for-one-answer)); `brok config set llm.roles.reviewer ollama` checks the name and the provider. |
 
 ### Where your keys, questions and files may go
 

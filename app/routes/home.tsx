@@ -2,26 +2,38 @@ import {
   ArrowRight,
   ArrowUpRight,
   Blocks,
+  BookOpen,
   Bot,
+  Brain,
+  Check,
+  Clock,
+  Code2,
+  Download,
   GitCommitHorizontal,
   HardDrive,
+  Layers,
   MessageSquareText,
-  RefreshCw,
+  MonitorSmartphone,
+  PanelsTopLeft,
+  Rocket,
   Search,
-  Sparkles,
   Star,
+  Store,
+  Terminal,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Command } from '@/components/landing/copy-button';
 import { InstallTabs } from '@/components/landing/install-tabs';
 import { LanguageSwitch } from '@/components/landing/language-switch';
-import { TerminalDemo } from '@/components/landing/terminal-demo';
+import { AskScene } from '@/components/landing/mockups';
+import { Recording } from '@/components/landing/recording';
+import { UseCases } from '@/components/landing/use-cases';
 import { Logo, Mark } from '@/components/logo';
 import { cn } from '@/lib/cn';
 import { fetchStars, formatStars, useStars } from '@/lib/github';
 import { i18n, langFromPath, localize, ogLocale } from '@/lib/i18n';
-import { t } from '@/lib/messages';
+import { type Messages, t } from '@/lib/messages';
 import { appName, links, siteUrl } from '@/lib/shared';
 import { useLang, useMessages } from '@/lib/use-lang';
 import type { Route } from './+types/home';
@@ -70,14 +82,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </a>
       <Header stars={stars} />
       <main id="main" className="flex-1">
-        <Hero stars={stars} />
-        <WorksWith />
-        <GetStarted />
+        <Hero />
         <Features />
-        <MetaWorkspace />
-        <LocalFirst />
-        <Modes />
-        <OpenSource stars={stars} />
+        <UseCasesSection />
+        <GetStarted />
+        <Learn />
       </main>
       <Footer />
     </div>
@@ -88,6 +97,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 function SiteLink({ to, ...props }: React.ComponentProps<typeof Link> & { to: string }) {
   return <Link to={localize(useLang(), to)} {...props} />;
 }
+
+const container = 'mx-auto max-w-6xl px-5 sm:px-8';
 
 /* ------------------------------------------------------------------ */
 
@@ -102,6 +113,13 @@ function Header({ stars }: { stars: number | null }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const sections: [string, string][] = [
+    ['#features', m.features],
+    ['#use-cases', m.useCases],
+    ['#get-started', m.getStarted],
+    ['#learn', m.learn],
+  ];
+
   return (
     <header
       className={cn(
@@ -109,7 +127,7 @@ function Header({ stars }: { stars: number | null }) {
         scrolled ? 'border-white/8 bg-nordic/85 backdrop-blur-xl' : 'border-transparent',
       )}
     >
-      <nav aria-label={m.main} className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
+      <nav aria-label={m.main} className={cn(container, 'flex h-16 items-center gap-6')}>
         <SiteLink
           to="/"
           aria-label={m.home}
@@ -117,15 +135,15 @@ function Header({ stars }: { stars: number | null }) {
         >
           <Logo />
         </SiteLink>
-        <div className="hidden items-center gap-1 text-sm text-mist md:flex">
-          <NavLink to="/docs">{m.docs}</NavLink>
-          <NavLink to="/docs/vscode">{m.vscode}</NavLink>
-          <NavLink to="/docs/hub">
-            {m.hub}
-            <span className="ml-1.5 rounded-full border border-white/12 px-1.5 py-px text-[10px] tracking-wide text-ink-400 uppercase">
-              {m.soon}
-            </span>
-          </NavLink>
+        <div className="hidden items-center gap-1 text-sm text-mist lg:flex">
+          {sections.map(([href, label]) => (
+            <a key={href} href={href} className={navLink}>
+              {label}
+            </a>
+          ))}
+          <SiteLink to="/docs" className={navLink}>
+            {m.docs}
+          </SiteLink>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitch />
@@ -133,33 +151,25 @@ function Header({ stars }: { stars: number | null }) {
             <StarsPill stars={stars} />
           </div>
           <SiteLink
-            to="/docs/getting-started"
-            className="hidden h-9 items-center rounded-full bg-snow px-4 text-sm font-medium text-nordic transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge sm:inline-flex"
-          >
-            {m.getStarted}
-          </SiteLink>
-          <SiteLink
             to="/docs"
-            className="inline-flex h-9 items-center rounded-full px-3 text-sm text-mist hover:text-snow md:hidden"
+            className="inline-flex h-9 items-center rounded-full px-3 text-sm text-mist hover:text-snow lg:hidden"
           >
             {m.docs}
           </SiteLink>
+          <a
+            href="#get-started"
+            className="hidden h-9 items-center rounded-full bg-snow px-4 text-sm font-medium text-nordic transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge sm:inline-flex"
+          >
+            {m.install}
+          </a>
         </div>
       </nav>
     </header>
   );
 }
 
-function NavLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <SiteLink
-      to={to}
-      className="inline-flex items-center rounded-full px-3 py-1.5 transition-colors hover:bg-white/6 hover:text-snow focus-visible:outline-2 focus-visible:outline-forge"
-    >
-      {children}
-    </SiteLink>
-  );
-}
+const navLink =
+  'inline-flex items-center rounded-full px-3 py-1.5 transition-colors hover:bg-white/6 hover:text-snow focus-visible:outline-2 focus-visible:outline-forge';
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -192,11 +202,16 @@ function StarsPill({ stars, className }: { stars: number | null; className?: str
 
 /* ------------------------------------------------------------------ */
 
-function Hero({ stars }: { stars: number | null }) {
+const primaryButton =
+  'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-forge px-6 font-medium text-nordic shadow-[0_8px_30px_-6px_rgba(255,138,61,0.55)] transition-[background-color,transform] hover:-translate-y-px hover:bg-forge-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
+const secondaryButton =
+  'inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 font-medium text-snow backdrop-blur transition-colors hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
+
+function Hero() {
   const m = useMessages().hero;
+  const editors = ['VS Code', 'Cursor', 'Windsurf', 'VSCodium'];
   return (
     <section className="relative isolate overflow-hidden">
-      {/* Fold lines fading out from the top, the ridges and their glow below. */}
       <div
         aria-hidden="true"
         className="bg-folds absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,black,transparent)]"
@@ -205,69 +220,84 @@ function Hero({ stars }: { stars: number | null }) {
         src="/brand/ridges.svg"
         alt=""
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full object-cover object-bottom opacity-90 [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
+        className="absolute inset-x-0 bottom-0 -z-10 h-[55%] w-full object-cover object-bottom opacity-80 [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
       />
-      <div className="mx-auto max-w-6xl px-5 pt-10 pb-24 sm:px-8 sm:pt-10 sm:pb-32">
+      <div className={cn(container, 'pt-10 pb-20 sm:pt-14 sm:pb-28')}>
         <div className="mx-auto max-w-4xl text-center">
           <SiteLink
             to="/docs/vscode"
-            className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pr-3 pl-1 text-[13px] text-mist backdrop-blur transition-colors hover:border-forge/40 hover:text-snow"
+            className="inline-flex max-w-full animate-rise items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pr-3 pl-1 text-[13px] text-mist backdrop-blur transition-colors hover:border-forge/40 hover:text-snow"
           >
-            <span className="rounded-full bg-forge/15 px-2 py-0.5 text-xs font-medium text-forge-300">
+            <span className="shrink-0 rounded-full bg-forge/15 px-2 py-0.5 text-xs font-medium text-forge-300">
               {m.badge}
             </span>
-            {m.announcement}
-            <ArrowRight className="size-3.5" aria-hidden="true" />
+            <span className="truncate">{m.announcement}</span>
+            <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
           </SiteLink>
-          <h1 className="mt-5 animate-rise text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance [animation-delay:80ms]">
-            {m.titleTop}
-            <br />
+          <h1 className="mt-6 animate-rise text-[clamp(2.75rem,7vw,5rem)] leading-[0.98] font-bold tracking-[-0.035em] text-balance [animation-delay:80ms]">
+            {m.titleTop}{' '}
             <span className="bg-gradient-to-br from-forge-300 via-forge to-forge-600 bg-clip-text text-transparent">
               {m.titleAccent}
             </span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl animate-rise text-balance text-lg leading-relaxed text-mist [animation-delay:160ms]">
+          <p className="mx-auto mt-6 max-w-2xl animate-rise text-lg leading-relaxed text-pretty text-mist [animation-delay:160ms]">
             {m.lead}
           </p>
-          <div className="mt-6 flex animate-rise flex-col items-center justify-center gap-3 [animation-delay:240ms] sm:flex-row sm:flex-wrap lg:flex-nowrap">
-            <SiteLink
-              to="/docs/getting-started"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-forge px-6 font-medium text-nordic shadow-[0_8px_30px_-6px_rgba(255,138,61,0.55)] transition-[background-color,transform] hover:-translate-y-px hover:bg-forge-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge"
-            >
-              {m.cta}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </SiteLink>
-            <StarsPill stars={stars} className="h-12 shrink-0 px-5" />
-            <Command
-              command="curl -fsSL https://brokspace.org/install.sh | sh"
-              className="h-12 w-full max-w-lg bg-ink-850/80 text-left backdrop-blur"
-            />
+          <div className="mt-8 flex animate-rise flex-col items-stretch justify-center gap-3 [animation-delay:240ms] sm:flex-row sm:items-center">
+            <a href={links.marketplace} className={primaryButton}>
+              <Download className="size-4" aria-hidden="true" />
+              {m.primary}
+            </a>
+            <a href={links.openVsx} className={secondaryButton}>
+              {m.secondary}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
           </div>
+          <SiteLink
+            to="/docs/quickstarts/editor"
+            className="mt-5 inline-flex animate-rise items-center gap-1.5 text-sm font-medium text-mist [animation-delay:300ms] hover:text-snow"
+          >
+            {m.quickstart}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </SiteLink>
         </div>
-        <div className="mx-auto mt-8 max-w-4xl animate-rise [animation-delay:420ms]">
-          <TerminalDemo />
+
+        <div className="mx-auto mt-12 max-w-5xl animate-rise [animation-delay:420ms]">
+          <figure>
+            <Recording
+              clip={{ name: 'hero-chat', alt: m.alt, width: 1440, height: 900 }}
+              className="shadow-[0_40px_120px_-40px_rgba(255,138,61,0.35)]"
+              fallback={<AskScene />}
+            />
+            <figcaption className="mt-3 text-center text-xs text-ink-400">{m.caption}</figcaption>
+          </figure>
         </div>
-      </div>
-    </section>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-
-function WorksWith() {
-  const m = useMessages().worksWith;
-  const tools = ['Claude Code', 'Cursor', 'VS Code + Copilot', 'Codex', 'Ollama', 'LM Studio', m.anyApi];
-  return (
-    <section aria-label={m.title} className="border-y border-white/6 bg-ink-850/40">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 py-8 sm:px-8 lg:flex-row lg:gap-8">
-        <p className="shrink-0 font-mono text-xs tracking-widest text-ink-400 uppercase">{m.title}</p>
-        <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px] text-mist lg:justify-start">
-          {tools.map((tool) => (
-            <li key={tool} className="whitespace-nowrap">
-              {tool}
+        <div className="mx-auto mt-10 flex max-w-5xl flex-col items-center gap-3 rounded-2xl border border-white/8 bg-nordic/70 px-5 py-4 backdrop-blur sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6">
+          <span className="font-mono text-[11px] tracking-widest text-ink-400 uppercase">{m.runsIn}</span>
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+            {editors.map((editor) => (
+              <li key={editor} className="flex items-center gap-1.5 text-snow">
+                <Check className="size-3.5 text-forge" aria-label={m.available} />
+                {editor}
+              </li>
+            ))}
+            <li className="flex items-center gap-1.5 text-mist">
+              <Terminal className="size-3.5" aria-hidden="true" />
+              {m.cli}
+              <span className="rounded-full border border-white/12 px-1.5 text-[10px] tracking-wide text-ink-400 uppercase">
+                {m.optional}
+              </span>
             </li>
-          ))}
-        </ul>
+            <li className="flex items-center gap-1.5 text-mist">
+              <MonitorSmartphone className="size-3.5" aria-hidden="true" />
+              {m.desktop}
+              <span className="rounded-full border border-white/12 px-1.5 text-[10px] tracking-wide text-ink-400 uppercase">
+                {m.soon}
+              </span>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -276,297 +306,266 @@ function WorksWith() {
 /* ------------------------------------------------------------------ */
 
 function SectionHeading({
+  id,
   eyebrow,
   title,
   children,
-  className,
+  action,
 }: {
+  id?: string;
   eyebrow: string;
   title: ReactNode;
   children?: ReactNode;
-  className?: string;
+  action?: ReactNode;
 }) {
   return (
-    <div className={cn('max-w-2xl', className)}>
-      <p className="font-mono text-xs tracking-widest text-forge uppercase">{eyebrow}</p>
-      <h2 className="mt-4 text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
-        {title}
-      </h2>
-      {children && <p className="mt-5 text-lg leading-relaxed text-mist">{children}</p>}
+    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="max-w-2xl">
+        <p className="font-mono text-xs tracking-[0.3em] text-forge uppercase">{eyebrow}</p>
+        <h2
+          id={id}
+          className="mt-4 text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance"
+        >
+          {title}
+        </h2>
+        {children && <p className="mt-5 text-lg leading-relaxed text-pretty text-mist">{children}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
 
-function Card({
-  icon,
-  title,
-  children,
-  visual,
-  className,
-}: {
-  icon: ReactNode;
-  title: string;
-  children: ReactNode;
-  visual?: ReactNode;
-  className?: string;
-}) {
+function ArrowLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <article
-      className={cn(
-        'group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.035] to-transparent p-6 transition-colors hover:border-white/15 sm:p-7',
-        className,
-      )}
-    >
-      <div className="flex size-9 items-center justify-center rounded-lg border border-forge/25 bg-forge/10 text-forge">
-        {icon}
-      </div>
-      <h3 className="mt-5 text-lg font-semibold tracking-[-0.015em]">{title}</h3>
-      <p className="mt-2 leading-relaxed text-mist">{children}</p>
-      {visual && <div className="mt-6 flex-1">{visual}</div>}
-    </article>
+    <SiteLink to={to} className="inline-flex items-center gap-1.5 font-medium text-forge hover:underline">
+      {children}
+      <ArrowRight className="size-4" aria-hidden="true" />
+    </SiteLink>
   );
 }
 
-function Mono({ children, className }: { children: ReactNode; className?: string }) {
+function Chip({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div
+    <span
       className={cn(
-        'overflow-hidden rounded-lg border border-white/8 bg-[#0D1116] p-4 font-mono text-[12px] leading-[1.75] text-ink-200',
+        'rounded-md border border-white/10 bg-[#0D1116]/80 px-2 py-1 font-mono text-[11px] text-ink-200',
         className,
       )}
     >
       {children}
-    </div>
+    </span>
   );
 }
 
-function Chips({ items }: { items: string[] }) {
+function Kbd({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <li
-          key={item}
-          className="rounded-md border border-white/8 bg-white/[0.03] px-2 py-1 font-mono text-[12px] text-ink-200"
-        >
-          {item}
-        </li>
-      ))}
-    </ul>
+    <kbd className="rounded border border-white/15 border-b-white/25 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-snow">
+      {children}
+    </kbd>
   );
 }
+
+type FeatureId = keyof Messages['features']['items'];
+type LabelId = keyof Messages['features']['labels'];
+
+const FEATURES: { id: FeatureId; label: LabelId; to: string; icon: ReactNode; thumb: ReactNode }[] = [
+  {
+    id: 'search',
+    label: 'editor',
+    to: '/docs/vscode',
+    icon: <Search className="size-4" />,
+    thumb: (
+      <div className="w-full max-w-[15rem] space-y-1.5">
+        <Chip className="flex items-center gap-1.5">
+          <Search className="size-3 text-forge" aria-hidden="true" /> rate limit per tenant
+        </Chip>
+        <p className="truncate font-mono text-[10.5px] text-forge-300">throttle/tenant.guard.ts:12-47</p>
+        <p className="truncate font-mono text-[10.5px] text-ink-400">billing/README.md:30-58</p>
+      </div>
+    ),
+  },
+  {
+    id: 'ask',
+    label: 'editor',
+    to: '/docs/vscode',
+    icon: <MessageSquareText className="size-4" />,
+    thumb: (
+      <div className="w-full max-w-[15rem] space-y-1.5 text-[11px]">
+        <p className="ml-auto w-fit rounded-md border border-white/12 bg-white/[0.04] px-2 py-1 text-snow">
+          Where is auth handled?
+        </p>
+        <p className="text-ink-200">In session.ts: createSession signs the token…</p>
+        <p className="font-mono text-[10.5px] text-forge-300">session.ts:12-48</p>
+      </div>
+    ),
+  },
+  {
+    id: 'review',
+    label: 'editor',
+    to: '/docs/cookbooks/review-and-commit',
+    icon: <GitCommitHorizontal className="size-4" />,
+    thumb: (
+      <div className="w-full max-w-[15rem] space-y-1 font-mono text-[10.5px]">
+        <p className="text-[#7FD99A]">+ user.tokenVersion += 1;</p>
+        <p className="text-[#FF9B8A]">- return this.issue(token);</p>
+        <p className="mt-1.5 rounded border border-white/10 bg-[#0D1116]/80 px-2 py-1 text-snow">
+          feat(auth): rotate refresh tokens
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: 'memory',
+    label: 'editor',
+    to: '/docs/memory',
+    icon: <Brain className="size-4" />,
+    thumb: (
+      <div className="w-full max-w-[15rem] rounded-md border border-forge/30 bg-forge/8 p-2.5">
+        <p className="text-[11px] text-snow">Profiles are cached for 5 minutes</p>
+        <p className="mt-1 font-mono text-[10px] text-ink-400">decision · shared</p>
+      </div>
+    ),
+  },
+  {
+    id: 'workspace',
+    label: 'editor',
+    to: '/docs/meta-workspace',
+    icon: <Layers className="size-4" />,
+    thumb: (
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <Chip>acme-web</Chip>
+        <span className="font-mono text-[10px] text-ink-500">+</span>
+        <Chip>acme-api</Chip>
+        <Chip>shared-lib</Chip>
+      </div>
+    ),
+  },
+  {
+    id: 'agents',
+    label: 'agents',
+    to: '/docs/quickstarts/coding-agents',
+    icon: <Bot className="size-4" />,
+    thumb: (
+      <div className="flex flex-wrap justify-center gap-1.5">
+        <Chip>brok_search</Chip>
+        <Chip>brok_memory_save</Chip>
+        <Chip>/ask-brok</Chip>
+        <Chip>/grill-me</Chip>
+      </div>
+    ),
+  },
+  {
+    id: 'local',
+    label: 'local',
+    to: '/docs/local-llm',
+    icon: <HardDrive className="size-4" />,
+    thumb: (
+      <div className="flex flex-wrap justify-center gap-1.5">
+        <Chip className="border-forge/40 text-snow">ollama · qwen2.5-coder:7b</Chip>
+        <Chip>lm studio</Chip>
+        <Chip>~/.brokspace</Chip>
+      </div>
+    ),
+  },
+  {
+    id: 'shards',
+    label: 'build',
+    to: '/docs/shards',
+    icon: <Blocks className="size-4" />,
+    thumb: (
+      <div className="flex items-center gap-2 font-mono text-[10.5px]">
+        <Chip>file:changed</Chip>
+        <ArrowRight className="size-3 text-ink-500" aria-hidden="true" />
+        <Chip className="text-forge-300">your shard</Chip>
+      </div>
+    ),
+  },
+];
 
 function Features() {
   const m = useMessages().features;
-  return (
-    <section id="features" className="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-      <SectionHeading eyebrow={m.eyebrow} title={m.title}>
-        {m.lead}
-      </SectionHeading>
-
-      <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card
-          icon={<Search className="size-[18px]" />}
-          title={m.search.title}
-          className="lg:col-span-2"
-          visual={
-            <Mono>
-              <p className="text-snow">
-                <span className="text-forge">❯ </span>brok search "rate limit per tenant"
-              </p>
-              <p className="mt-2 whitespace-nowrap">
-                <span className="text-ink-400">0.86 </span>
-                <span className="text-forge-300">src/throttle/tenant.guard.ts</span>:12-47{' '}
-                <span className="text-[#9CC8FF]">class</span>{' '}
-                <span className="text-snow">TenantThrottlerGuard</span>
-              </p>
-              <p className="whitespace-nowrap">
-                <span className="text-ink-400">0.79 </span>
-                <span className="text-forge-300">billing/README.md</span>:30-58{' '}
-                <span className="text-[#9CC8FF]">section</span> <span className="text-snow">Rate limits</span>
-              </p>
-              <p className="whitespace-nowrap">
-                <span className="text-ink-400">0.71 </span>
-                <span className="text-forge-300">libs/redis/src/window.rs</span>:8-36{' '}
-                <span className="text-[#9CC8FF]">function</span>{' '}
-                <span className="text-snow">sliding_window</span>
-              </p>
-            </Mono>
-          }
-        >
-          {m.search.body}
-        </Card>
-
-        <Card
-          icon={<MessageSquareText className="size-[18px]" />}
-          title={m.answers.title}
-          visual={
-            <Mono>
-              <p className="text-ink-400">Sources (qwen2.5-coder:7b via ollama):</p>
-              <p className="text-ink-400"> src/auth/auth.service.ts:58-91</p>
-              <p className="text-ink-400"> src/auth/jwt.strategy.ts:14-38</p>
-            </Mono>
-          }
-        >
-          {m.answers.body}
-        </Card>
-
-        <Card
-          icon={<Bot className="size-[18px]" />}
-          title={m.agents.title}
-          visual={
-            <div className="space-y-3">
-              <Command command="brok setup agents" className="bg-[#0D1116]" />
-              <Chips items={['brok_search', 'brok_status', '/ask-brok']} />
-            </div>
-          }
-        >
-          {m.agents.body}
-        </Card>
-
-        <Card
-          icon={<GitCommitHorizontal className="size-[18px]" />}
-          title={m.review.title}
-          visual={
-            <Mono>
-              <p>
-                <span className="text-forge">❯ </span>
-                <span className="text-snow">brok review --staged</span>
-              </p>
-              <p>
-                <span className="text-forge">❯ </span>
-                <span className="text-snow">git add -p && brok commit</span>
-              </p>
-            </Mono>
-          }
-        >
-          {m.review.body}
-        </Card>
-
-        <Card
-          icon={<Sparkles className="size-[18px]" />}
-          title={m.skills.title}
-          visual={
-            <Chips
-              items={['tdd', 'code-review', 'grill-me', 'to-spec', 'diagnosing-bugs', 'handoff', '+14']}
-            />
-          }
-        >
-          {m.skills.body}
-        </Card>
-
-        <Card
-          icon={<Blocks className="size-[18px]" />}
-          title={m.shards.title}
-          className="md:col-span-2 lg:col-span-3"
-          visual={
-            <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
-              <Mono className="text-center">
-                <span className="text-[#9CC8FF]">file:changed</span>
-              </Mono>
-              <ArrowRight className="mx-auto size-4 rotate-90 text-ink-500 md:rotate-0" aria-hidden="true" />
-              <Mono>
-                <p className="text-snow">brok-security-auditor</p>
-                <p className="text-ink-400">read: src/ · network: false · process: git</p>
-              </Mono>
-              <ArrowRight className="mx-auto size-4 rotate-90 text-ink-500 md:rotate-0" aria-hidden="true" />
-              <Mono className="text-center">
-                <span className="text-forge-300">security:alert</span>
-              </Mono>
-            </div>
-          }
-        >
-          {m.shards.body}
-        </Card>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-function MetaWorkspace() {
-  const m = useMessages().metaWorkspace;
-  return (
-    <section id="meta-workspace" className="mx-auto max-w-6xl px-5 pb-24 sm:px-8 sm:pb-32">
-      <SectionHeading
-        eyebrow={m.eyebrow}
-        title={
-          <>
-            {m.titleTop}
-            <br className="hidden sm:block" /> {m.titleBottom}
-          </>
-        }
-      >
-        {m.lead}
-      </SectionHeading>
-      <p className="mt-8 text-sm text-mist">{m.legend}</p>
-      <ul className="mt-3 grid gap-4 sm:grid-cols-2">
-        {m.items.map((item) => (
-          <li
-            key={item.title}
-            className="rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.035] to-transparent p-6"
-          >
-            <span
-              className={cn(
-                'inline-block rounded-full border px-2.5 py-0.5 font-mono text-xs',
-                item.status === 'available'
-                  ? 'border-forge/40 bg-forge/10 text-forge'
-                  : 'border-white/15 text-mist',
-              )}
-            >
-              {item.status === 'available' ? m.available : m.planned}
-            </span>
-            <h3 className="mt-4 text-lg font-semibold tracking-[-0.015em]">{item.title}</h3>
-            <p className="mt-2 leading-relaxed text-mist">{item.body}</p>
-          </li>
-        ))}
-      </ul>
-      <SiteLink
-        to="/docs/concepts"
-        className="mt-8 inline-flex items-center gap-1.5 font-medium text-forge hover:underline"
-      >
-        {m.docs}
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </SiteLink>
-    </section>
-  );
-}
-
-function LocalFirst() {
-  const m = useMessages().localFirst;
-  const icons = [
-    <HardDrive key="disk" className="size-5" />,
-    <Bot key="bot" className="size-5" />,
-    <RefreshCw key="sync" className="size-5" />,
+  const soon: { id: keyof Messages['features']['soon']; icon: ReactNode; to?: string }[] = [
+    { id: 'hub', icon: <Store className="size-4" />, to: '/docs/hub' },
+    { id: 'desktop', icon: <PanelsTopLeft className="size-4" /> },
+    { id: 'floating', icon: <MonitorSmartphone className="size-4" /> },
   ];
   return (
-    <section className="relative isolate overflow-hidden border-y border-white/6">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_100%_100%,rgba(255,138,61,0.16),transparent)]"
-      />
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+    <section id="features" aria-labelledby="features-title" className="scroll-mt-16 border-t border-white/6">
+      <div className={cn(container, 'py-24 sm:py-32')}>
         <SectionHeading
+          id="features-title"
           eyebrow={m.eyebrow}
-          title={
-            <>
-              {m.titleTop}
-              <br className="hidden sm:block" /> {m.titleBottom}
-            </>
-          }
+          title={m.title}
+          action={<ArrowLink to="/docs/vscode">{m.docs}</ArrowLink>}
         >
           {m.lead}
         </SectionHeading>
-        <ul className="space-y-6">
-          {m.points.map((point, i) => (
-            <li key={point.title} className="flex gap-4">
-              <div className="mt-0.5 text-forge">{icons[i]}</div>
-              <div>
-                <h3 className="font-semibold">{point.title}</h3>
-                <p className="mt-1 leading-relaxed text-mist">{point.body}</p>
-              </div>
-            </li>
-          ))}
+
+        <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((feature) => {
+            const item = m.items[feature.id];
+            return (
+              <li key={feature.id}>
+                <SiteLink
+                  to={feature.to}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-ink-850/60 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-forge/35 focus-visible:outline-2 focus-visible:outline-forge"
+                >
+                  <div className="relative flex h-36 items-center justify-center overflow-hidden border-b border-white/6 bg-[radial-gradient(ellipse_80%_90%_at_50%_120%,rgba(255,138,61,0.16),transparent)] px-5">
+                    <div
+                      aria-hidden="true"
+                      className="bg-folds absolute inset-0 opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="relative w-full transition-transform duration-500 group-hover:scale-[1.03] flex justify-center"
+                    >
+                      {feature.thumb}
+                    </div>
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="flex items-center gap-2 font-mono text-[11px] tracking-wider text-ink-400 uppercase">
+                      <span className="text-forge">{feature.icon}</span>
+                      {m.labels[feature.label]}
+                    </p>
+                    <h3 className="mt-3 text-[17px] font-semibold tracking-[-0.015em]">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-mist">{item.body}</p>
+                  </div>
+                </SiteLink>
+              </li>
+            );
+          })}
+        </ul>
+
+        <h3 className="mt-16 font-mono text-xs tracking-[0.3em] text-ink-400 uppercase">{m.soonTitle}</h3>
+        <ul className="mt-5 grid gap-4 md:grid-cols-3">
+          {soon.map(({ id, icon, to }) => {
+            const body = (
+              <>
+                <div className="flex items-center justify-between">
+                  <span className="flex size-9 items-center justify-center rounded-lg border border-white/10 text-mist">
+                    {icon}
+                  </span>
+                  <span className="rounded-full border border-white/12 px-2 py-0.5 font-mono text-[10px] tracking-wide text-ink-400 uppercase">
+                    {m.soonLabel}
+                  </span>
+                </div>
+                <h4 className="mt-4 font-semibold">{m.soon[id].title}</h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-400">{m.soon[id].body}</p>
+              </>
+            );
+            const className = 'block h-full rounded-2xl border border-dashed border-white/12 p-5';
+            return (
+              <li key={id}>
+                {to ? (
+                  <SiteLink to={to} className={cn(className, 'transition-colors hover:border-white/25')}>
+                    {body}
+                  </SiteLink>
+                ) : (
+                  <div className={className}>{body}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
@@ -575,60 +574,22 @@ function LocalFirst() {
 
 /* ------------------------------------------------------------------ */
 
-function Modes() {
-  const m = useMessages().modes;
-  const commands: [string, string][] = [
-    ['search', m.commands.search],
-    ['ask', m.commands.ask],
-    ['chat', m.commands.chat],
-    ['review', m.commands.review],
-    ['commit', m.commands.commit],
-    ['skill run', m.commands.skill],
-    ['shard install', m.commands.shard],
-  ];
+function UseCasesSection() {
+  const m = useMessages().useCases;
   return (
-    <section className="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-      <SectionHeading eyebrow={m.eyebrow} title={m.title}>
-        {m.lead}
-      </SectionHeading>
-
-      <div className="mt-14 grid gap-4 lg:grid-cols-[1fr_1.5fr]">
-        <article className="flex min-w-0 flex-col rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.035] to-transparent p-6 sm:p-7">
-          <p className="font-mono text-xs tracking-widest text-ink-400 uppercase">CLI</p>
-          <h3 className="mt-3 text-2xl font-semibold tracking-[-0.025em]">brok</h3>
-          <p className="mt-2 leading-relaxed text-mist">{m.cliBody}</p>
-          <Mono className="mt-6 flex-1 text-[12.5px]">
-            {commands.map(([command, what]) => (
-              <p key={command} className="flex gap-3 whitespace-nowrap">
-                <span className="w-36 shrink-0 text-snow">
-                  <span className="text-forge">brok </span>
-                  {command}
-                </span>
-                <span className="truncate text-ink-400"># {what}</span>
-              </p>
-            ))}
-          </Mono>
-          <SiteLink
-            to="/docs/getting-started"
-            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-snow hover:text-forge-300"
-          >
-            {m.gettingStarted} <ArrowRight className="size-4" aria-hidden="true" />
-          </SiteLink>
-        </article>
-
-        <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.035] to-transparent">
-          <div className="p-6 sm:p-7">
-            <p className="font-mono text-xs tracking-widest text-ink-400 uppercase">VS Code</p>
-            <h3 className="mt-3 text-2xl font-semibold tracking-[-0.025em]">Brokspace for VS Code</h3>
-            <p className="mt-2 max-w-lg leading-relaxed text-mist">{m.vscodeBody}</p>
-            <SiteLink
-              to="/docs/vscode"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-snow hover:text-forge-300"
-            >
-              {m.installExtension} <ArrowRight className="size-4" aria-hidden="true" />
-            </SiteLink>
-          </div>
-        </article>
+    <section
+      id="use-cases"
+      className="relative isolate scroll-mt-16 overflow-hidden border-t border-white/6 bg-ink-850/40"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_50%_60%_at_100%_0%,rgba(255,138,61,0.10),transparent)]"
+      />
+      <div className={cn(container, 'py-24 sm:py-32')}>
+        <SectionHeading eyebrow={m.eyebrow} title={m.title}>
+          {m.lead}
+        </SectionHeading>
+        <UseCases />
       </div>
     </section>
   );
@@ -636,20 +597,14 @@ function Modes() {
 
 /* ------------------------------------------------------------------ */
 
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function StepCard({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <li className="group relative grid grid-cols-[2.5rem_1fr] gap-x-5 pb-12 last:pb-0">
-      <span
-        aria-hidden="true"
-        className="absolute top-10 bottom-0 left-5 w-px -translate-x-1/2 bg-gradient-to-b from-white/12 to-transparent group-last:hidden"
-      />
-      <span className="flex size-10 items-center justify-center rounded-full border border-white/12 bg-ink-850 font-mono text-sm text-forge">
+    <li className="relative flex min-w-0 flex-col rounded-2xl border border-white/8 bg-gradient-to-b from-white/[0.04] to-transparent p-6">
+      <span className="flex size-9 items-center justify-center rounded-full border border-forge/40 bg-forge/10 font-mono text-sm text-forge">
         {n}
       </span>
-      <div className="min-w-0 pt-1.5">
-        <h3 className="text-lg font-semibold tracking-[-0.015em]">{title}</h3>
-        <div className="mt-4">{children}</div>
-      </div>
+      <h3 className="mt-5 text-lg font-semibold tracking-[-0.015em]">{title}</h3>
+      <div className="mt-2 flex flex-1 flex-col text-sm leading-relaxed text-mist">{children}</div>
     </li>
   );
 }
@@ -657,37 +612,116 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 function GetStarted() {
   const m = useMessages().getStarted;
   return (
-    <section id="install" className="border-t border-white/6 bg-ink-850/30">
-      <div className="mx-auto grid max-w-6xl gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[1fr_1.25fr]">
-        <SectionHeading eyebrow={m.eyebrow} title={m.title} className="lg:sticky lg:top-28 lg:self-start">
+    <section id="get-started" className="scroll-mt-16 border-t border-white/6">
+      <div className={cn(container, 'py-24 sm:py-32')}>
+        <SectionHeading
+          eyebrow={m.eyebrow}
+          title={m.title}
+          action={<ArrowLink to="/docs/quickstarts/editor">{m.quickstart}</ArrowLink>}
+        >
           {m.lead}
         </SectionHeading>
-        <ol>
-          <Step n={1} title={m.install}>
-            <InstallTabs />
-          </Step>
-          <Step n={2} title={m.setup}>
-            <Command command="cd ~/code/acme-web && brok init" />
-            <p className="mt-3 text-sm text-ink-400">{m.setupNote}</p>
-          </Step>
-          <Step n={3} title={m.addRepository}>
-            <Command command="cd ../acme-api && brok init" />
-            <Command command="cd ../acme-web && brok workspace add ../acme-api" className="mt-2" />
-            <p className="mt-3 text-sm text-ink-400">{m.addRepositoryNote}</p>
-          </Step>
-          <Step n={4} title={m.searchAll}>
-            <Command command='brok search --scope workspace "where do we refresh tokens"' />
-            <p className="mt-3 text-sm text-ink-400">{m.searchAllNote}</p>
-          </Step>
-          <Step n={5} title={m.ask}>
-            <Command command={m.askCommand} />
-            <p className="mt-3 text-sm text-ink-400">
-              {m.askNoteBefore} <code className="font-mono text-mist">brok search</code>,{' '}
-              <code className="font-mono text-mist">brok chat</code>,{' '}
-              <code className="font-mono text-mist">brok review</code>. {m.askNoteAfter}
+
+        <ol className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <StepCard n={1} title={m.steps.install.title}>
+            <p>{m.steps.install.body}</p>
+            <div className="mt-5 flex flex-col gap-2">
+              <a href={links.marketplace} className={cn(primaryButton, 'h-10 px-4 text-sm')}>
+                <Download className="size-4" aria-hidden="true" />
+                {m.marketplace}
+              </a>
+              <a href={links.openVsx} className={cn(secondaryButton, 'h-10 px-4 text-sm')}>
+                {m.openVsx}
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+            <Command command="code --install-extension brokspace.brokspace" className="mt-3 text-[11.5px]" />
+          </StepCard>
+          <StepCard n={2} title={m.steps.setup.title}>
+            <p>{m.steps.setup.body}</p>
+            <p className="mt-auto pt-5">
+              <Chip>Brokspace: Set Up Workspace</Chip>
             </p>
-          </Step>
+          </StepCard>
+          <StepCard n={3} title={m.steps.model.title}>
+            <p>{m.steps.model.body}</p>
+            <p className="mt-auto flex flex-wrap gap-1.5 pt-5">
+              <Chip>Ollama</Chip>
+              <Chip>LM Studio</Chip>
+              <Chip>OpenAI-compatible</Chip>
+            </p>
+          </StepCard>
+          <StepCard n={4} title={m.steps.use.title}>
+            <p>{m.steps.use.body}</p>
+            <dl className="mt-auto space-y-2 pt-5">
+              <div className="flex items-center justify-between gap-3">
+                <dt>{m.steps.use.search}</dt>
+                <dd className="flex gap-1">
+                  <Kbd>Ctrl</Kbd>
+                  <Kbd>Alt</Kbd>
+                  <Kbd>F</Kbd>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt>{m.steps.use.chat}</dt>
+                <dd className="flex gap-1">
+                  <Kbd>Ctrl</Kbd>
+                  <Kbd>Shift</Kbd>
+                  <Kbd>Alt</Kbd>
+                  <Kbd>B</Kbd>
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-xs text-ink-400">{m.steps.use.mac}</p>
+          </StepCard>
         </ol>
+
+        <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+          <article className="min-w-0 rounded-2xl border border-white/8 p-6 sm:p-7">
+            <p className="flex items-center gap-2 font-mono text-[11px] tracking-wider text-ink-400 uppercase">
+              <Terminal className="size-4 text-forge" aria-hidden="true" />
+              {m.cli.eyebrow}
+            </p>
+            <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{m.cli.title}</h3>
+            <p className="mt-2 leading-relaxed text-mist">{m.cli.body}</p>
+            <div className="mt-5">
+              <InstallTabs />
+            </div>
+            <div className="mt-4">
+              <ArrowLink to="/docs/getting-started">{m.cli.link}</ArrowLink>
+            </div>
+          </article>
+          <article className="min-w-0 rounded-2xl border border-white/8 p-6 sm:p-7">
+            <p className="flex items-center gap-2 font-mono text-[11px] tracking-wider text-ink-400 uppercase">
+              <Code2 className="size-4 text-forge" aria-hidden="true" />
+              {m.build.eyebrow}
+            </p>
+            <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{m.build.title}</h3>
+            <p className="mt-2 leading-relaxed text-mist">{m.build.body}</p>
+            <ul className="mt-5 divide-y divide-white/6 border-y border-white/6">
+              {(
+                [
+                  ['/docs/quickstarts/coding-agents', m.build.agents],
+                  ['/docs/shard-tutorial', m.build.shard],
+                  ['/docs/integrations', m.build.integrations],
+                ] as const
+              ).map(([to, label]) => (
+                <li key={to}>
+                  <SiteLink
+                    to={to}
+                    className="group flex items-center justify-between py-3 text-snow hover:text-forge-300"
+                  >
+                    {label}
+                    <ArrowRight
+                      className="size-4 text-ink-500 transition-transform group-hover:translate-x-0.5 group-hover:text-forge"
+                      aria-hidden="true"
+                    />
+                  </SiteLink>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
   );
@@ -695,58 +729,108 @@ function GetStarted() {
 
 /* ------------------------------------------------------------------ */
 
-function OpenSource({ stars }: { stars: number | null }) {
-  const m = useMessages().openSource;
-  const repos = [
-    { name: 'brok', description: m.repos.brok, href: links.brok },
-    { name: 'brok-agent', description: m.repos.agent, href: links.agent },
-    { name: 'brok-sdk', description: m.repos.sdk, href: links.sdk },
-    { name: 'brok-shard-template', description: m.repos.shardTemplate, href: links.shardTemplate },
-    { name: 'vscode', description: m.repos.vscode, href: links.vscode },
-    { name: 'example-nestjs', description: m.repos.example, href: links.example },
-  ];
+type LearnId = keyof Messages['learn']['items'];
+
+const LEARN: {
+  id: LearnId;
+  kind: 'quickstart' | 'cookbook';
+  minutes: number;
+  to: string;
+  icon: ReactNode;
+}[] = [
+  { id: 'editor', kind: 'quickstart', minutes: 5, to: '/docs/quickstarts/editor', icon: <Rocket /> },
+  { id: 'agents', kind: 'quickstart', minutes: 5, to: '/docs/quickstarts/coding-agents', icon: <Bot /> },
+  { id: 'localLlm', kind: 'quickstart', minutes: 10, to: '/docs/local-llm', icon: <HardDrive /> },
+  { id: 'cli', kind: 'quickstart', minutes: 15, to: '/docs/getting-started', icon: <Terminal /> },
+  {
+    id: 'crossRepo',
+    kind: 'cookbook',
+    minutes: 10,
+    to: '/docs/cookbooks/search-across-repositories',
+    icon: <Layers />,
+  },
+  {
+    id: 'review',
+    kind: 'cookbook',
+    minutes: 5,
+    to: '/docs/cookbooks/review-and-commit',
+    icon: <GitCommitHorizontal />,
+  },
+  { id: 'memory', kind: 'cookbook', minutes: 10, to: '/docs/cookbooks/memory-and-handover', icon: <Brain /> },
+  { id: 'shard', kind: 'cookbook', minutes: 30, to: '/docs/shard-tutorial', icon: <Blocks /> },
+];
+
+function Learn() {
+  const m = useMessages().learn;
   return (
-    <section className="relative isolate overflow-hidden">
+    <section id="learn" className="relative isolate scroll-mt-16 overflow-hidden border-t border-white/6">
       <div
         aria-hidden="true"
-        className="bg-folds absolute inset-0 -z-10 opacity-40 [mask-image:radial-gradient(ellipse_60%_70%_at_50%_100%,black,transparent)]"
+        className="bg-folds absolute inset-0 -z-10 opacity-30 [mask-image:radial-gradient(ellipse_60%_70%_at_50%_100%,black,transparent)]"
       />
-      <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-        <div className="mx-auto max-w-3xl text-center">
-          <Mark className="mx-auto h-14" />
-          <h2 className="mt-8 text-[clamp(2.25rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.04em]">
-            {m.title}
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-mist">{m.lead}</p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <StarsPill stars={stars} className="h-12 px-5" />
-            <a
-              href={links.discussions}
-              className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-mist transition-colors hover:text-snow"
+      <div className={cn(container, 'py-24 sm:py-32')}>
+        <SectionHeading
+          eyebrow={m.eyebrow}
+          title={m.title}
+          action={
+            <SiteLink
+              to="/docs"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-medium text-snow transition-colors hover:border-white/30 hover:bg-white/[0.05]"
             >
-              {m.discuss} <ArrowUpRight className="size-4" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        <ul className="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {repos.map((repo) => (
-            <li key={repo.name}>
-              <a
-                href={repo.href}
-                className="group flex h-full items-start gap-3 rounded-xl border border-white/8 bg-nordic/60 p-4 backdrop-blur transition-colors hover:border-white/18 focus-visible:outline-2 focus-visible:outline-forge"
+              <BookOpen className="size-4" aria-hidden="true" />
+              {m.docs}
+            </SiteLink>
+          }
+        >
+          {m.lead}
+        </SectionHeading>
+
+        <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {LEARN.map(({ id, kind, minutes, to, icon }) => (
+            <li key={id}>
+              <SiteLink
+                to={to}
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-nordic/70 backdrop-blur transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-forge/35 focus-visible:outline-2 focus-visible:outline-forge"
               >
-                <GitHubIcon className="mt-0.5 size-4 shrink-0 text-ink-400 group-hover:text-snow" />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1 font-mono text-sm text-snow">
-                    brokspace/{repo.name}
-                    <ArrowUpRight
-                      className="size-3.5 text-ink-500 transition-transform group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-forge"
-                      aria-hidden="true"
-                    />
+                <div
+                  className={cn(
+                    'relative flex h-24 items-end justify-between overflow-hidden border-b border-white/6 p-4',
+                    kind === 'quickstart'
+                      ? 'bg-[linear-gradient(135deg,rgba(255,138,61,0.22),rgba(255,138,61,0.02)_70%)]'
+                      : 'bg-[linear-gradient(135deg,rgba(167,176,188,0.14),rgba(167,176,188,0.01)_70%)]',
+                  )}
+                >
+                  <div aria-hidden="true" className="bg-folds absolute inset-0 opacity-30" />
+                  <span
+                    aria-hidden="true"
+                    className="relative flex size-10 items-center justify-center rounded-xl border border-white/12 bg-nordic/80 text-forge [&_svg]:size-5"
+                  >
+                    {icon}
                   </span>
-                  <span className="mt-1 block text-sm leading-relaxed text-ink-400">{repo.description}</span>
-                </span>
-              </a>
+                  <span className="relative rounded-full border border-white/12 bg-nordic/80 px-2 py-0.5 font-mono text-[10px] tracking-wide text-mist uppercase">
+                    {kind === 'quickstart' ? m.quickstart : m.cookbook}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-semibold tracking-[-0.015em] group-hover:text-forge-300">
+                    {m.items[id].title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-mist">{m.items[id].body}</p>
+                  <p className="mt-4 flex items-center justify-between text-xs text-ink-400">
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="size-3.5" aria-hidden="true" />
+                      {m.minutes(minutes)}
+                    </span>
+                    <span className="flex items-center gap-1 font-medium text-snow">
+                      {m.read}
+                      <ArrowRight
+                        className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </p>
+                </div>
+              </SiteLink>
             </li>
           ))}
         </ul>
@@ -760,14 +844,23 @@ function OpenSource({ stars }: { stars: number | null }) {
 function Footer() {
   const all = useMessages();
   const m = all.footer;
-  const columns = [
+  const columns: { title: string; items: { label: string; to: string; external?: boolean }[] }[] = [
     {
       title: m.product,
       items: [
-        { label: m.docs, to: '/docs' },
-        { label: m.gettingStarted, to: '/docs/getting-started' },
         { label: m.vscode, to: '/docs/vscode' },
+        { label: m.cli, to: '/docs/getting-started' },
         { label: m.hub, to: '/docs/hub' },
+        { label: m.docs, to: '/docs' },
+      ],
+    },
+    {
+      title: m.learn,
+      items: [
+        { label: m.quickstarts, to: '/docs/quickstarts' },
+        { label: m.cookbooks, to: '/docs/cookbooks' },
+        { label: m.localLlm, to: '/docs/local-llm' },
+        { label: 'llms.txt', to: '/llms.txt', external: true },
       ],
     },
     {
@@ -776,7 +869,6 @@ function Footer() {
         { label: m.skills, to: '/docs/skills' },
         { label: m.shards, to: '/docs/shards' },
         { label: m.integrations, to: '/docs/integrations' },
-        { label: 'llms.txt', to: '/llms.txt', external: true },
       ],
     },
     {
@@ -791,9 +883,14 @@ function Footer() {
 
   return (
     <footer className="border-t border-white/6">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_repeat(3,1fr)]">
-        <div>
-          <Logo />
+      <div
+        className={cn(
+          container,
+          'grid grid-cols-2 gap-x-8 gap-y-12 py-14 md:grid-cols-[1.5fr_repeat(4,1fr)]',
+        )}
+      >
+        <div className="col-span-2 md:col-span-1">
+          <Mark className="h-9" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-400">{all.pitch}</p>
         </div>
         {columns.map((column) => (
@@ -802,7 +899,7 @@ function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-ink-400">
               {column.items.map((item) => (
                 <li key={item.label}>
-                  {'external' in item ? (
+                  {item.external ? (
                     <a href={item.to} className="transition-colors hover:text-snow">
                       {item.label}
                     </a>
@@ -818,7 +915,12 @@ function Footer() {
         ))}
       </div>
       <div className="border-t border-white/6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div
+          className={cn(
+            container,
+            'flex flex-col gap-2 py-6 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between',
+          )}
+        >
           <p>
             © <span suppressHydrationWarning>{new Date().getFullYear()}</span> Brokspace. {m.license}
           </p>

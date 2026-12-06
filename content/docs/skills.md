@@ -4,7 +4,7 @@ title: "Skills"
 description: "A skill is a small, reusable workflow written for AI agents: a folder with a SKILL.md (YAML frontmatter name + description, then instructions) and optional reference files."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/skills.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/skills.md by scripts/sync-docs.mjs. Edit it there. -->
 
 A **skill** is a small, reusable workflow written for AI agents: a folder
 with a `SKILL.md` (YAML frontmatter `name` + `description`, then
@@ -31,7 +31,7 @@ code-review/
 ## Built-in skills
 
 `brok` ships a curated set, embedded in the binary (source:
-[skills/](https://github.com/brokspace/brok/blob/main/skills/README.md)). They cover the whole development loop that
+[skills/](https://github.com/brokspace/brok/blob/staging/skills/README.md)). They cover the whole development loop that
 Brokspace itself uses: align, specify, slice, build test-first, review, ship.
 
 ```sh
@@ -41,6 +41,34 @@ brok skill show tdd      # read one
 
 Not sure where to start? Type `/ask-brok` in your coding agent and describe
 your situation.
+
+The `level` skill adapts the others to your [level](/docs/levels)
+(`brok level set`): how much the agent explains, asks and does on its own.
+
+### One task, start to finish: `/work`
+
+`/work <task>` takes one task through eight steps: understand, inspect (the
+index), specify, plan, implement (`tdd`, or `diagnosing-bugs` for a bug),
+validate (`brok verify`), review (`brok review --report`, then the
+`code-review` skill) and summarize. It composes the skills above instead of
+repeating them, and it follows your level: at `autonomous` it goes ahead
+with a plan that stays inside the request; with no level, `guided` or
+`copilot` it waits for you to approve the plan.
+
+In every mode it asks before a scope change or a high-impact action, never
+commits, pushes or merges unless you ask, and keeps its plan in the
+conversation instead of writing files. Its report keeps the result of
+`brok verify` (deterministic), the rule findings of `brok review --report` and
+the AI review apart, and says "not run" for a check that did not run. The
+checks run only after you approved them once with `brok verify` in a terminal:
+the agent never passes `--yes`. Through `brok skill run`, which has no tools,
+it stops after the plan and hands you the commands to run.
+
+For a spec or tickets already on the tracker, `/implement` is the shorter
+flow: seams agreed with you, test-first, `brok verify` to validate (profiles
+listed with `brok verify --list`, under the same approval rule: never
+`--yes`), a code review and a commit. Use `/work` when the task still needs
+to be understood and planned, `/implement` when it is already specified.
 
 ## Using skills
 
@@ -125,4 +153,4 @@ installed shards > built-in. `brok skill list` reports shadowed skills.
 
 The built-in workflows are adapted from
 [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); see
-[skills/CREDITS.md](https://github.com/brokspace/brok/blob/main/skills/CREDITS.md).
+[skills/CREDITS.md](https://github.com/brokspace/brok/blob/staging/skills/CREDITS.md).

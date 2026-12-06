@@ -1,0 +1,55 @@
+---
+title: Share one setup with your team
+description: Commit the Brokspace configuration, the coding agent files, shared memories and your own skills, so everyone who clones the repository starts from the same place.
+---
+
+One person sets Brokspace up; everyone else clones the repository and gets
+the same configuration, agent tools, skills and shared knowledge. Each person
+keeps their own index and private memories on their machine.
+
+## What to commit
+
+| Path | What it gives the team |
+| --- | --- |
+| `.brokspace/brok.yml` | The workspace configuration: excludes, models, members, shard settings |
+| `.brokspace/skills/` | Your own [skills](/docs/skills), such as a `release-notes` workflow |
+| `.brokspace-memory/` | Shared memories: decisions and facts everyone's answers can use |
+| `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` | Brokspace search and memory in each coding agent |
+| `.claude/skills/`, `.agents/skills/` | The skills, exported to the agents |
+
+The index, logs and private memories live outside the repository, in your
+Brokspace folder (`~/.brokspace`), and never end up in a commit. If an older
+setup left private files in `.brokspace/`, see
+[Private files were committed](/docs/troubleshooting#private-files-were-committed).
+
+## Set it up once
+
+```sh
+brok init                        # or Brokspace: Set Up Workspace in the editor
+brok setup agents                # agent files (Brokspace: Connect Coding Agents)
+brok skill new release-notes     # optional: a skill of your own
+brok skill export                # refresh the agents with it
+git add .brokspace/brok.yml .brokspace/skills .mcp.json .cursor .vscode/mcp.json .claude/skills .agents
+git commit -m "chore: share the Brokspace setup"
+```
+
+Commit only the agent files your team uses. API keys are never written to
+these files: each person exports their own (`export ANTHROPIC_API_KEY=...`).
+
+## What a teammate does
+
+1. Clone the repository and install the extension
+   ([Brokspace in your editor](/docs/quickstarts/editor)).
+2. Open the folder. Brokspace uses the committed `.brokspace/brok.yml`, and
+   the getting-started checklist offers what is still missing on their
+   machine, such as brok, the index or a model.
+3. Approve what the repository asks for. A cloned workspace may ask to run a
+   shard, to send a key or questions to a server, or to read folders outside
+   itself; none of that happens until they approve it with `brok trust`
+   ([details](/docs/configuration#where-your-keys-questions-and-files-may-go)).
+
+## Share the index too (optional)
+
+Large repositories take a while to index. `brok setup sync` mirrors the index
+to Git LFS, S3, R2 or MinIO so teammates download it instead of rebuilding
+it. See [Configuration](/docs/configuration#sync).

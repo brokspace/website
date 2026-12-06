@@ -1,0 +1,170 @@
+---
+title: O Brokspace no seu editor
+description: Instale a extensão no VS Code, no Cursor ou no Windsurf, configure uma pasta e faça a primeira pergunta, em cerca de cinco minutos.
+---
+
+A extensão Brokspace é a forma principal de usar o Brokspace. Ela funciona
+no Visual Studio Code e foi feita para rodar em editores baseados nele, como
+Cursor, Windsurf e VSCodium. Ao fim desta página você terá uma pasta
+indexada, um atalho de busca e um chat que responde com o código que usou.
+
+**Você precisa de:** VS Code 1.94 ou mais novo (ou um editor baseado nele) e
+uma pasta de projeto. Um modelo local é opcional. No Windows, o brok precisa
+do [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)
+(x64); a maioria das máquinas já tem, e o checklist de configuração avisa
+quando falta.
+
+Sem projeto à mão? Clone o exemplo
+[example-nestjs](https://github.com/brokspace/example-nestjs).
+
+<Steps>
+<Step>
+
+### Instale a extensão
+
+<Tabs items={['VS Code', 'Cursor, Windsurf, VSCodium', 'De um arquivo']}>
+<Tab value="VS Code">
+
+Instale o **Brokspace** pelo
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=brokspace.brokspace),
+procure na visão Extensions, ou rode:
+
+```sh
+code --install-extension brokspace.brokspace
+```
+
+</Tab>
+<Tab value="Cursor, Windsurf, VSCodium">
+
+Esses editores instalam extensões pelo [Open VSX](https://open-vsx.org/extension/brokspace/brokspace).
+Abra a visão Extensions, procure **Brokspace** e instale
+`brokspace.brokspace`.
+
+Testamos só no VS Code. A extensão usa a API pública de extensões, e um
+recurso que precisa de uma API que falta no seu editor fica desligado enquanto
+o resto continua funcionando. Veja [Outros editores](/pt-br/docs/vscode#outros-editores).
+
+</Tab>
+<Tab value="De um arquivo">
+
+Baixe `brokspace-<versão>.vsix` dos
+[releases no GitHub](https://github.com/brokspace/vscode/releases) e rode
+**Extensions: Install from VSIX** na Command Palette. Para uma máquina sem
+internet, veja [Instalação sem internet](/pt-br/docs/offline).
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### Abra o chat do Brokspace
+
+Abra a pasta do projeto. No VS Code 1.106 ou mais novo, o Brokspace fica na
+**Secondary Side Bar**, à direita; mostre com **Brokspace: Open Chat**
+(`Ctrl+Shift+Alt+B`, `Cmd+Shift+Option+B` no macOS). Do VS Code 1.94 ao
+1.105 ele tem um ícone na Activity Bar.
+
+Um checklist curto de primeiros passos guia você pelos próximos passos.
+Fechou? **Brokspace: Get Started** mostra de novo.
+
+</Step>
+<Step>
+
+### Obtenha o brok
+
+A extensão roda sobre o `brok`, o motor do Brokspace. Se ele não estiver
+instalado, a extensão pergunta antes de fazer qualquer coisa. Escolha
+**Download** e ela:
+
+- baixa o `brok` e o `brok-agent` da sua plataforma dos releases do
+  [brok](https://github.com/brokspace/brok/releases) e do
+  [brok-agent](https://github.com/brokspace/brok-agent/releases) no GitHub;
+- confere cada arquivo com o SHA-256 publicado, e não instala nada se algum
+  não bater;
+- guarda tudo na pasta da própria extensão: sem permissão de administrador e
+  sem mudar o seu `PATH`.
+
+Prefere um gerenciador de pacotes? Instale o brok com
+[Homebrew, APT ou o script de instalação](/pt-br/docs/getting-started#1-install-brok)
+e selecione **Check again**. Um brok instalado por você sempre tem
+prioridade sobre a cópia baixada.
+
+</Step>
+<Step>
+
+### Configure a pasta
+
+Siga o checklist, ou rode **Brokspace: Set Up Workspace** na Command
+Palette. Ele cria `.brokspace/brok.yml`, indexa a pasta e inicia o brok. A
+indexação roda em segundo plano enquanto a barra de status gira; a busca por
+palavras funciona depois de uma primeira passada rápida, e a busca pelo
+significado vem em seguida.
+
+</Step>
+<Step>
+
+### Escolha um modelo (opcional)
+
+A busca funciona sem modelo. Respostas, revisões e mensagens de commit
+precisam de um:
+
+- **Local, gratuito e privado:** instale o [Ollama](https://ollama.com) e
+  baixe um modelo que caiba na sua máquina, por exemplo
+  `ollama pull qwen2.5-coder:3b` em um notebook de 16 GB sem GPU. O guia de
+  [LLM local](/pt-br/docs/local-llm) tem a tabela completa.
+- **Hospedado:** rode **Brokspace: Add LLM Provider…**. As chaves ficam em
+  variáveis de ambiente, nunca em arquivos.
+
+Escolha o modelo ao lado de **Send** no chat.
+
+</Step>
+<Step>
+
+### Busque e pergunte
+
+- **Busca:** `Ctrl+Alt+F` (`Cmd+Shift+Option+F` no macOS). Descreva o que o
+  código faz: `onde validamos os tokens`.
+- **Pergunta:** escreva uma pergunta no chat, como `Como funciona o fluxo de
+  refresh?`. A resposta lista as fontes; clique em uma para abrir as linhas.
+- **Comandos:** digite `/` na caixa de mensagem para `/review`, `/skill`,
+  `/search` e `/remember`, e `@` ou **+** para anexar o arquivo ativo, a
+  seleção, suas alterações ou os erros do arquivo.
+
+</Step>
+</Steps>
+
+## O que fica na sua máquina
+
+O índice, as memórias, o histórico de chat e a busca ficam locais. Quando
+você pergunta, o brok envia a pergunta, os trechos encontrados, as últimas
+mensagens e o contexto anexado ao modelo configurado; com Ollama ou LM Studio
+isso também fica na sua máquina. Arquivos com credenciais e arquivos
+ignorados pelo Git nunca são anexados. Detalhes em
+[O que fica local e o que é enviado](/pt-br/docs/vscode#o-que-fica-local-e-o-que-é-enviado).
+
+## Se algo não estiver certo
+
+- Passe o mouse no item do Brokspace na barra de status: ele mostra o que
+  está pronto e sugere um próximo passo.
+- **Brokspace: Doctor** verifica o executável, o workspace e os serviços.
+- **Brokspace: Report a Bug** abre uma issue preenchida com o diagnóstico,
+  com segredos mascarados.
+- Mais em [Solução de problemas](/pt-br/docs/troubleshooting).
+
+## Próximos passos
+
+<Cards>
+  <Card title="Dê contexto ao seu agente de código" href="/pt-br/docs/quickstarts/coding-agents">
+    A mesma busca e memória no Claude Code, Cursor, Copilot e Codex.
+  </Card>
+  <Card title="Busque em um frontend e na API dele" href="/pt-br/docs/cookbooks/search-across-repositories">
+    Vincule os repositórios em que você trabalha.
+  </Card>
+  <Card title="Revise e faça commit com seu modelo" href="/pt-br/docs/cookbooks/review-and-commit">
+    Uma primeira revisão e a mensagem de commit a partir do diff.
+  </Card>
+  <Card title="Tudo da extensão" href="/pt-br/docs/vscode">
+    Cada tela, comando e configuração.
+  </Card>
+</Cards>
