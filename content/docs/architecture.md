@@ -4,7 +4,7 @@ title: "Architecture"
 description: "This document explains how the pieces of Brokspace fit together."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/architecture.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/architecture.md by scripts/sync-docs.mjs. Edit it there. -->
 
 This document explains how the pieces of Brokspace fit together. It is aimed
 at contributors and shard authors.
@@ -59,11 +59,11 @@ backends are cargo features, so the pure-Rust build always works.
 The home is `~/.brokspace`, or `$BROKSPACE_HOME`. A workspace whose state is still in
 `.brokspace/` (made by brok 0.18 or older) keeps working there until it is moved, which
 every command does by itself when no brok is running in it (`brok migrate` does it on
-request). What git tracks stays in the project. See [ADR 0023](https://github.com/brokspace/brok/blob/main/docs/adr/0023-workspace-state-in-the-user-home.md).
+request). What git tracks stays in the project. See [ADR 0023](https://github.com/brokspace/brok/blob/staging/docs/adr/0023-workspace-state-in-the-user-home.md).
 
 ## Source-control providers
 
-Brok talks to source control through the `SourceControl` trait in `brok-core` (`provider.rs`, [ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)). Git is the built-in, default provider and wraps the same `git` calls as before, so single-repository and Git workflows behave exactly as they did. Using brok never requires configuring a provider.
+Brok talks to source control through the `SourceControl` trait in `brok-core` (`provider.rs`, [ADR 0015](https://github.com/brokspace/brok/blob/staging/docs/adr/0015-provider-registry-and-source-control-contract.md)). Git is the built-in, default provider and wraps the same `git` calls as before, so single-repository and Git workflows behave exactly as they did. Using brok never requires configuring a provider.
 
 A provider declares a contract version and its capabilities (`status`, `history`, `submodules`, and later `diff`, `watch`, `worktrees`). Only `is_repository` and `nested_repositories` are required; any other operation on a provider that lacks the capability returns `ProviderError::Unsupported`, never an empty success. Revisions are opaque strings. Provider settings may hold credential references, never secret values.
 
@@ -72,7 +72,7 @@ These call Git directly and are Git-specific on purpose:
 - clones of Git links and members (`brok link`, `brok workspace add <url>`), and `brok setup lfs`;
 - `brok review` and `brok commit`, which need diffs and make commits: the contract has no `diff` operation, and changing a repository is not part of it;
 - installing shards and importing skills from a Git URL;
-- change tracking in `brok-agent`, which would need the contract in `brok-sdk` ([ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)).
+- change tracking in `brok-agent`, which would need the contract in `brok-sdk` ([ADR 0015](https://github.com/brokspace/brok/blob/staging/docs/adr/0015-provider-registry-and-source-control-contract.md)).
 
 ### Adding a provider
 
@@ -131,7 +131,8 @@ Changing `CONTRACT_VERSION` needs a new ADR.
    untouched; otherwise hash the content and compare.
 4. **Chunk** in parallel (rayon). OpenAPI and Swagger files become one chunk
    per operation and schema, SQL files one per `CREATE TABLE` / `CREATE VIEW`
-   (as text when they cannot be parsed). The AST chunker emits one chunk per
+   (as text when they cannot be parsed). Rust, Python, JavaScript, TypeScript,
+   Go, Java and C# go through the AST chunker, which emits one chunk per
    definition, attaches doc comments/attributes/decorators, splits large
    containers into a header plus members (`parent` = the container) and
    groups loose top-level code into `preamble` chunks.
@@ -151,13 +152,13 @@ Both stores share one Arrow schema (`brok-index/src/schema.rs`): `id`, `path`,
 `language`, `kind`, `symbol`, `parent`, `signature`, line and byte ranges,
 `file_hash`, `content` and an optional `FixedSizeList<Float16>` `vector`
 (`Float32` in indexes created by brok 0.10 and earlier, until rebuilt:
-[ADR 0017](https://github.com/brokspace/brok/blob/main/docs/adr/0017-compact-vector-storage.md)).
+[ADR 0017](https://github.com/brokspace/brok/blob/staging/docs/adr/0017-compact-vector-storage.md)).
 
 - **LanceDB**: deletes/appends go straight to the table; compaction runs every
   16 writes and an IVF-PQ index with the cosine metric is built past 10 000
   rows. Queries re-rank ten times the wanted results with the stored vectors
-  ([measurements](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#vector-index)).
-- **Two passes** ([ADR 0018](https://github.com/brokspace/brok/blob/main/docs/adr/0018-text-first-indexing.md)): changed files
+  ([measurements](https://github.com/brokspace/brok/blob/staging/docs/benchmarks.md#vector-index)).
+- **Two passes** ([ADR 0018](https://github.com/brokspace/brok/blob/staging/docs/adr/0018-text-first-indexing.md)): changed files
   are first stored and added to the keyword index without vectors, so they are
   searchable at once. Vectors are then computed and saved about once a minute
   (whole files; a long run that is interrupted resumes from the last save). A
@@ -247,7 +248,7 @@ within a minute and the supervisor gives up.
 ## Model workflows
 
 The optional `review` and `panel` workflows live in brok-agent (`src/orchestrate/`), not in this repository
-([ADR 0022](https://github.com/brokspace/brok/blob/main/docs/adr/0022-orchestration-boundary.md)). brok owns `llm.providers` and `llm.roles`, and `brok ask
+([ADR 0022](https://github.com/brokspace/brok/blob/staging/docs/adr/0022-orchestration-boundary.md)). brok owns `llm.providers` and `llm.roles`, and `brok ask
 --workflow` only puts the name in the request; the agent routes, limits and runs the steps. Off by default.
 The experimental [local classifier](/docs/local-llm#the-experimental-local-classifier) is also the agent's, behind a
 build feature. The MCP server has no tool that asks a model, so workflows are reached through `brok ask`.

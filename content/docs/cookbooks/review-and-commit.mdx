@@ -36,6 +36,19 @@ brok commit --print           # only print the message
 For one review you want to rely on, use a larger or hosted model for that run
 only: `brok review -p anthropic` (the provider name from your `brok.yml`).
 
+## A review that sends nothing
+
+`brok review --report` checks the change without any model: files skipped and why, values that look like
+secrets, source changed without a test nearby, and your checks with `--verify`. Nothing leaves your machine,
+and it writes JSON, Markdown or SARIF for scripts and CI (brok 0.21 and later):
+
+```sh
+brok review --staged --report --format markdown
+brok review --report --with-model     # brok 0.22: add your model's findings, as hypotheses
+```
+
+What each mode sends where is in [Reviewing changes](/docs/review#what-is-sent-where).
+
 ## Read findings as questions
 
 With a local 7b model, a review is a quick first pass: it catches slips you

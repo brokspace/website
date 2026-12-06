@@ -94,6 +94,12 @@ histórico ficam na mesma barra lateral, então você não sai dela para configu
 - **Atualizações.** Instalações pelo Marketplace e pelo Open VSX se atualizam pelo editor. Em uma instalação por `.vsix`, `brokspace.updates.check` (desligado por padrão) pergunta ao GitHub uma vez por dia se há uma versão mais nova.
 - **Barra de status.** Com o brok 0.13 ou mais recente e a extensão 0.6.0, a dica mostra se a busca por palavras-chave, a busca por significado, o agente e o modelo estão prontos, e oferece um próximo passo, como reconstruir um índice que não pode ser lido.
 
+Os três a seguir estão na próxima versão da extensão (depois da 0.10.0):
+
+- **Abra o Brokspace de qualquer lugar.** Um ícone do Brokspace no canto superior direito de cada arquivo aberto, **Brokspace: Open Brokspace** e o item da barra de status abrem o chat na barra lateral direita, mesmo quando ela está oculta. Um editor sem Barra Lateral Secundária nem Barra de Atividades mostra o chat em uma aba do editor.
+- **Níveis.** Um menu ao lado do modelo mostra o [nível](/pt-br/docs/levels) em vigor (Padrão, Guided, Copilot ou Autonomous, com um foco opcional) e guarda outro para este workspace; **Brokspace: Choose Level…** também define o seu padrão. `/level <nível> [foco]` muda só a conversa atual. Precisa do brok 0.22; com o brok 0.21 o mesmo menu usa os antigos modos de colaboração.
+- **Importe suas skills.** **Brokspace: Import Skill…**, na Paleta de Comandos e na visão Skills, importa Agent Skills de uma pasta, de um `.zip`, de um único `SKILL.md` ou de uma URL git para `.brokspace/skills/` (brok 0.20 ou mais recente). Mostra o que encontrou e pergunta antes de substituir uma skill; nada de uma skill é executado. Veja [Skills](/pt-br/docs/skills).
+
 ### Um olhar em cada tela
 
 <Tabs items={['Primeiros passos', 'Chat', 'Contexto', 'Histórico', 'Configurações', 'Diagnóstico']}>
@@ -180,6 +186,9 @@ e mensagens de commit. A busca funciona sem um LLM.
 |---|---|
 | **Brokspace: Search** | Busca código com `Ctrl+Alt+F` (`Cmd+Shift+Option+F` no macOS, extensão 0.6.2 ou mais recente). |
 | **Brokspace: Open Chat** | Faz uma pergunta com `Ctrl+Shift+Alt+B` (`Cmd+Shift+Option+B` no macOS). |
+| **Brokspace: Open Brokspace** | Abre o chat na barra lateral direita (próxima versão). |
+| **Brokspace: Choose Level…** | Escolhe o nível do workspace ou o seu padrão (próxima versão). |
+| **Brokspace: Import Skill…** | Importa suas próprias skills para o workspace (próxima versão). |
 | **Brokspace: Set Up Workspace** | Cria e indexa o workspace Brokspace. |
 | **Brokspace: Doctor** | Verifica o executável, workspace e serviços. |
 | **Brokspace: Report a Bug** | Abre uma issue com diagnósticos, com segredos ocultos. |

@@ -90,6 +90,12 @@ the same side bar, so you never leave it to configure or resume work (extension 
 - **Updates.** Marketplace and Open VSX installs update through the editor. For a `.vsix` install, `brokspace.updates.check` (off by default) asks GitHub once a day whether a newer release exists.
 - **Status bar.** With brok 0.13 or newer and extension 0.6.0, its tooltip shows whether keyword search, search by meaning, the agent and the model are ready, and offers one next step, such as rebuilding an index that cannot be read.
 
+The next three are in the extension's next release (after 0.10.0):
+
+- **Open Brokspace from anywhere.** A Brokspace icon at the top right of every open file, **Brokspace: Open Brokspace** and the status bar item open the chat in the right sidebar, even when that bar is hidden. An editor without a Secondary Side Bar or Activity Bar shows the chat in an editor tab instead.
+- **Levels.** A menu next to the model shows the [level](/docs/levels) in effect (Default, Guided, Copilot or Autonomous, with an optional focus) and stores another for this workspace; **Brokspace: Choose Level…** also sets your default. `/level <level> [focus]` changes it for the current conversation only. Needs brok 0.22; with brok 0.21 the same menu drives the older collaboration modes.
+- **Import your skills.** **Brokspace: Import Skill…**, in the Command Palette and on the Skills view, imports Agent Skills from a folder, a `.zip`, a single `SKILL.md` or a git URL into `.brokspace/skills/` (brok 0.20 or newer). It lists what it found and asks before replacing a skill; nothing in a skill is run. See [Skills](/docs/skills).
+
 ### A look at each screen
 
 <Tabs items={['Getting started', 'Chat', 'Context', 'History', 'Settings', 'Diagnostics']}>
@@ -174,6 +180,9 @@ and commit messages. Search works without an LLM.
 |---|---|
 | **Brokspace: Search** | Search code with `Ctrl+Alt+F` (`Cmd+Shift+Option+F` on macOS, extension 0.6.2 and newer). |
 | **Brokspace: Open Chat** | Ask a question with `Ctrl+Shift+Alt+B` (`Cmd+Shift+Option+B` on macOS). |
+| **Brokspace: Open Brokspace** | Open the chat in the right sidebar (next release). |
+| **Brokspace: Choose Level…** | Pick the level for this workspace or your default (next release). |
+| **Brokspace: Import Skill…** | Import your own skills into the workspace (next release). |
 | **Brokspace: Set Up Workspace** | Create and index the Brokspace workspace. |
 | **Brokspace: Doctor** | Check the executable, workspace and services. |
 | **Brokspace: Report a Bug** | Open an issue with diagnostics, with secrets masked. |

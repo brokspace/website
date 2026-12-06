@@ -4,11 +4,11 @@ title: "Meta Workspace"
 description: "A Meta Workspace coordinates several independent repositories as one engineering environment: a frontend, the APIs it calls, the shared library."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/meta-workspace.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/meta-workspace.md by scripts/sync-docs.mjs. Edit it there. -->
 
 A Meta Workspace coordinates several **independent repositories** as one engineering environment: a frontend, the APIs it calls, the shared library. It is not a monorepo and not a Git superproject. Each repository keeps its own history, configuration and index; Brokspace never writes inside one.
 
-It is **opt-in**. A workspace with no members works exactly as before, and `brok.yml` gains nothing until you add one. Design: [ADR 0014](https://github.com/brokspace/brok/blob/main/docs/adr/0014-meta-workspace-extends-linked-workspaces.md). This page describes what exists today; beyond search, `brok workspace export` writes a handover and shards can ask for the members. Other workspace-wide workflows, such as review across repositories, do not exist yet.
+It is **opt-in**. A workspace with no members works exactly as before, and `brok.yml` gains nothing until you add one. Design: [ADR 0014](https://github.com/brokspace/brok/blob/staging/docs/adr/0014-meta-workspace-extends-linked-workspaces.md). This page describes what exists today; beyond search, `brok workspace export` writes a handover and shards can ask for the members. Other workspace-wide workflows, such as review across repositories, do not exist yet.
 
 ```sh
 brok init                                  # in the directory that coordinates the repositories

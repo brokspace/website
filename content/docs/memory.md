@@ -4,7 +4,7 @@ title: "Memory and linked workspaces"
 description: "Brokspace remembers what matters between sessions, and knows about the other workspaces yours depends on."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/memory.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/memory.md by scripts/sync-docs.mjs. Edit it there. -->
 
 Brokspace remembers what matters between sessions, and knows about the
 other workspaces yours depends on. Both reach every way you use brok:

@@ -4,7 +4,7 @@ title: "Obsidian: memory and second brain"
 description: "Brokspace memories are Markdown notes with a YAML front matter, and an Obsidian vault is a folder of Markdown notes."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/obsidian.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/obsidian.md by scripts/sync-docs.mjs. Edit it there. -->
 
 Brokspace memories are Markdown notes with a YAML front matter, and an
 [Obsidian](https://obsidian.md) vault is a folder of Markdown notes. So an

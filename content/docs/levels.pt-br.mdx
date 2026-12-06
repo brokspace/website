@@ -1,0 +1,106 @@
+---
+title: Níveis
+description: Um nível diz aos agentes quanta autonomia você dá a eles, sem mudar o modelo nem as permissões.
+---
+
+{/* Tradução mantida no site. O original em inglês vem de brokspace/brok docs/levels.md. */}
+
+Um nível diz aos agentes quanta autonomia você dá a eles: quanto explicam, com que frequência param para
+pedir sua aprovação e até onde vão sozinhos. São três, mais um padrão sem nenhum.
+
+<Callout title="Novo no brok 0.22">
+  Os níveis estão no branch `staging` do brok e saem na próxima versão. Eles substituem os modos de
+  colaboração da 0.21.0 (veja [Migrando](#migrando-dos-modos-de-colaboração-brok-0210)).
+</Callout>
+
+| Nível | Nome | O agente |
+|---|---|---|
+| padrão | nenhum | trabalha como normalmente faria; as requisições não levam política |
+| 1 | `guided` (iniciante) | trabalha em passos pequenos, explica, pergunta bastante e espera sua aprovação antes de cada alteração |
+| 2 | `copilot` (pontos de controle) | combina um plano com você primeiro e para em pontos de controle: depois do plano, antes de uma alteração arriscada ou ampla, antes de terminar |
+| 3 | `autonomous` (criação completa) | leva a tarefa do começo ao fim dentro do escopo combinado e relata no final |
+
+Um **foco** opcional indica um domínio para olhar com mais cuidado, em qualquer nível: `security`,
+`performance`, `distributed-systems`, `databases`, `cloud`, `observability` ou `architecture`.
+
+**Um nível muda a política de colaboração, não o modelo nem as permissões dele.** Todos os níveis, e o
+padrão, mantêm as mesmas regras:
+
+- regras de segurança nunca são relaxadas;
+- um nível nunca concede mais permissões, a um shard ou a qualquer outra coisa;
+- as verificações que o projeto exige rodam pelo `brok verify` e o resultado real é relatado;
+- ações destrutivas ou irreversíveis continuam precisando do seu ok;
+- o agente responde no idioma em que você escreve.
+
+## Escolhendo um nível
+
+No VS Code (e editores compatíveis), um menu ao lado do modelo no chat mostra o nível em vigor e guarda
+outro para este workspace; **Brokspace: Choose Level…** também define o seu padrão. Veja
+[VS Code](/pt-br/docs/vscode). No terminal:
+
+```sh
+brok level list                              # os níveis; * marca o que está em vigor
+brok level current                           # o nível em vigor aqui e onde foi definido
+brok level current --policy                  # ... e a política que os agentes recebem
+brok level set copilot                       # este workspace, nesta máquina
+brok level set autonomous --focus security   # com um foco
+brok level set guided --user                 # seu padrão para todos os workspaces
+brok level clear [--user]                    # volta ao padrão
+```
+
+`1`, `2` e `3` funcionam como nomes, e também `guiado`, `copiloto` e `autônomo` (ou `autonomo`).
+
+O nível em vigor é, vence a primeira opção que existir:
+
+1. o nível dado para uma requisição (abaixo);
+2. o nível deste workspace nesta máquina, guardado em `level` no `.brokspace/local.yml`, que o git
+   ignora: um nível é seu, não do repositório, então cada pessoa do time mantém o seu;
+3. seu padrão (`brok level set <nível> --user`), guardado em `level` na
+   [configuração do usuário](/pt-br/docs/configuration#user-defaults).
+
+## Para uma requisição
+
+```sh
+brok ask --level guided "como funciona a política de retry?"
+brok skill run code-review --level copilot --focus security "as alterações de autenticação"
+brok chat --level autonomous     # ou, dentro do chat: /level 3, /level default
+```
+
+No chat do editor, `/level <nível> [foco]` muda só a conversa atual. Em um agente de código, diga na
+própria requisição ("no nível copiloto, ..."): a skill `level` diz ao agente que um nível citado vale
+mais que o guardado para aquela tarefa.
+
+## Até onde o nível chega
+
+- **`brok ask`, `brok chat` e `brok skill run`** acrescentam a política do nível à requisição que o
+  brok-agent responde. `brok review` e `brok commit` têm formato fixo e não a usam.
+- **Agentes de código** (Claude Code, Cursor, Copilot, Codex) recebem a skill `level` pelo
+  `brok skill export` e a ferramenta `brok_level` pelo `brok mcp`. As outras skills (`tdd`,
+  `code-review`, `implement`, `work`) continuam decidindo o que precisa ser feito; o nível decide como o
+  agente explica, pergunta e pausa. Em `/work` e `/implement`, `autonomous` pode seguir com um plano que
+  fica dentro do pedido; o padrão, `guided` e `copilot` esperam você aprovar o plano.
+- **Editores** usam `brok level current --json` e `brok level list --json`.
+
+## Adaptando as políticas ao seu time
+
+As políticas são os arquivos da skill embutida
+[`level`](https://github.com/brokspace/brok/blob/staging/skills/engineering/level/SKILL.md): `rules.md`
+(todos os níveis) e `guided.md`, `copilot.md`, `autonomous.md`. Uma skill do workspace com o mesmo nome
+as substitui, como qualquer skill (`brok skill new level`). Um arquivo que sua versão não tiver vem da
+skill embutida.
+
+## Migrando dos modos de colaboração (brok 0.21.0)
+
+O brok 0.21.0 trouxe modos de colaboração (`junior`, `pleno`, `senior`, `specialist`). Os níveis os
+substituem na 0.22.0. Até a 0.23.0, os nomes antigos continuam funcionando:
+
+| Modo da 0.21.0 | Nível |
+| --- | --- |
+| `junior` | `guided` (1) |
+| `pleno` | `copilot` (2) |
+| `senior` | `autonomous` (3) |
+| `specialist` (com foco) | `autonomous`, mantendo o foco |
+
+`brok mode ...`, `--mode`, `/mode` e a ferramenta MCP `brok_mode` são apelidos com um aviso de
+descontinuação, e um modo guardado pela 0.21.0 é lido como o nível correspondente. Nada precisa ser feito
+à mão; para migrar agora, execute `brok level set <nível>`.

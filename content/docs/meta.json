@@ -8,11 +8,13 @@
     "vscode",
     "getting-started",
     "concepts",
+    "levels",
     "meta-workspace",
     "offline",
     "---Guides---",
     "local-llm",
     "skills",
+    "review",
     "shard-tutorial",
     "shards",
     "shards-other-languages",
@@ -23,6 +25,7 @@
     "hub",
     "---Reference---",
     "troubleshooting",
+    "storage",
     "configuration",
     "architecture"
   ]
