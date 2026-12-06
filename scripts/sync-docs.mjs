@@ -3,6 +3,7 @@
 //
 //   node scripts/sync-docs.mjs                  # from ../brok if present, else a fresh clone of main
 //   node scripts/sync-docs.mjs --from ~/code/brok
+//   node scripts/sync-docs.mjs --from ~/code/brok --ref staging   # GitHub links point to that branch
 //
 // For each guide: the `# Title` becomes frontmatter (`title`, and the first
 // sentence as `description`), links between guides become /docs/... URLs,
@@ -20,6 +21,7 @@ const GUIDES = [
   'getting-started',
   'offline',
   'concepts',
+  'levels',
   'meta-workspace',
   'local-llm',
   'skills',
@@ -37,6 +39,7 @@ const GUIDES = [
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const fromArg = args.includes('--from') ? args[args.indexOf('--from') + 1] : undefined;
+const REF = args.includes('--ref') ? args[args.indexOf('--ref') + 1] : 'main';
 
 let source = fromArg ? resolve(fromArg) : resolve(root, '..', 'brok');
 let cleanup;
@@ -91,7 +94,7 @@ function convert(name, text) {
     const label = guide && titles[guide[1]] ? titles[guide[1]] : text;
     return `[${label}](${target})`;
   });
-  const source = `${REPO}/blob/main/docs/${name}.md`;
+  const source = `${REPO}/blob/${REF}/docs/${name}.md`;
   return [
     '---',
     `title: ${yaml(title)}`,
@@ -116,7 +119,7 @@ function rewriteLink(href) {
     return `/docs/${guide[1]}${anchor}`;
   }
   // Anything else in the repository: link to it on GitHub.
-  const target = new URL(path, `${REPO}/blob/main/docs/`).toString();
+  const target = new URL(path, `${REPO}/blob/${REF}/docs/`).toString();
   return `${target}${anchor}`;
 }
 

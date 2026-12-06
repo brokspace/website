@@ -4,7 +4,7 @@ title: "Concepts"
 description: "How Brokspace thinks about repositories, workspaces and integrations, and what exists today."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/concepts.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/concepts.md by scripts/sync-docs.mjs. Edit it there. -->
 
 How Brokspace thinks about repositories, workspaces and integrations, and what exists today. Each capability carries a status: **available** (shipped and tested), **planned** (designed or tracked in an issue, not in the product). Nothing marked planned is promised for a date.
 
@@ -46,7 +46,7 @@ A member has a stable lowercase kebab-case **id**, a location (a local `path`, o
 
 ## Providers
 
-"Provider" means one of three integration categories, each with its own contract ([ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)). They are unrelated to LLM providers (`llm.providers`) and to the Hub's distribution providers.
+"Provider" means one of three integration categories, each with its own contract ([ADR 0015](https://github.com/brokspace/brok/blob/staging/docs/adr/0015-provider-registry-and-source-control-contract.md)). They are unrelated to LLM providers (`llm.providers`) and to the Hub's distribution providers.
 
 | Category                | Responsibility                                                         | Status                                                                                                                                                                                                                        |
 | ----------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ A source-control provider declares capabilities (`status`, `history`, `submodule
 
 ## Planned, not available
 
-For clarity, these are tracked but **not** in the product: engineering-context and agent-execution providers; non-Git source control; using relationships in retrieval; collaboration modes; the development lifecycle workflow (`/work`). Follow brokspace/brok#108 and the issues it links.
+For clarity, these are tracked but **not** in the product: engineering-context and agent-execution providers; non-Git source control; using relationships in retrieval. Follow brokspace/brok#108 and the issues it links.
 
 ## Writing a provider
 

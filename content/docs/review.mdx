@@ -1,0 +1,72 @@
+---
+title: Reviewing changes
+description: Review a change in the editor or the terminal, with a deterministic report that sends nothing anywhere, and your own model only when you ask for it.
+---
+
+Brokspace reviews a change in two ways, and you choose how far your code goes.
+
+- **The review report** (`brok review --report`) runs deterministic analyzers on the diff: which files
+  changed and why some are skipped, which definitions the change touches, values that look like secrets,
+  source changed without a test nearby, and optionally your project's checks. No model, no network, no
+  credentials: nothing leaves your machine. It writes JSON, Markdown or SARIF, for people, scripts and CI.
+- **A model review** adds your model's opinion. In the editor that is `/review`; in a terminal,
+  `brok review` or `brok review --report --with-model`.
+
+<Callout title="New in brok 0.22">
+  `brok review --report`, `--with-model` and the review context are on the `staging` branch of brok and
+  ship with the next release (after 0.21.0). The full format is in
+  [the review report](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md).
+</Callout>
+
+## In the editor
+
+Stage what you want reviewed and type `/review staged` in the Brokspace chat, or run **Brokspace: Review
+Staged Changes**. **Review Uncommitted Changes** reads everything not yet committed. This is a model review:
+it needs a model and the `brok-agent` shard. See [Review and commit](/docs/cookbooks/review-and-commit).
+
+## In a terminal
+
+```sh
+brok review --report                              # the uncommitted changes, JSON on stdout
+brok review --report review.md --format markdown  # to a file, for people
+brok review --staged --report --format sarif      # the staged changes, SARIF 2.1.0
+brok review --base main --head feature --report   # main...feature, read from git objects
+brok review --report --verify default --yes       # also run a validation profile (CI)
+brok review --report --with-model                 # also ask your model, through brok-agent
+```
+
+| Flag | Meaning |
+|---|---|
+| `--report [FILE]` | Write the report to `FILE`, or to stdout. |
+| `--format json\|markdown\|sarif` | `json` (default), or a mapping of it. |
+| `--staged` / `--base <rev>` / `--head <rev>` | What to review. With `--head`, files are read from git objects; nothing is checked out. |
+| `--fail-on note\|warning\|error` | The lowest severity that fails the run (default `error`). |
+| `--verify <profile>` | Also run a [validation](/docs/configuration#validation) profile, with the approval rules of `brok verify`. |
+| `--with-model` | Also ask a model for findings ([below](#what-is-sent-where)). |
+| `--fail-on-hypotheses` | With `--with-model`: model findings can fail the run too. |
+
+Exit codes are those of `brok verify`: `0` nothing reaches `--fail-on`, `1` a finding or a required
+check failed, `2` a usage error, `3` a required analyzer could not run.
+
+When the folder has a Brokspace index, the report also carries the code around the change: definitions of
+the changed symbols, places that mention them and tests, bounded by `review.context` in
+[configuration](/docs/configuration#review). Run `brok index` first, or keep `brok run` going.
+
+## What is sent where
+
+| You run | What leaves the process | Where it goes |
+|---|---|---|
+| `brok review --report` | Nothing. | Nowhere. |
+| `--report --with-model`, local provider (Ollama, LM Studio) | One prompt: the masked diff and up to 3,000 characters of context. | brok-agent, then the local server. Nothing leaves the machine. |
+| `--report --with-model`, hosted provider | The same prompt. | That provider, only when you name it with `--provider` or `llm.roles.reviewer`. `llm.default` alone never sends a diff off the machine. |
+| `brok review` (no `--report`), or `/review` in the editor | The diff (up to 14,000 characters) and four excerpts of the index. | Your configured provider. |
+
+Files that hold credentials are never sent, and values that look like secrets are replaced by `[secret]`.
+brok prints on stderr which provider it sends to and what it left out.
+
+## Reading findings
+
+Each finding has a **severity** (how much it matters if true) and a **confidence** (how likely it is
+true). Analyzer findings are **observed**; a model's findings are always **hypotheses**, checked against the
+diff (a finding whose evidence is not in the change is dropped) and never fail a run unless you pass
+`--fail-on-hypotheses`. A pattern is not proof: a secret finding says a value looks like a secret.

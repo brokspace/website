@@ -4,7 +4,7 @@ title: "Local LLM setup"
 description: "Brokspace answers questions (brok ask) and runs skills (brok skill run) with any OpenAI-compatible model."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/local-llm.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/local-llm.md by scripts/sync-docs.mjs. Edit it there. -->
 
 Brokspace answers questions (`brok ask`) and runs skills (`brok skill run`)
 with any OpenAI-compatible model. Running it locally keeps everything

@@ -4,7 +4,7 @@ title: "Write your first shard"
 description: "This tutorial builds a small shard from nothing: it reports source files without a license header and answers \"which files mention this?\" using brok's index."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/shard-tutorial.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/shard-tutorial.md by scripts/sync-docs.mjs. Edit it there. -->
 
 This tutorial builds a small shard from nothing: it reports source files without a license header and answers "which files mention this?" using brok's index. Every file below is complete and has been compiled and run. It takes about 20 minutes. The [shard reference](/docs/shards) has every rule and field.
 
