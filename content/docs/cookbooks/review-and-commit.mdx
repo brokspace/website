@@ -40,12 +40,11 @@ only: `brok review -p anthropic` (the provider name from your `brok.yml`).
 
 `brok review --report` checks the change without any model: files skipped and why, values that look like
 secrets, source changed without a test nearby, and your checks with `--verify`. Nothing leaves your machine,
-and it writes JSON, Markdown or SARIF for scripts and CI (brok 0.22, on brok's `staging` branch until the
-next release):
+and it writes JSON, Markdown or SARIF for scripts and CI (brok 0.21 and later):
 
 ```sh
 brok review --staged --report --format markdown
-brok review --report --with-model     # add your model's findings, as hypotheses
+brok review --report --with-model     # brok 0.22: add your model's findings, as hypotheses
 ```
 
 What each mode sends where is in [Reviewing changes](/docs/review#what-is-sent-where).
