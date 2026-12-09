@@ -4,7 +4,7 @@ title: "Concepts"
 description: "How Brokspace thinks about repositories, workspaces and integrations, and what exists today."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/concepts.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/concepts.md by scripts/sync-docs.mjs. Edit it there. -->
 
 How Brokspace thinks about repositories, workspaces and integrations, and what exists today. Each capability carries a status: **available** (shipped and tested), **planned** (designed or tracked in an issue, not in the product). Nothing marked planned is promised for a date.
 
@@ -40,13 +40,22 @@ A member has a stable lowercase kebab-case **id**, a location (a local `path`, o
 - Nothing leaves your machine unless you configured an LLM or remote embeddings that do. `brok.yml` holds no secrets; providers use credential references (an environment variable name) only.
 - Shards run under brok's permission model and event bus ([architecture](/docs/architecture#event-bus)); the sandbox is advisory, as described there.
 
+## Levels
+
+A [level](/docs/levels) tells agents how much autonomy you give them: Level 1
+`guided`, Level 2 `copilot` or Level 3 `autonomous`, with an optional focus.
+No level is the default. A level changes the collaboration policy only: it
+never relaxes security rules and never grants a shard or an agent more
+permissions ([why](https://github.com/brokspace/brok/blob/main/.out-of-scope/more-permissions-for-higher-levels.md)).
+Levels replace the collaboration modes of brok 0.21.0. **Available.**
+
 ## Search scope
 
 `brok search` stays on the current repository. `--scope workspace` (CLI), `"scope": "workspace"` (MCP `brok_search`) and `SearchScope::Workspace` (shards, `brok-sdk` 0.3) add the members, rank hits by score relative to each index's best, and prefix results with the member id. An agent or shard only crosses repositories when it asks to. **Available.**
 
 ## Providers
 
-"Provider" means one of three integration categories, each with its own contract ([ADR 0015](https://github.com/brokspace/brok/blob/staging/docs/adr/0015-provider-registry-and-source-control-contract.md)). They are unrelated to LLM providers (`llm.providers`) and to the Hub's distribution providers.
+"Provider" means one of three integration categories, each with its own contract ([ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)). They are unrelated to LLM providers (`llm.providers`) and to the Hub's distribution providers.
 
 | Category                | Responsibility                                                         | Status                                                                                                                                                                                                                        |
 | ----------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

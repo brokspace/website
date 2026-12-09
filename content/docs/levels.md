@@ -4,7 +4,7 @@ title: "Levels"
 description: "A level tells agents how much autonomy you give them: how much they explain, how often they stop for your approval, and how far they go on their own."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/levels.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/levels.md by scripts/sync-docs.mjs. Edit it there. -->
 
 A level tells agents how much autonomy you give them: how much they explain,
 how often they stop for your approval, and how far they go on their own.
@@ -90,7 +90,7 @@ name overrides the stored one for that task.
 ## Adapting the policies to your team
 
 The policies are the files of the built-in
-[`level`](https://github.com/brokspace/brok/blob/staging/skills/engineering/level/SKILL.md) skill: `rules.md` (every
+[`level`](https://github.com/brokspace/brok/blob/main/skills/engineering/level/SKILL.md) skill: `rules.md` (every
 level) and `guided.md`, `copilot.md`, `autonomous.md`. A workspace skill of
 the same name overrides them like any skill:
 

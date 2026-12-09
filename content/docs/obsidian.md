@@ -4,7 +4,7 @@ title: "Obsidian: memory and second brain"
 description: "Brokspace memories are Markdown notes with a YAML front matter, and an Obsidian vault is a folder of Markdown notes."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/obsidian.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/obsidian.md by scripts/sync-docs.mjs. Edit it there. -->
 
 Brokspace memories are Markdown notes with a YAML front matter, and an
 [Obsidian](https://obsidian.md) vault is a folder of Markdown notes. So an
@@ -70,6 +70,11 @@ What brok does and does not do with the vault:
 A vault outside the project folder is read and written only after you approve it once with `brok trust`
 in that workspace.
 
+A vault **inside** the project folder is read as it is, and written only after the same `brok trust`:
+`brok.yml` and the folder both belong to the repository, so your private memories would land in its
+working tree and could be committed. A `read_only` copy needs nothing. Links committed in such a vault
+are not followed out of the project unless you approve where they lead.
+
 ## Readable names, links and export
 
 ```yaml
@@ -79,14 +84,14 @@ memory:
     names: title # id (default) or title
 ```
 
-With `names: title` a new note is `Use Redis.md` instead of `20261122-use-redis.md`. Characters that a system or Obsidian refuse are removed, and a taken name gets a number. The memory keeps its id in the `id` property (and in `aliases`, so `[[20261122-use-redis]]` still resolves), so you can **rename or retitle the file** and brok keeps updating the same note. Existing notes are not renamed, and properties you add are kept when brok rewrites a note.
+With `names: title` a new note is `Use Redis.md` instead of `20261122-use-redis.md`. Characters that a system or Obsidian refuse are removed, and a taken name gets a number. The memory keeps its id in the `id` property (and in `aliases`, so `[[20261122-use-redis]]` still resolves), so you can **rename or retitle the file** and brok keeps updating the same note. Existing notes are not renamed, and properties you add are kept when brok rewrites a note ([what a rewrite keeps](/docs/memory#what-a-rewrite-keeps)). A note with invalid front matter, or from a newer `brok_schema`, is never rewritten, by a save or by export ([files brok does not rewrite](/docs/memory#files-brok-does-not-rewrite)).
 
 Every note brok writes to the vault also gets, when there is something to say:
 
 | Property  | Content                                                                                                                                                                                                            |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `related` | Up to 5 `[[wikilinks]]` to memories in the folder whose title the note mentions, or that share two tags. Obsidian draws them in the graph. Links are made when a note is written, toward notes that already exist. |
-| `files`   | Workspace files the text mentions (`src/auth.rs`), for Dataview.                                                                                                                                                   |
+| `files`   | Workspace files of the note, for Dataview: those of its [evidence](/docs/memory#evidence) first, then those the text mentions (`src/auth.rs`). Derived: edit `brok_evidence`, not this list.                       |
 
 To bring the memories you already have into the vault:
 
@@ -95,6 +100,18 @@ brok memory export --obsidian
 ```
 
 It copies the private and shared memories (not session records), keeping ids and dates, with secrets masked. Running it again only writes what changed since; a note in the vault that is newer is left alone.
+
+Export replaces only its own copies, and only while you have not edited them. It marks each with a `brok_export` property; a note you wrote, one saved with `--scope obsidian`, or a copy whose title, kind, tags, source, text or `brok_` knowledge keys you changed (confirming it counts) is kept and listed (`kept` in `--json`). Rename or delete it to export that memory again. Properties you add do not count as an edit. Copies made by brok 0.21 or older are marked the next time you export while they still match their memory; one whose memory changed before that is kept.
+
+Saving by id (`--scope obsidian --id a`) never replaces a file `a.md` whose `id` property says something else.
+
+## Knowledge properties
+
+The [`brok_` keys](/docs/memory#engineering-knowledge) are ordinary text and list properties in Obsidian. A note in the memory folder with none of them, written by you, is `confirmed`; what an agent saves is a `suggestion` until you run `brok memory confirm`. Notes elsewhere in the vault are never `confirmed`, and in a vault that several workspaces use, an agent's suggestion is marked in each.
+
+A copy made by export never stands higher than its source: a copy of a shared memory gets `brok_origin: repository`, a copy of a suggestion `brok_origin: inferred`, and status, evidence and references are carried over. Confirm a copy to make it yours; export then leaves it alone.
+
+A note written by hand without an `id` property is known by its file name, so renaming it leaves references to it unresolved, and only names made of letters, digits, `-` and `_` can be referred to.
 
 ## A read-only vault
 
@@ -177,6 +194,9 @@ using `scope: "obsidian"` and `kind: "decision"`. Keep everything else
 in the default private scope.
 ```
 
+What an agent saves is a [suggestion](/docs/memory#standing): run `brok memory
+confirm <id>` for the ones you agree with.
+
 Practical ways to use the vault together with Brokspace:
 
 - **Decision log.** Decisions the agents and you take land in
@@ -184,7 +204,7 @@ Practical ways to use the vault together with Brokspace:
 
   ````markdown
   ```dataview
-  TABLE kind, tags, updated
+  TABLE kind, tags, brok_origin, updated
   FROM "Brokspace"
   WHERE kind = "decision"
   SORT updated DESC
