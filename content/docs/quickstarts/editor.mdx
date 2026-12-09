@@ -6,8 +6,8 @@ description: Install the extension in VS Code, Cursor or Windsurf, set up a fold
 The Brokspace extension is the main way to use Brokspace. It works in
 Visual Studio Code and is designed to run in editors based on it, such as
 Cursor, Windsurf and VSCodium. By the end of this page you will have a
-folder indexed, a search shortcut and a chat that answers with the code it
-used.
+folder indexed, a search shortcut and an assistant that answers with the code
+it used.
 
 **You need:** VS Code 1.94 or newer (or an editor based on it) and a project
 folder. A local model is optional. On Windows, brok needs the
@@ -58,10 +58,10 @@ without internet access, see [Installing without internet](/docs/offline).
 </Step>
 <Step>
 
-### Open the Brokspace chat
+### Open the Assistant
 
 Open your project folder. In VS Code 1.106 or newer, Brokspace sits in the
-**Secondary Side Bar**, on the right; show it with **Brokspace: Open Chat**
+**Secondary Side Bar**, on the right; show it with **Brokspace: Open the Assistant**
 (`Ctrl+Shift+Alt+B`, `Cmd+Shift+Option+B` on macOS). In VS Code 1.94 to
 1.105 it has an icon in the Activity Bar.
 
@@ -115,7 +115,11 @@ one:
 - **Hosted:** run **Brokspace: Add LLM Provider…**. Keys stay in environment
   variables, never in files.
 
-Pick the model next to **Send** in the chat.
+- **A CLI you already use:** Claude Code, Codex, Gemini CLI or Qwen Code can
+  answer with their own login. Add one in **Settings > AI Models**. Your
+  question and the retrieved code go to that CLI's provider.
+
+Pick the model next to **Send** in the Assistant.
 
 </Step>
 <Step>
@@ -124,18 +128,20 @@ Pick the model next to **Send** in the chat.
 
 - **Search:** `Ctrl+Alt+F` (`Cmd+Shift+Option+F` on macOS). Describe what the
   code does: `where do we validate tokens`.
-- **Ask:** type a question in the chat, such as `How does the refresh flow
-  work?`. The answer lists its sources; click one to open the lines.
+- **Ask:** type a question in the Assistant, such as `How does the refresh
+  flow work?`. The answer lists its sources; click one to open the lines.
+- **One box for both:** above the message box, **Auto** decides whether to
+  search or answer, and **Ask** and **Search** force one.
 - **Commands:** type `/` in the message box for `/review`, `/skill`,
-  `/search` and `/remember`, and `@` or **+** to attach the active file, the
-  selection, your changes or the file's errors.
+  `/search`, `/remember`, `/level` and `/agent`, and `@` or **+** to attach
+  the active file, the selection, your changes or the file's errors.
 
 </Step>
 </Steps>
 
 ## What stays on your machine
 
-The index, memories, chat history and search stay local. When you ask, brok
+The index, memories, session history and search stay local. When you ask, brok
 sends your question, the passages it retrieved, the recent turns and the
 context you attached to the model you configured; with Ollama or LM Studio
 that stays on your machine too. Files that hold credentials and files Git
@@ -147,7 +153,7 @@ ignores are never attached. Details in
 - Hover the Brokspace item in the status bar: it shows what is ready and
   offers one next step.
 - **Brokspace: Doctor** checks the executable, the workspace and the services.
-- **Brokspace: Report a Bug** opens a prefilled issue with the diagnostics,
+- **Brokspace: Report a Bug…** opens a prefilled issue with the diagnostics,
   secrets masked.
 - More in [Troubleshooting](/docs/troubleshooting).
 

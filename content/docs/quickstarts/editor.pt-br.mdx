@@ -6,7 +6,8 @@ description: Instale a extensão no VS Code, no Cursor ou no Windsurf, configure
 A extensão Brokspace é a forma principal de usar o Brokspace. Ela funciona
 no Visual Studio Code e foi feita para rodar em editores baseados nele, como
 Cursor, Windsurf e VSCodium. Ao fim desta página você terá uma pasta
-indexada, um atalho de busca e um chat que responde com o código que usou.
+indexada, um atalho de busca e um assistente que responde com o código que
+usou.
 
 **Você precisa de:** VS Code 1.94 ou mais novo (ou um editor baseado nele) e
 uma pasta de projeto. Um modelo local é opcional. No Windows, o brok precisa
@@ -58,10 +59,10 @@ internet, veja [Instalação sem internet](/pt-br/docs/offline).
 </Step>
 <Step>
 
-### Abra o chat do Brokspace
+### Abra o Assistente
 
 Abra a pasta do projeto. No VS Code 1.106 ou mais novo, o Brokspace fica na
-**Secondary Side Bar**, à direita; mostre com **Brokspace: Open Chat**
+**Secondary Side Bar**, à direita; mostre com **Brokspace: Open the Assistant**
 (`Ctrl+Shift+Alt+B`, `Cmd+Shift+Option+B` no macOS). Do VS Code 1.94 ao
 1.105 ele tem um ícone na Activity Bar.
 
@@ -116,7 +117,11 @@ precisam de um:
 - **Hospedado:** rode **Brokspace: Add LLM Provider…**. As chaves ficam em
   variáveis de ambiente, nunca em arquivos.
 
-Escolha o modelo ao lado de **Send** no chat.
+- **Uma CLI que você já usa:** Claude Code, Codex, Gemini CLI ou Qwen Code
+  respondem com o próprio login. Adicione em **Configurações > Modelos de IA**.
+  Sua pergunta e o código recuperado vão para o provedor dessa CLI.
+
+Escolha o modelo ao lado de **Enviar** no Assistente.
 
 </Step>
 <Step>
@@ -125,18 +130,20 @@ Escolha o modelo ao lado de **Send** no chat.
 
 - **Busca:** `Ctrl+Alt+F` (`Cmd+Shift+Option+F` no macOS). Descreva o que o
   código faz: `onde validamos os tokens`.
-- **Pergunta:** escreva uma pergunta no chat, como `Como funciona o fluxo de
+- **Pergunta:** escreva uma pergunta no Assistente, como `Como funciona o fluxo de
   refresh?`. A resposta lista as fontes; clique em uma para abrir as linhas.
+- **Uma caixa para as duas:** acima da caixa de mensagem, **Auto** decide
+  entre buscar e responder, e **Perguntar** e **Buscar** forçam um dos dois.
 - **Comandos:** digite `/` na caixa de mensagem para `/review`, `/skill`,
-  `/search` e `/remember`, e `@` ou **+** para anexar o arquivo ativo, a
-  seleção, suas alterações ou os erros do arquivo.
+  `/search`, `/remember`, `/level` e `/agent`, e `@` ou **+** para anexar o
+  arquivo ativo, a seleção, suas alterações ou os erros do arquivo.
 
 </Step>
 </Steps>
 
 ## O que fica na sua máquina
 
-O índice, as memórias, o histórico de chat e a busca ficam locais. Quando
+O índice, as memórias, o histórico de sessões e a busca ficam locais. Quando
 você pergunta, o brok envia a pergunta, os trechos encontrados, as últimas
 mensagens e o contexto anexado ao modelo configurado; com Ollama ou LM Studio
 isso também fica na sua máquina. Arquivos com credenciais e arquivos

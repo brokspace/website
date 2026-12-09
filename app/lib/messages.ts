@@ -35,7 +35,7 @@ const en = {
   },
   hero: {
     badge: 'New',
-    announcement: 'Extension 0.10: chat, history and settings in one side bar',
+    announcement: 'Extension 0.14: Brok Agents, levels and decisions with evidence',
     titleTop: 'Your workspace,',
     titleAccent: 'understood.',
     lead: 'Brokspace lives in your editor. Search every repository by meaning, ask questions answered by your own model with the code they come from, review your changes and keep the decisions that matter. Local-first, open source, no account.',
@@ -44,7 +44,7 @@ const en = {
     quickstart: 'Read the 5-minute quickstart',
     alt: 'VS Code with the Brokspace chat in the Secondary Side Bar. The question "How does the refresh flow work?" is typed and answered step by step, citing src/auth files, and the answer ends with its sources.',
     caption:
-      'The Brokspace chat in the Secondary Side Bar of VS Code: an answer with its activity and sources. Illustration with sample data: the real extension, answers from a stand-in model.',
+      'Brokspace in the Secondary Side Bar of VS Code: an answer with its activity and sources. Illustration with sample data: the real extension, answers from a stand-in model.',
     runsIn: 'Runs in',
     available: 'Available',
     optional: 'Optional',
@@ -66,11 +66,11 @@ const en = {
     items: {
       search: {
         title: 'Search by meaning',
-        body: 'Functions, classes and doc sections are indexed whole and found by what they do or by their name, as you type.',
+        body: 'Functions, classes and doc sections are indexed whole and found by what they do or by their name, from the same box you ask in.',
       },
       ask: {
         title: 'Answers with sources',
-        body: 'Ask in the chat and get an answer from the model you chose, with links to the lines it used. Attach files, a selection or your changes.',
+        body: 'Ask the Assistant and get an answer from the model you chose, with links to the lines it used. Attach files, a selection or your changes.',
       },
       review: {
         title: 'Reviews and commit messages',
@@ -86,22 +86,38 @@ const en = {
       },
       agents: {
         title: 'Context for your coding agents',
-        body: 'Claude Code, Cursor, Copilot and Codex get Brokspace search and memory over MCP, plus 20 built-in skills.',
+        body: 'Claude Code, Cursor, Copilot and Codex get Brokspace search and memory over MCP, plus more than 20 built-in Quick Skills.',
       },
       local: {
         title: 'Your machine, your model',
-        body: 'The index stays on your machine. Use Ollama or LM Studio, or a hosted model only when you pick it.',
+        body: 'The index stays on your machine. Use Ollama or LM Studio, or a hosted API or agent CLI (Claude Code, Codex) only when you pick one.',
       },
       shards: {
-        title: 'Skills and shards',
-        body: 'Write a workflow in a SKILL.md, or a shard in any language that reacts to workspace events within the permissions it declares.',
+        title: 'Quick Skills and shards',
+        body: 'Write a workflow in a SKILL.md, or a shard in any language that reacts to workspace events. You see what it asks for before you approve it.',
+      },
+      knowledge: {
+        title: 'Decisions with evidence',
+        body: 'Link a decision to the code it rests on. Brokspace marks it for review when that code changes, and reads your ADR files too.',
+      },
+      brokAgents: {
+        title: 'Brok Agents',
+        body: 'Ask in the background, with one Quick Skill or several in order. Follow each step, and pause, resume or stop it.',
+      },
+      levels: {
+        title: 'You set the level',
+        body: 'Default, Guided, Copilot or Autonomous: how much agents explain and ask. A level never gives them more permissions.',
+      },
+      pack: {
+        title: 'Context Packs',
+        body: 'One command gathers the code, decisions, risks and recent commits that bear on a task, with no model and no network.',
       },
     },
     soonTitle: 'On the way',
     soon: {
       hub: {
         title: 'Shard Hub',
-        body: 'A catalog of reviewed shards, skills and agents, with their permissions shown before you install.',
+        body: 'A catalog of reviewed shards, Quick Skills and agents, with their permissions shown before you install.',
       },
       desktop: {
         title: 'Brokspace Desktop',
@@ -128,7 +144,7 @@ const en = {
       search: {
         tab: 'Find code',
         title: 'Find the code that does it',
-        body: 'Describe what the code does, not what it is called. Brokspace searches functions, classes and docs by meaning and by name, as you type.',
+        body: 'Describe what the code does, not what it is called. Brokspace searches functions, classes and docs by meaning and by name.',
         examples: ['where do we refresh tokens', 'rate limit per tenant', 'how are emails queued'],
       },
       ask: {
@@ -172,17 +188,17 @@ const en = {
       },
       setup: {
         title: 'Open a folder and set it up',
-        body: 'Follow the checklist in the Brokspace chat, or run Brokspace: Set Up Workspace. No brok yet? The extension offers to download it and checks it against its published SHA-256.',
+        body: 'Follow the checklist in the Brokspace Assistant, or run Brokspace: Set Up Workspace. No brok yet? The extension offers to download it and checks it against its published SHA-256.',
       },
       model: {
         title: 'Pick a model, if you want',
-        body: 'Ollama or LM Studio keep everything on your machine, and a hosted model works too. Search works without any model.',
+        body: 'Ollama or LM Studio keep everything on your machine; a hosted API or an agent CLI works too. Search works without any model.',
       },
       use: {
         title: 'Search and ask',
-        body: 'Search the workspace, or open the chat and ask your first question.',
+        body: 'Search the workspace, or open the Assistant and ask your first question.',
         search: 'Search',
-        chat: 'Chat',
+        chat: 'Assistant',
         mac: 'On macOS: Cmd+Shift+Option+F and Cmd+Shift+Option+B.',
       },
     },
@@ -269,7 +285,7 @@ const en = {
     quickstarts: 'Quickstarts',
     cookbooks: 'Cookbooks',
     localLlm: 'Local LLM',
-    skills: 'Skills',
+    skills: 'Quick Skills',
     shards: 'Shards',
     integrations: 'Integrations',
     discussions: 'Discussions',
@@ -314,7 +330,7 @@ const ptBr: Messages = {
   },
   hero: {
     badge: 'Novo',
-    announcement: 'Extensão 0.10: chat, histórico e configurações em uma barra lateral',
+    announcement: 'Extensão 0.14: Brok Agents, níveis e decisões com evidências',
     titleTop: 'Seu workspace,',
     titleAccent: 'compreendido.',
     lead: 'O Brokspace fica no seu editor. Busque em todos os repositórios pelo significado, faça perguntas respondidas pelo seu próprio modelo com o código de onde vieram, revise suas alterações e guarde as decisões que importam. Local-first, código aberto, sem conta.',
@@ -323,7 +339,7 @@ const ptBr: Messages = {
     quickstart: 'Leia o guia rápido de 5 minutos',
     alt: 'VS Code com o chat do Brokspace na Barra Lateral Secundária. A pergunta "How does the refresh flow work?" é digitada e respondida passo a passo, citando arquivos de src/auth, e a resposta termina com as fontes.',
     caption:
-      'O chat do Brokspace na Barra Lateral Secundária do VS Code: uma resposta com a atividade e as fontes. Ilustração com dados de exemplo: a extensão real, respostas de um modelo substituto.',
+      'O Brokspace na Barra Lateral Secundária do VS Code: uma resposta com a atividade e as fontes. Ilustração com dados de exemplo: a extensão real, respostas de um modelo substituto.',
     runsIn: 'Funciona no',
     available: 'Disponível',
     optional: 'Opcional',
@@ -345,11 +361,11 @@ const ptBr: Messages = {
     items: {
       search: {
         title: 'Busca pelo significado',
-        body: 'Funções, classes e seções de documentação são indexadas inteiras e encontradas pelo que fazem ou pelo nome, enquanto você digita.',
+        body: 'Funções, classes e seções de documentação são indexadas inteiras e encontradas pelo que fazem ou pelo nome, na mesma caixa em que você pergunta.',
       },
       ask: {
         title: 'Respostas com fontes',
-        body: 'Pergunte no chat e receba uma resposta do modelo que você escolheu, com links para as linhas usadas. Anexe arquivos, uma seleção ou suas alterações.',
+        body: 'Pergunte ao Assistente e receba uma resposta do modelo que você escolheu, com links para as linhas usadas. Anexe arquivos, uma seleção ou suas alterações.',
       },
       review: {
         title: 'Revisões e mensagens de commit',
@@ -365,22 +381,38 @@ const ptBr: Messages = {
       },
       agents: {
         title: 'Contexto para seus agentes de código',
-        body: 'Claude Code, Cursor, Copilot e Codex ganham a busca e a memória do Brokspace via MCP, além de 20 skills incluídas.',
+        body: 'Claude Code, Cursor, Copilot e Codex ganham a busca e a memória do Brokspace via MCP, além de mais de 20 Skills rápidas incluídas.',
       },
       local: {
         title: 'Sua máquina, seu modelo',
-        body: 'O índice fica na sua máquina. Use Ollama ou LM Studio, ou um modelo hospedado só quando você escolher.',
+        body: 'O índice fica na sua máquina. Use Ollama ou LM Studio, ou uma API hospedada ou CLI de agente (Claude Code, Codex) só quando você escolher.',
       },
       shards: {
-        title: 'Skills e shards',
-        body: 'Escreva um fluxo em um SKILL.md, ou um shard em qualquer linguagem que reage a eventos do workspace dentro das permissões que declara.',
+        title: 'Skills rápidas e shards',
+        body: 'Escreva um fluxo em um SKILL.md, ou um shard em qualquer linguagem que reage a eventos do workspace. Você vê o que ele pede antes de aprovar.',
+      },
+      knowledge: {
+        title: 'Decisões com evidências',
+        body: 'Ligue uma decisão ao código em que ela se apoia. O Brokspace a marca para revisão quando esse código muda, e lê seus arquivos ADR também.',
+      },
+      brokAgents: {
+        title: 'Brok Agents',
+        body: 'Pergunte em segundo plano, com uma Skill rápida ou várias em ordem. Acompanhe cada passo e pause, retome ou pare.',
+      },
+      levels: {
+        title: 'Você define o nível',
+        body: 'Padrão, Guided, Copilot ou Autonomous: quanto os agentes explicam e perguntam. Um nível nunca dá mais permissões a eles.',
+      },
+      pack: {
+        title: 'Context Packs',
+        body: 'Um comando junta o código, as decisões, os riscos e os commits recentes de uma tarefa, sem modelo e sem rede.',
       },
     },
     soonTitle: 'A caminho',
     soon: {
       hub: {
         title: 'Shard Hub',
-        body: 'Um catálogo de shards, skills e agentes revisados, com as permissões mostradas antes de instalar.',
+        body: 'Um catálogo de shards, Skills rápidas e agentes revisados, com as permissões mostradas antes de instalar.',
       },
       desktop: {
         title: 'Brokspace Desktop',
@@ -407,7 +439,7 @@ const ptBr: Messages = {
       search: {
         tab: 'Encontrar código',
         title: 'Encontre o código que faz isso',
-        body: 'Descreva o que o código faz, não como ele se chama. O Brokspace busca funções, classes e documentação pelo significado e pelo nome, enquanto você digita.',
+        body: 'Descreva o que o código faz, não como ele se chama. O Brokspace busca funções, classes e documentação pelo significado e pelo nome.',
         examples: [
           'onde renovamos os tokens',
           'limite de requisições por tenant',
@@ -455,17 +487,17 @@ const ptBr: Messages = {
       },
       setup: {
         title: 'Abra uma pasta e configure',
-        body: 'Siga o checklist no chat do Brokspace, ou rode Brokspace: Set Up Workspace. Ainda sem o brok? A extensão oferece baixá-lo e confere o SHA-256 publicado.',
+        body: 'Siga o checklist no Assistente do Brokspace, ou rode Brokspace: Set Up Workspace. Ainda sem o brok? A extensão oferece baixá-lo e confere o SHA-256 publicado.',
       },
       model: {
         title: 'Escolha um modelo, se quiser',
-        body: 'Ollama ou LM Studio mantêm tudo na sua máquina, e um modelo hospedado também funciona. A busca funciona sem modelo nenhum.',
+        body: 'Ollama ou LM Studio mantêm tudo na sua máquina; uma API hospedada ou uma CLI de agente também funcionam. A busca funciona sem modelo nenhum.',
       },
       use: {
         title: 'Busque e pergunte',
-        body: 'Busque no workspace, ou abra o chat e faça a primeira pergunta.',
+        body: 'Busque no workspace, ou abra o Assistente e faça a primeira pergunta.',
         search: 'Busca',
-        chat: 'Chat',
+        chat: 'Assistente',
         mac: 'No macOS: Cmd+Shift+Option+F e Cmd+Shift+Option+B.',
       },
     },
@@ -553,7 +585,7 @@ const ptBr: Messages = {
     quickstarts: 'Guias rápidos',
     cookbooks: 'Cookbooks',
     localLlm: 'LLM local',
-    skills: 'Skills',
+    skills: 'Skills rápidas',
     shards: 'Shards',
     integrations: 'Integrações',
     discussions: 'Discussions',

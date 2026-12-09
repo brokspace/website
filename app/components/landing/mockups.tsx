@@ -269,7 +269,7 @@ function ChatPanel({
   return (
     <>
       <div className="flex h-8 shrink-0 items-center gap-4 border-b border-white/6 px-3 text-[11px] text-ink-400">
-        <span className="flex h-full items-center gap-1.5 border-b border-forge text-snow">Chat</span>
+        <span className="flex h-full items-center gap-1.5 border-b border-forge text-snow">Assistant</span>
         <History className="size-3.5" aria-hidden="true" />
         <Settings className="size-3.5" aria-hidden="true" />
         <span className="ml-auto font-medium text-snow">{workspace}</span>

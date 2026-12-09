@@ -12,15 +12,12 @@ Brokspace reviews a change in two ways, and you choose how far your code goes.
 - **A model review** adds your model's opinion. In the editor that is `/review`; in a terminal,
   `brok review` or `brok review --report --with-model`.
 
-<Callout title="New in brok 0.21">
-  `brok review --report` and the review context shipped in brok 0.21.0. `--with-model` is on the `staging`
-  branch of brok and ships with 0.22. The full format is in
-  [the review report](https://github.com/brokspace/brok/blob/staging/docs/pr-intelligence/report.md).
-</Callout>
+`brok review --report` needs brok 0.21 or newer, and `--with-model` brok 0.22 or newer. The full format is in
+[the review report](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/report.md).
 
 ## In the editor
 
-Stage what you want reviewed and type `/review staged` in the Brokspace chat, or run **Brokspace: Review
+Stage what you want reviewed and type `/review staged` in the Brokspace Assistant, or run **Brokspace: Review
 Staged Changes**. **Review Uncommitted Changes** reads everything not yet committed. This is a model review:
 it needs a model and the `brok-agent` shard. See [Review and commit](/docs/cookbooks/review-and-commit).
 
@@ -61,8 +58,18 @@ the changed symbols, places that mention them and tests, bounded by `review.cont
 | `--report --with-model`, hosted provider | The same prompt. | That provider, only when you name it with `--provider` or `llm.roles.reviewer`. `llm.default` alone never sends a diff off the machine. |
 | `brok review` (no `--report`), or `/review` in the editor | The diff (up to 14,000 characters) and four excerpts of the index. | Your configured provider. |
 
+An [agent CLI](/docs/local-llm#agent-clis-as-models) used as a model counts as hosted: it sends the prompt to its
+own provider.
+
 Files that hold credentials are never sent, and values that look like secrets are replaced by `[secret]`.
 brok prints on stderr which provider it sends to and what it left out.
+
+## On GitHub pull requests
+
+brok ships two workflows that review every pull request, forks included, and publish a check and a comment without
+giving the pull request's code any secret. See
+[the GitHub review workflow](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/github-workflow.md) to
+copy them into your repository.
 
 ## Reading findings
 

@@ -4,7 +4,7 @@ title: "Architecture"
 description: "This document explains how the pieces of Brokspace fit together."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/architecture.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/architecture.md by scripts/sync-docs.mjs. Edit it there. -->
 
 This document explains how the pieces of Brokspace fit together. It is aimed
 at contributors and shard authors.
@@ -17,7 +17,7 @@ brok-sdk  (own repo, crates.io)   protocol · manifest · transport · client
    ├── brok-core      workspace discovery, .brokspace/ layout, brok.yml, partitions, git
    ├── brok-bus       event bus: listener, sessions, router actor, token auth / ACL
    ├── brok-index     chunking, Arrow schema, BM25, stores, embeddings, search, index service
-   ├── brok-shard     registry, installer, sandbox environment, supervisor
+   ├── brok-shard     registry, installer, sandbox environment, supervisor, verify confinement
    └── brok-cli       the `brok` binary: one module per subcommand
 brok-agent (own repo)            default system shard, depends only on brok-sdk
 ```
@@ -58,21 +58,21 @@ backends are cargo features, so the pure-Rust build always works.
 
 The home is `~/.brokspace`, or `$BROKSPACE_HOME`. A workspace whose state is still in
 `.brokspace/` (made by brok 0.18 or older) keeps working there until it is moved, which
-every command does by itself when no brok is running in it (`brok migrate` does it on
-request). What git tracks stays in the project. See [ADR 0023](https://github.com/brokspace/brok/blob/staging/docs/adr/0023-workspace-state-in-the-user-home.md).
+every command does by itself in a git repository when no brok is running in it (`brok migrate` does it on
+request). What git tracks stays in the project. See [ADR 0023](https://github.com/brokspace/brok/blob/main/docs/adr/0023-workspace-state-in-the-user-home.md).
 
 ## Source-control providers
 
-Brok talks to source control through the `SourceControl` trait in `brok-core` (`provider.rs`, [ADR 0015](https://github.com/brokspace/brok/blob/staging/docs/adr/0015-provider-registry-and-source-control-contract.md)). Git is the built-in, default provider and wraps the same `git` calls as before, so single-repository and Git workflows behave exactly as they did. Using brok never requires configuring a provider.
+Brok talks to source control through the `SourceControl` trait in `brok-core` (`provider.rs`, [ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)). Git is the built-in, default provider and wraps the same `git` calls as before, so single-repository and Git workflows behave exactly as they did. Using brok never requires configuring a provider.
 
-A provider declares a contract version and its capabilities (`status`, `history`, `submodules`, and later `diff`, `watch`, `worktrees`). Only `is_repository` and `nested_repositories` are required; any other operation on a provider that lacks the capability returns `ProviderError::Unsupported`, never an empty success. Revisions are opaque strings. Provider settings may hold credential references, never secret values.
+A provider declares a contract version and its capabilities (`status`, `history`, `submodules`, and later `diff`, `watch`, `worktrees`). Only `is_repository` and `nested_repositories` are required; any other operation on a provider that lacks the capability returns `ProviderError::Unsupported`, never an empty success. The `history` capability lists revisions (a range, paths, dates and a limit) with a summary line and what they changed, never who made them, and reads files as they were; [`brok timeline`](/docs/memory#timeline) is built on it. Revisions are opaque strings. Provider settings may hold credential references, never secret values.
 
 These call Git directly and are Git-specific on purpose:
 
-- clones of Git links and members (`brok link`, `brok workspace add <url>`), and `brok setup lfs`;
+- clones of Git links and members (`brok link`, `brok workspace add <url>`), and `brok setup sync --backend git-lfs`;
 - `brok review` and `brok commit`, which need diffs and make commits: the contract has no `diff` operation, and changing a repository is not part of it;
 - installing shards and importing skills from a Git URL;
-- change tracking in `brok-agent`, which would need the contract in `brok-sdk` ([ADR 0015](https://github.com/brokspace/brok/blob/staging/docs/adr/0015-provider-registry-and-source-control-contract.md)).
+- change tracking in `brok-agent`, which would need the contract in `brok-sdk` ([ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)).
 
 ### Adding a provider
 
@@ -152,13 +152,13 @@ Both stores share one Arrow schema (`brok-index/src/schema.rs`): `id`, `path`,
 `language`, `kind`, `symbol`, `parent`, `signature`, line and byte ranges,
 `file_hash`, `content` and an optional `FixedSizeList<Float16>` `vector`
 (`Float32` in indexes created by brok 0.10 and earlier, until rebuilt:
-[ADR 0017](https://github.com/brokspace/brok/blob/staging/docs/adr/0017-compact-vector-storage.md)).
+[ADR 0017](https://github.com/brokspace/brok/blob/main/docs/adr/0017-compact-vector-storage.md)).
 
 - **LanceDB**: deletes/appends go straight to the table; compaction runs every
   16 writes and an IVF-PQ index with the cosine metric is built past 10 000
   rows. Queries re-rank ten times the wanted results with the stored vectors
-  ([measurements](https://github.com/brokspace/brok/blob/staging/docs/benchmarks.md#vector-index)).
-- **Two passes** ([ADR 0018](https://github.com/brokspace/brok/blob/staging/docs/adr/0018-text-first-indexing.md)): changed files
+  ([measurements](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#vector-index)).
+- **Two passes** ([ADR 0018](https://github.com/brokspace/brok/blob/main/docs/adr/0018-text-first-indexing.md)): changed files
   are first stored and added to the keyword index without vectors, so they are
   searchable at once. Vectors are then computed and saved about once a minute
   (whole files; a long run that is interrupted resumes from the last save). A
@@ -198,24 +198,25 @@ The final top-k chunk ids are materialized from their stores.
 
 ### Built-in participants
 
-| Participant                                 | Identity            | Publishes            | Subscribes                     |
-| ------------------------------------------- | ------------------- | -------------------- | ------------------------------ |
-| CLI (`brok ask`, `brok bus`, `brok search`) | `operator`          | any non-system topic | `*`                            |
-| Index service                               | `brok-index`        | `index:*`            | `file:changed`, `index:search` |
-| Shards                                      | their manifest name | `publishes_to`       | `subscribes_to`                |
+| Participant                                 | Identity            | Publishes            | Subscribes                                   |
+| ------------------------------------------- | ------------------- | -------------------- | -------------------------------------------- |
+| CLI (`brok ask`, `brok bus`, `brok search`) | `operator`          | any non-system topic | `*`                                          |
+| Index service                               | `brok-index`        | `index:*`            | `file:changed`, `index:search`, `index:pack` |
+| Shards                                      | their manifest name | `publishes_to`       | `subscribes_to`                              |
 
 ### Well-known topics
 
-| Topic                                  | Payload                                | Direction                                                                                       |
-| -------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `file:changed`                         | `{changed: [path], deleted: [path]}`   | agent → index (and anyone)                                                                      |
-| `index:search` / `index:search.result` | `SearchRequest` / `SearchResults`      | request/reply                                                                                   |
-| `index:updated`                        | counts and duration                    | index → anyone                                                                                  |
-| `agent:ask`                            | `{prompt, provider?, context_chunks?}` | CLI → agent                                                                                     |
-| `agent:ask.chunk` / `.done` / `.error` | streamed reply                         | agent → requester                                                                               |
-| `review:result`                        | `{path, verdict, summary}`             | agent → anyone                                                                                  |
-| `system:shutdown`                      | `{reason}`                             | runtime → everyone                                                                              |
-| `system:request.cancelled`             | `{request}`                            | runtime → the agent, when the client asking an `agent:ask` leaves before the answer is complete |
+| Topic                                  | Payload                                                                  | Direction                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `file:changed`                         | `{changed: [path], deleted: [path]}`                                     | agent → index (and anyone)                                                                      |
+| `index:search` / `index:search.result` | `SearchRequest` / `SearchResults`                                        | request/reply                                                                                   |
+| `index:pack` / `index:pack.result`     | `PackRequest` / `PackReply` ([Context Pack](/docs/memory#context-packs)) | request/reply                                                                                   |
+| `index:updated`                        | counts and duration                                                      | index → anyone                                                                                  |
+| `agent:ask`                            | `{prompt, provider?, context_chunks?}`                                   | CLI → agent                                                                                     |
+| `agent:ask.chunk` / `.done` / `.error` | streamed reply                                                           | agent → requester                                                                               |
+| `review:result`                        | `{path, verdict, summary}`                                               | agent → anyone                                                                                  |
+| `system:shutdown`                      | `{reason}`                                                               | runtime → everyone                                                                              |
+| `system:request.cancelled`             | `{request}`                                                              | runtime → the agent, when the client asking an `agent:ask` leaves before the answer is complete |
 
 Types live in `brok_sdk::payload`.
 
@@ -248,7 +249,7 @@ within a minute and the supervisor gives up.
 ## Model workflows
 
 The optional `review` and `panel` workflows live in brok-agent (`src/orchestrate/`), not in this repository
-([ADR 0022](https://github.com/brokspace/brok/blob/staging/docs/adr/0022-orchestration-boundary.md)). brok owns `llm.providers` and `llm.roles`, and `brok ask
+([ADR 0022](https://github.com/brokspace/brok/blob/main/docs/adr/0022-orchestration-boundary.md)). brok owns `llm.providers` and `llm.roles`, and `brok ask
 --workflow` only puts the name in the request; the agent routes, limits and runs the steps. Off by default.
 The experimental [local classifier](/docs/local-llm#the-experimental-local-classifier) is also the agent's, behind a
 build feature. The MCP server has no tool that asks a model, so workflows are reached through `brok ask`.

@@ -36,6 +36,9 @@ const GUIDES = [
   'architecture',
 ];
 
+// Titles the site words differently: the product calls skills "Quick Skills".
+const SITE_TITLES = { skills: 'Quick Skills' };
+
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const fromArg = args.includes('--from') ? args[args.indexOf('--from') + 1] : undefined;
@@ -59,7 +62,9 @@ const texts = Object.fromEntries(
     readFileSync(join(source, 'docs', `${name}.md`), 'utf8').replace(/\r\n/g, '\n'),
   ]),
 );
-const titles = Object.fromEntries(GUIDES.map((name) => [name, texts[name].match(/^# (.+)$/m)[1].trim()]));
+const titles = Object.fromEntries(
+  GUIDES.map((name) => [name, SITE_TITLES[name] ?? texts[name].match(/^# (.+)$/m)[1].trim()]),
+);
 
 for (const name of GUIDES) {
   const out = convert(name, texts[name]);
@@ -72,7 +77,7 @@ console.log(`synced from brokspace/brok@${commit}`);
 function convert(name, text) {
   const lines = text.split('\n');
   const titleLine = lines.findIndex((line) => line.startsWith('# '));
-  const title = lines[titleLine].slice(2).trim();
+  const title = titles[name];
   const body = lines
     .slice(titleLine + 1)
     .join('\n')

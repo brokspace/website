@@ -4,7 +4,7 @@ title: "Troubleshooting, metrics and bug reports"
 description: "When something is slow, wrong or broken, four commands tell you why, and a fifth reports it with everything a maintainer needs."
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/troubleshooting.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/troubleshooting.md by scripts/sync-docs.mjs. Edit it there. -->
 
 When something is slow, wrong or broken, four commands tell you why, and a
 fifth reports it with everything a maintainer needs.
@@ -37,6 +37,7 @@ Add `-v` (or `-vv`) to any command for more detail on stderr, and `--json` to
 | A workspace search skips a member                                                     | It is not cloned or indexed yet, its directory is missing, or its index is unreadable                                                        | `brok workspace status`, then `brok workspace sync <id>` (for a member with a Brokspace of its own, `brok index` in it); see [Concepts](/docs/concepts#when-a-provider-or-member-is-unavailable) |
 | "index made with LanceDB, which this brok cannot read"                                | Made by brok 0.17 or earlier                                                                                                                 | `brok index --rebuild`; for what brok indexes itself, `brok workspace sync --rebuild` (members) or `brok link sync --rebuild` (links)                                                            |
 | `... is not started`, `not used`, `withheld` or `not read: you have not approved`     | The workspace asks for something you have not agreed to on this machine. Since brok 0.20.1 and 0.20.2 this includes setups you made yourself | [`brok trust`](/docs/configuration#where-your-keys-questions-and-files-may-go) lists it and asks; then `brok restart`                                                                            |
+| `brok chat` seems to forget the start of a long conversation                          | Only the latest 12 turns are sent; the agent is told how many earlier turns were left out                                                    | `/clear` and restate what matters, or save it with `brok memory add`                                                                                                                             |
 | "another brok process is writing the index"                                           | `brok run` is indexing                                                                                                                       | Wait, or `brok stop` before `brok index --rebuild`                                                                                                                                               |
 
 ## Metrics
@@ -112,11 +113,20 @@ and an `id`). What brok generates on your machine is in `~/.brokspace/workspaces
 folder; the `id` file in the project says which one). `brok doctor` prints it, `brok logs` and `brok storage` show paths
 in it.
 
-A workspace of an older brok moves there by itself the first time a command runs, if no brok is running in it. If one
-is, the command says so and the workspace keeps working where it is: `brok stop`, then any command (or `brok migrate`;
+A workspace of an older brok in a git repository moves there by itself the first time a command runs, if no brok is
+running in it. If one is, the command says so and the workspace keeps working where it is: `brok stop`, then any command (or `brok migrate`;
 `brok migrate --dry-run` shows what moves). Things to know:
 
 - **Nothing is deleted before it is copied whole**, and a move that was interrupted is finished by the next command.
+- **A folder without git moves only when you ask** (`brok migrate`, with `--yes` without a terminal): nothing there
+  tells your own state from files that came with a download.
+- **"Nothing was moved"** names what brok will not move: a link in `.brokspace/` that leads somewhere else, a
+  submodule, or files git cannot be asked about (git missing, or a repository of another user: see git's
+  `safe.directory`). Fix what it names, then run `brok migrate`. The workspace keeps working where it is meanwhile.
+- **Moved memories are not confirmed**: brok cannot know who wrote a file in the project, so it adds
+  `brok_origin: repository` to each. Read them and run `brok memory confirm <id>` for those that are yours.
+- **`.brokspace` linking out of the project** is refused by every command: replace the link with a real folder
+  (`BROKSPACE_HOME` puts the state on another disk).
 - **Git keeps its folders**: a folder git tracks (a team that commits `shards/`), one your `.gitignore` opts in with
   `!/memory/`, and the index when you chose Git LFS (`brok setup sync`) stay in `.brokspace/`.
 - **Mixed versions**: a brok older than 0.19 on a migrated project starts an empty state in `.brokspace/`. Update
@@ -203,6 +213,11 @@ already tracks:
 
 To share one of these folders on purpose, add a rule such as `!/memory/` to `.brokspace/.gitignore`.
 Shared memories belong in `.brokspace-memory/`.
+
+The rule is not enough for private memories, usage metrics and the clones and indexes of linked workspaces
+and members: a repository you cloned can carry it too. Each person agrees once with `brok trust`. Until then
+brok reads the memories already there, refuses to save one that git would commit, and keeps the rest under
+the Brokspace home.
 
 ## Search finds words but not meaning
 
