@@ -5,11 +5,11 @@ description: Search, ask, review, remember and run agents on your workspace, in 
 
 The Brokspace extension brings your local Brokspace workspace into VS Code.
 New here? Start with the [five minute quickstart](/docs/quickstarts/editor); this page describes everything
-the extension does (version 0.14).
+the extension does (version 0.15).
 It is built for VS Code and designed to run in editors based on it (see
 [Other editors](#other-editors)). The extension
 uses the `brok` CLI, so your terminal, coding agents and editor share the
-same workspace: its configuration, index, LLM settings and memories.
+same workspace: its configuration, index, model settings and memories.
 
 ## Install
 
@@ -179,7 +179,7 @@ Turn it off with `brokspace.engineeringKnowledge.enabled`.
 
 ### A look at each screen
 
-<Tabs items={['Getting started', 'Assistant', 'Context', 'History', 'Settings', 'Diagnostics']}>
+<Tabs items={['Getting started', 'Assistant', 'Context', 'Level', 'Shards', 'History', 'Settings', 'Diagnostics']}>
 <Tab value="Getting started">
 <div className="mx-auto max-w-sm">
 
@@ -198,6 +198,20 @@ Turn it off with `brokspace.engineeringKnowledge.enabled`.
 <div className="mx-auto max-w-sm">
 
 ![The menu to attach files, the selection or changes to a question](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/context-menu-dark.png)
+
+</div>
+</Tab>
+<Tab value="Level">
+<div className="mx-auto max-w-sm">
+
+![The level menu next to the plus button: Default, Guided, Copilot and Autonomous, and what a level never changes](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/level-dark.png)
+
+</div>
+</Tab>
+<Tab value="Shards">
+<div className="mx-auto max-w-sm">
+
+![A shard name typed after the hash sign in the message box, listing that shard's Quick Skills](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/shards-dark.png)
 
 </div>
 </Tab>

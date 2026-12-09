@@ -5,11 +5,11 @@ description: Busque, pergunte, revise, lembre e rode agentes no seu workspace, n
 
 A extensão Brokspace leva seu workspace local do Brokspace para o VS Code.
 Chegou agora? Comece pelo [guia rápido de cinco minutos](/pt-br/docs/quickstarts/editor); esta página descreve tudo
-o que a extensão faz (versão 0.14).
+o que a extensão faz (versão 0.15).
 Ela foi feita para o VS Code e projetada para rodar em editores baseados nele
 (veja [Outros editores](#outros-editores)). A extensão
 usa a CLI `brok`, então seu terminal, agentes de código e editor compartilham
-o mesmo workspace: a configuração, o índice, as configurações de LLM e as memórias.
+o mesmo workspace: a configuração, o índice, as configurações de modelo e as memórias.
 
 ## Instalação
 
@@ -189,7 +189,7 @@ Desligue com `brokspace.engineeringKnowledge.enabled`.
 
 ### Um olhar em cada tela
 
-<Tabs items={['Primeiros passos', 'Assistente', 'Contexto', 'Histórico', 'Configurações', 'Diagnóstico']}>
+<Tabs items={['Primeiros passos', 'Assistente', 'Contexto', 'Nível', 'Shards', 'Histórico', 'Configurações', 'Diagnóstico']}>
 <Tab value="Primeiros passos">
 <div className="mx-auto max-w-sm">
 
@@ -208,6 +208,20 @@ Desligue com `brokspace.engineeringKnowledge.enabled`.
 <div className="mx-auto max-w-sm">
 
 ![O menu para anexar arquivos, a seleção ou alterações a uma pergunta](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/context-menu-dark.png)
+
+</div>
+</Tab>
+<Tab value="Nível">
+<div className="mx-auto max-w-sm">
+
+![O menu de nível ao lado do botão de mais: Default, Guided, Copilot e Autonomous, e o que um nível nunca muda](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/level-dark.png)
+
+</div>
+</Tab>
+<Tab value="Shards">
+<div className="mx-auto max-w-sm">
+
+![O nome de um shard digitado depois do # na caixa de mensagem, listando os Quick Skills desse shard](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/shards-dark.png)
 
 </div>
 </Tab>
