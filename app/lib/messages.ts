@@ -35,7 +35,7 @@ const en = {
   },
   hero: {
     badge: 'New',
-    announcement: 'Extension 0.14: Brok Agents, levels and decisions with evidence',
+    announcement: 'Extension 0.15: choose the level and run shards with # in the message box',
     titleTop: 'Your workspace,',
     titleAccent: 'understood.',
     lead: 'Brokspace lives in your editor. Search every repository by meaning, ask questions answered by your own model with the code they come from, review your changes and keep the decisions that matter. Local-first, open source, no account.',
@@ -330,7 +330,7 @@ const ptBr: Messages = {
   },
   hero: {
     badge: 'Novo',
-    announcement: 'Extensão 0.14: Brok Agents, níveis e decisões com evidências',
+    announcement: 'Extensão 0.15: escolha o nível e execute shards com # na caixa de mensagem',
     titleTop: 'Seu workspace,',
     titleAccent: 'compreendido.',
     lead: 'O Brokspace fica no seu editor. Busque em todos os repositórios pelo significado, faça perguntas respondidas pelo seu próprio modelo com o código de onde vieram, revise suas alterações e guarde as decisões que importam. Local-first, código aberto, sem conta.',
