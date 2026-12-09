@@ -42,7 +42,7 @@ const en = {
     primary: 'Install for VS Code',
     secondary: 'Cursor and Windsurf: Open VSX',
     quickstart: 'Read the 5-minute quickstart',
-    alt: 'VS Code with the Brokspace chat in the Secondary Side Bar. The question "How does the refresh flow work?" is typed and answered step by step, citing src/auth files, and the answer ends with its sources.',
+    alt: 'Asking how the refresh flow works in VS Code. The answer streams in step by step, naming requireSession, POST /auth/refresh and rotateRefreshToken, and ends with the files and lines it came from.',
     caption:
       'Brokspace in the Secondary Side Bar of VS Code: an answer with its activity and sources. Illustration with sample data: the real extension, answers from a stand-in model.',
     runsIn: 'Runs in',
@@ -337,7 +337,7 @@ const ptBr: Messages = {
     primary: 'Instalar no VS Code',
     secondary: 'Cursor e Windsurf: Open VSX',
     quickstart: 'Leia o guia rápido de 5 minutos',
-    alt: 'VS Code com o chat do Brokspace na Barra Lateral Secundária. A pergunta "How does the refresh flow work?" é digitada e respondida passo a passo, citando arquivos de src/auth, e a resposta termina com as fontes.',
+    alt: 'Perguntando como funciona o fluxo de refresh no VS Code. A resposta chega passo a passo, citando requireSession, POST /auth/refresh e rotateRefreshToken, e termina com os arquivos e as linhas de onde veio.',
     caption:
       'O Brokspace na Barra Lateral Secundária do VS Code: uma resposta com a atividade e as fontes. Ilustração com dados de exemplo: a extensão real, respostas de um modelo substituto.',
     runsIn: 'Funciona no',
