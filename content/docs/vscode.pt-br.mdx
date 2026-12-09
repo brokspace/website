@@ -112,7 +112,12 @@ enviou sua pergunta ao seu modelo ou alterou algo; salvar uma memória pede conf
   uma pasta, as abas abertas, arquivos que você escolher, os erros do arquivo, o estado dos seus agentes (`@agents`)
   ou um [Context Pack](#conhecimento-de-engenharia) (`@pack`). Eles aparecem como chips antes do envio.
 - **Comandos:** digite `/` para `/review`, `/skill`, `/search`, `/remember`, `/level`, `/agent` e `/agents`.
-- **Modelo e nível:** escolha ao lado de **Enviar**.
+- **Shards:** digite `#` e o nome de um shard instalado, como `#brok-fde/`, para listar seus Quick Skills e executar um
+  na sua tarefa, como `/skill`. **Run with** escolhe o modelo só para essa execução; ele diz para onde vai a sua
+  pergunta, e o modelo apenas responde: não edita arquivos nem executa comandos. Outras mensagens que começam com `#`
+  são enviadas como escritas.
+- **Nível e modelo:** o seletor de nível fica ao lado de **+** e sempre mostra o nível em vigor; o modelo fica ao lado
+  de **Enviar**.
 
 Uma lista curta de **Primeiros passos** leva você de como seus dados são tratados, passando pelo brok e pela
 configuração da pasta, até a primeira pergunta. **Brokspace: Get Started** mostra a lista de novo.
@@ -120,7 +125,7 @@ configuração da pasta, até a primeira pergunta. **Brokspace: Get Started** mo
 ## Níveis
 
 Um [nível](/pt-br/docs/levels) diz quanto o agente explica, pergunta e faz sozinho: **Padrão**, **Guided**,
-**Copilot** ou **Autonomous**, com um foco opcional. O menu ao lado do modelo guarda o nível deste workspace;
+**Copilot** ou **Autonomous**, com um foco opcional. O seletor ao lado de **+** mostra o nível em vigor e o menu dele explica como cada nível funciona; escolher um guarda o nível deste workspace;
 **Brokspace: Choose Level…** também define o seu padrão, e `/level <nível> [foco]` muda só a conversa atual. Um nível
 muda como o agente trabalha com você, nunca o que ele pode fazer. Precisa do brok 0.22 ou mais recente.
 
@@ -216,7 +221,7 @@ Desligue com `brokspace.engineeringKnowledge.enabled`.
 <Tab value="Configurações">
 <div className="mx-auto max-w-sm">
 
-![A visão geral: serviço, modelo, índice, memórias e shards](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/settings-dark.png)
+![A visão geral: serviço, modelos de IA, índice, memórias, workspaces vinculados e shards](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/settings-dark.png)
 
 </div>
 </Tab>

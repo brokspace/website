@@ -279,6 +279,9 @@ function ChatPanel({
         <div className="min-h-[2.4em] px-1 text-[12px] text-snow">{input}</div>
         <div className="mt-1 flex items-center gap-2 text-ink-400">
           <Plus className="size-3.5" aria-hidden="true" />
+          <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px]">
+            Default
+          </span>
           <span className="ml-auto rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px]">
             {model}
           </span>
@@ -336,7 +339,7 @@ export function AskScene({ start }: { start?: Start }) {
             <ChatPanel
               input={
                 sent ? (
-                  <span className="text-ink-500">Ask a question, / for commands, @ for context</span>
+                  <span className="text-ink-500">Ask or search, / commands, # shards, @ context</span>
                 ) : (
                   <>
                     {typed(ASK_Q, t, 0)}
@@ -541,7 +544,7 @@ export function ReviewScene({ start }: { start?: Start }) {
               workspace="acme-api"
               input={
                 t >= sent ? (
-                  <span className="text-ink-500">Ask a question, / for commands, @ for context</span>
+                  <span className="text-ink-500">Ask or search, / commands, # shards, @ context</span>
                 ) : (
                   <>
                     {typed(cmd, t, 0, 45)}
@@ -630,7 +633,7 @@ export function MemoryScene({ start }: { start?: Start }) {
           panel={
             <ChatPanel
               workspace="acme-api"
-              input={<span className="text-ink-500">Ask a question, / for commands, @ for context</span>}
+              input={<span className="text-ink-500">Ask or search, / commands, # shards, @ context</span>}
             >
               <Appear at={q0} t={t}>
                 <UserBubble>How long are profiles cached?</UserBubble>

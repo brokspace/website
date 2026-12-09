@@ -108,7 +108,11 @@ sent your question to your model, or changed something; saving a memory asks fir
   the open tabs, files you pick, the file's errors, the state of your agents (`@agents`) or a
   [Context Pack](#engineering-knowledge) (`@pack`). They show as chips before you send.
 - **Commands:** type `/` for `/review`, `/skill`, `/search`, `/remember`, `/level`, `/agent` and `/agents`.
-- **Model and level:** pick them next to **Send**.
+- **Shards:** type `#` and the name of an installed shard, such as `#brok-fde/`, to list its Quick Skills and run one
+  on your task, like `/skill`. **Run with** picks the model for that run only; it says where your question goes, and
+  the model only answers: it edits no files and runs no commands. Other messages that start with `#` are sent as written.
+- **Level and model:** the level selector is next to **+** and always names the level in effect; the model is next to
+  **Send**.
 
 A short **Getting started** checklist takes you from how your data is handled, through brok and the folder setup, to
 your first question. **Brokspace: Get Started** shows it again.
@@ -116,7 +120,7 @@ your first question. **Brokspace: Get Started** shows it again.
 ## Levels
 
 A [level](/docs/levels) says how much the agent explains, asks and does on its own: **Default**, **Guided**,
-**Copilot** or **Autonomous**, with an optional focus. The menu next to the model stores it for this workspace;
+**Copilot** or **Autonomous**, with an optional focus. The selector next to **+** shows the level in effect and its menu says how each level works; picking one stores it for this workspace;
 **Brokspace: Choose Level…** also sets your default, and `/level <level> [focus]` changes only the current
 conversation. A level changes how the agent works with you, never what it is allowed to do. Needs brok 0.22 or newer.
 
@@ -207,7 +211,7 @@ Turn it off with `brokspace.engineeringKnowledge.enabled`.
 <Tab value="Settings">
 <div className="mx-auto max-w-sm">
 
-![The settings overview: service, model, index, memories and shards](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/settings-dark.png)
+![The settings overview: service, AI models, index, memories, linked workspaces and shards](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/settings-dark.png)
 
 </div>
 </Tab>
