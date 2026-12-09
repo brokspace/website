@@ -12,11 +12,15 @@ import {
   GitCommitHorizontal,
   HardDrive,
   Layers,
+  ListChecks,
   MessageSquareText,
   MonitorSmartphone,
+  Package,
   PanelsTopLeft,
   Rocket,
   Search,
+  ShieldCheck,
+  SlidersHorizontal,
   Star,
   Store,
   Terminal,
@@ -480,6 +484,58 @@ const FEATURES: { id: FeatureId; label: LabelId; to: string; icon: ReactNode; th
       </div>
     ),
   },
+  {
+    id: 'knowledge',
+    label: 'editor',
+    to: '/docs/memory#engineering-knowledge',
+    icon: <ShieldCheck className="size-4" />,
+    thumb: (
+      <div className="w-full max-w-[15rem] rounded-md border border-white/10 bg-[#0D1116]/80 p-2.5">
+        <p className="text-[11px] text-snow">Tokens expire after an hour</p>
+        <p className="mt-1 font-mono text-[10px] text-ink-400">auth.rs:10-40</p>
+        <p className="mt-1 font-mono text-[10px] text-forge-300">needs-review · code changed</p>
+      </div>
+    ),
+  },
+  {
+    id: 'brokAgents',
+    label: 'editor',
+    to: '/docs/vscode#brok-agents',
+    icon: <ListChecks className="size-4" />,
+    thumb: (
+      <div className="w-full max-w-[15rem] space-y-1 font-mono text-[10.5px]">
+        <p className="text-[#7FD99A]">✓ code-review</p>
+        <p className="text-snow">● tdd · running</p>
+        <p className="text-ink-400">○ pr · waiting</p>
+      </div>
+    ),
+  },
+  {
+    id: 'levels',
+    label: 'agents',
+    to: '/docs/levels',
+    icon: <SlidersHorizontal className="size-4" />,
+    thumb: (
+      <div className="flex flex-wrap justify-center gap-1.5">
+        <Chip>Default</Chip>
+        <Chip>Guided</Chip>
+        <Chip className="border-forge/40 text-snow">Copilot</Chip>
+        <Chip>Autonomous</Chip>
+      </div>
+    ),
+  },
+  {
+    id: 'pack',
+    label: 'agents',
+    to: '/docs/memory#context-packs',
+    icon: <Package className="size-4" />,
+    thumb: (
+      <div className="w-full max-w-[15rem] space-y-1.5">
+        <Chip className="block truncate">brok pack "rotate the signing keys"</Chip>
+        <p className="truncate font-mono text-[10.5px] text-ink-400">code · decisions · risks · commits</p>
+      </div>
+    ),
+  },
 ];
 
 function Features() {
@@ -649,6 +705,7 @@ function GetStarted() {
               <Chip>Ollama</Chip>
               <Chip>LM Studio</Chip>
               <Chip>OpenAI-compatible</Chip>
+              <Chip>Agent CLI</Chip>
             </p>
           </StepCard>
           <StepCard n={4} title={m.steps.use.title}>

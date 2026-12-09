@@ -18,8 +18,8 @@ Write one line, such as `Profiles are cached for 5 minutes`, then pick:
 - **who it is for:** private (only you, this workspace), shared (your team,
   through Git) or global (you, in every workspace).
 
-In the chat, `/remember Profiles are cached for 5 minutes` saves a note in one step, and
-**Memory** in the Brokspace side bar lists, searches and forgets memories.
+In the Assistant, `/remember Profiles are cached for 5 minutes` saves a note in one step, and
+**Settings > Memory** lists, searches and forgets memories.
 
 **In a terminal:**
 
@@ -31,10 +31,24 @@ brok memory search "cache"
 
 ## Let answers use it
 
-Ask in the chat: `How long are profiles cached?` The answer can cite the
+Ask in the Assistant: `How long are profiles cached?` The answer can cite the
 memory next to the code. Your coding agents read the same memories with
 `brok_memory_search` and `brok_memory_recent`, and save their own with
 `brok_memory_save` ([Give your coding agent context](/docs/quickstarts/coding-agents)).
+
+## Link it to the code, and check it later
+
+Say what a decision rests on, and brok tells you when that changes (brok 0.24 or newer):
+
+```sh
+brok memory add "Tokens expire after an hour" --kind decision --evidence src/auth.rs:10-40
+brok memory review                   # what may be out of date, and why
+brok memory decisions                # decisions, from memories and ADR files
+brok pack "make tokens expire sooner"  # code, decisions and risks for one task
+```
+
+Memories your coding agent saves are suggestions until you run `brok memory confirm <id>`. In the editor, the same is
+under **Settings > Memory**. See [Engineering knowledge](/docs/memory#engineering-knowledge).
 
 ## Share it with your team
 
@@ -56,7 +70,7 @@ When someone takes over, give them the shared knowledge in one document:
   ```
 
 It lists the members and their relationships, the linked workspaces, the
-shared memories, the workspace's own skills and the installed shards with the
+shared memories, the workspace's own Quick Skills and the installed shards with the
 permissions they declare. Private memories need `--include-private`, global
 ones `--include-global`; chat sessions and source code are never included.
 Secrets that brok recognizes are masked, but read the document before you

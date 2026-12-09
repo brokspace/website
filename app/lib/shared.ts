@@ -32,25 +32,30 @@ export const links = {
 /** Guides synced from brokspace/brok by scripts/sync-docs.mjs: edited there, not here. */
 export const syncedGuides = [
   'getting-started',
+  'offline',
+  'concepts',
+  'levels',
+  'meta-workspace',
   'local-llm',
   'skills',
+  'shard-tutorial',
   'shards',
+  'shards-other-languages',
   'integrations',
+  'memory',
+  'obsidian',
+  'troubleshooting',
   'configuration',
   'architecture',
 ];
 
-/** `getting-started.md` and `getting-started.pt-br.md` are both the getting-started guide. */
-function guideName(path: string) {
-  return path.replace(/\.mdx?$/, '').replace(/\.pt-br$/, '');
-}
-
+/** `getting-started.md` is the getting-started guide. Translations are written here, in `.mdx`. */
 export function isSyncedGuide(path: string) {
-  return syncedGuides.includes(guideName(path));
+  return path.endsWith('.md') && syncedGuides.includes(path.replace(/\.md$/, ''));
 }
 
 export function editUrl(path: string) {
-  if (isSyncedGuide(path)) return `${links.brok}/blob/main/docs/${guideName(path)}.md`;
+  if (isSyncedGuide(path)) return `${links.brok}/blob/main/docs/${path}`;
   return `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${path}`;
 }
 

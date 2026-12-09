@@ -14,11 +14,11 @@ commit messages are much better with a 7b model or larger.
 ## In the editor
 
 1. Stage what you want to commit in **Source Control**.
-2. In the Brokspace chat, type `/review staged`, or run **Brokspace: Review
+2. In the Brokspace Assistant, type `/review staged`, or run **Brokspace: Review
    Staged Changes**. **Review Uncommitted Changes** reads everything not yet
    committed instead.
 3. Read the findings and fix what is real. Ask follow-up questions in the
-   same chat.
+   same session.
 4. Click **Write Commit Message** (the sparkle icon in the Source Control
    title bar). The message box fills in from the staged changes; edit it and
    commit as usual.
@@ -44,7 +44,7 @@ and it writes JSON, Markdown or SARIF for scripts and CI (brok 0.21 and later):
 
 ```sh
 brok review --staged --report --format markdown
-brok review --report --with-model     # brok 0.22: add your model's findings, as hypotheses
+brok review --report --with-model     # add your model's findings, as hypotheses (brok 0.22 or newer)
 ```
 
 What each mode sends where is in [Reviewing changes](/docs/review#what-is-sent-where).
@@ -63,5 +63,5 @@ minutes per review; a 3b model is faster and weaker.
 - Review matching files automatically on change with the agent's `review`
   setting, for example only `src/api/**` (see
   [Configure](/docs/getting-started#6-configure)).
-- The `code-review` skill gives your coding agent the same checklist
-  ([Skills](/docs/skills)).
+- The `code-review` Quick Skill gives your coding agent the same checklist
+  ([Quick Skills](/docs/skills)).

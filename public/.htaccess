@@ -27,6 +27,9 @@ ErrorDocument 404 /404/index.html
   # brokspace.org/install.sh and /install.ps1: the install scripts from brokspace/brok main.
   RewriteRule ^install\.(sh|ps1)$ https://raw.githubusercontent.com/brokspace/brok/main/scripts/install.$1 [R=302,L]
 
+  # The Brokspace IDE is discontinued: its old pages lead to the editor extension.
+  RewriteRule ^(pt-br/)?docs/ide/?$ /$1docs/vscode/ [R=301,L]
+
   # /docs/<page>.md and /pt-br/docs/<page>.md: the page as Markdown.
   RewriteRule ^(pt-br/)?docs/(.+)\.md$ /$1llms.mdx/docs/$2/content.md [L]
   RewriteRule ^(pt-br/)?docs\.md$ /$1llms.mdx/docs/content.md [L]

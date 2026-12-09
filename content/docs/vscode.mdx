@@ -1,9 +1,11 @@
 ---
 title: Brokspace for VS Code
-description: Use Brokspace search, chat, reviews, memories and workflows in VS Code and compatible editors.
+description: Search, ask, review, remember and run agents on your workspace, in VS Code and compatible editors.
 ---
 
 The Brokspace extension brings your local Brokspace workspace into VS Code.
+New here? Start with the [five minute quickstart](/docs/quickstarts/editor); this page describes everything
+the extension does (version 0.14).
 It is built for VS Code and designed to run in editors based on it (see
 [Other editors](#other-editors)). The extension
 uses the `brok` CLI, so your terminal, coding agents and editor share the
@@ -26,11 +28,12 @@ the extension finds it on your `PATH` or at `brokspace.brokPath` and uses it.
 If `brok` is not installed, the extension asks before doing anything. If you
 agree, it:
 
-- downloads the `brok` executable for your platform from the
-  [brokspace/brok GitHub releases](https://github.com/brokspace/brok/releases)
-  (about 150 to 220 MB, no other host);
-- checks it against the SHA-256 published next to it, and installs nothing if
-  it does not match;
+- downloads the `brok` and `brok-agent` executables for your platform from the GitHub releases of
+  [brokspace/brok](https://github.com/brokspace/brok/releases) and
+  [brokspace/brok-agent](https://github.com/brokspace/brok-agent/releases)
+  (about 160 to 235 MB, no other host);
+- checks each one against the SHA-256 published next to it, and installs nothing if
+  either does not match;
 - keeps it in the extension's own storage folder: no administrator rights and
   no change to your `PATH`.
 
@@ -62,43 +65,117 @@ Windsurf, Devin Desktop and VSCodium. That is a design goal, not a guarantee:
 - **Report problems.** If something does not work in your editor, please
   [open an issue](https://github.com/brokspace/vscode/issues) with the editor and its version. We fix what we reasonably can.
 
-The `brok` CLI, and with it MCP and skills for your coding agents, does not depend on any editor.
+The `brok` CLI, and with it MCP and Quick Skills for your coding agents, does not depend on any editor.
 
 Open a project folder, then run **Brokspace: Set Up Workspace** from the
 Brokspace sidebar or Command Palette. It creates `.brokspace/brok.yml`,
 indexes the folder and starts Brokspace.
 
-## The chat-first workspace
+## The side bar
 
-In VS Code 1.106 or newer, Brokspace is in the **Secondary Side Bar**, on the right by default; show it with
-**Brokspace: Open Chat**. In VS Code 1.94 to 1.105 it has an icon in the Activity Bar. Settings and history are in
-the same side bar, so you never leave it to configure or resume work (extension 0.10.0).
+In VS Code 1.106 or newer, Brokspace is in the **Secondary Side Bar**, on the right by default; in VS Code 1.94 to
+1.105 it has an icon in the Activity Bar. Open it with the Brokspace icon at the top right of any file, the status
+bar item or **Brokspace: Open Brokspace**.
+
+It has five tabs:
+
+| Tab | What you do there |
+|---|---|
+| **Assistant** | Ask about the code and search it, from one message box. |
+| **History** | Return to earlier sessions, with their questions, searches and memories. |
+| **Shard Hub** | See the shards installed in this workspace and what each is allowed to do; install one from a folder, disable or remove it. The online catalog is not available yet. |
+| **Settings** | AI models, memory, linked workspaces, coding agents and Brok Agents. |
+| **Diagnostics** | Health checks, local activity and the bug report form. |
+
+Below them are collapsed sections for **Brok Agents**, **Linked Workspaces**, **Quick Skills** and, in a workspace
+with member repositories, **Meta Workspace**.
 
 ![Searching a workspace by meaning in VS Code with Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 
-- **Getting started.** A short checklist takes you from how your data is handled, through brok and the folder setup, to your first question. A model is optional; skip it and resume later. **Brokspace: Get Started** shows it again.
-- **Chat.** Answers cite the code they come from. One message box: type `/` for commands (`/review`, `/skill`, `/search`, `/remember`), `@` or **+** for context, and pick the model next to **Send**. Up and Down recall earlier prompts.
-- **Context.** Attach the active file, the selection, your uncommitted changes, a folder, the open tabs, files you pick or the file's errors. They show as chips before you send, with what was done to them.
-- **Activity.** Under each answer, the steps the assistant took and whether each only read, sent your question to your LLM, or changed something. Saving a memory asks first.
-- **History.** Search, resume, rename and delete earlier chats of the workspace.
-- **Settings.** The model, memory, linked workspaces, metrics and diagnostics, in a tab next to the chat.
-- **Meta Workspace.** With member repositories, a sidebar view lists them, whether each is searched and how they relate, and **Export Handover Document** opens the shared knowledge for the next engineer.
-- **Isolated workspaces.** A workspace kept apart with [`brok isolate`](/docs/memory#isolated-workspaces) is shown as such, offers no global memories and asks before linking another folder (brok 0.15 or newer).
-- **Local fallback.** If you set a [local fallback](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out), the chat says when it answered because the hosted model was out of quota or rate limited (extension 0.8.0, brok 0.17 and brok-agent 0.6 or newer).
-- **Coding agents.** **Integrations (MCP)** in the chat's Tools menu says how brok's MCP server reaches your editor (extension 0.10.0).
-- **In the background.** Setting up a folder, indexing and downloads run without covering the editor; the status bar spins (extension 0.9.0).
-- **Updates.** Marketplace and Open VSX installs update through the editor. For a `.vsix` install, `brokspace.updates.check` (off by default) asks GitHub once a day whether a newer release exists.
-- **Status bar.** With brok 0.13 or newer and extension 0.6.0, its tooltip shows whether keyword search, search by meaning, the agent and the model are ready, and offers one next step, such as rebuilding an index that cannot be read.
+## The Assistant
 
-The next three are in the extension's next release (after 0.10.0):
+The message box has three routes:
 
-- **Open Brokspace from anywhere.** A Brokspace icon at the top right of every open file, **Brokspace: Open Brokspace** and the status bar item open the chat in the right sidebar, even when that bar is hidden. An editor without a Secondary Side Bar or Activity Bar shows the chat in an editor tab instead.
-- **Levels.** A menu next to the model shows the [level](/docs/levels) in effect (Default, Guided, Copilot or Autonomous, with an optional focus) and stores another for this workspace; **Brokspace: Choose Level…** also sets your default. `/level <level> [focus]` changes it for the current conversation only. Needs brok 0.22; with brok 0.21 the same menu drives the older collaboration modes.
-- **Import your skills.** **Brokspace: Import Skill…**, in the Command Palette and on the Skills view, imports Agent Skills from a folder, a `.zip`, a single `SKILL.md` or a git URL into `.brokspace/skills/` (brok 0.20 or newer). It lists what it found and asks before replacing a skill; nothing in a skill is run. See [Skills](/docs/skills).
+- **Auto** decides for you: a question is answered by your model from the index, a few words or an identifier such
+  as `check_session` are searched. Without a model, everything is searched.
+- **Ask** always answers.
+- **Search** only lists what the index finds, without a model.
+
+Answers cite the code they come from. Under each one, **Activity** lists the steps taken and whether each only read,
+sent your question to your model, or changed something; saving a memory asks first.
+
+- **Context:** type `@` or select **+** to attach the active file, the selection, your uncommitted changes, a folder,
+  the open tabs, files you pick, the file's errors, the state of your agents (`@agents`) or a
+  [Context Pack](#engineering-knowledge) (`@pack`). They show as chips before you send.
+- **Commands:** type `/` for `/review`, `/skill`, `/search`, `/remember`, `/level`, `/agent` and `/agents`.
+- **Model and level:** pick them next to **Send**.
+
+A short **Getting started** checklist takes you from how your data is handled, through brok and the folder setup, to
+your first question. **Brokspace: Get Started** shows it again.
+
+## Levels
+
+A [level](/docs/levels) says how much the agent explains, asks and does on its own: **Default**, **Guided**,
+**Copilot** or **Autonomous**, with an optional focus. The menu next to the model stores it for this workspace;
+**Brokspace: Choose Level…** also sets your default, and `/level <level> [focus]` changes only the current
+conversation. A level changes how the agent works with you, never what it is allowed to do. Needs brok 0.22 or newer.
+
+## Models
+
+**Settings > AI Models** has two kinds of model:
+
+- **API-based:** a local server (Ollama, LM Studio) or any OpenAI-compatible API. Keys stay in environment
+  variables, never in files.
+- **CLI-based:** an agent CLI you already have, such as Claude Code, Codex, Gemini CLI or Qwen Code. It uses its own
+  login, which neither brok nor the extension reads. Your question and the retrieved code go to that CLI's provider,
+  so a CLI is never local. brok runs it in an empty folder with its tools off.
+
+**Check Connection** checks the configured models, and **Fallback** lists local models to use when the one you asked
+is out of quota, cannot be reached or does not respond in time
+([how fallback works](/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)).
+
+## Brok Agents
+
+Agents run in the background on the questions you give them. Start one from the **Brok Agents** page
+(**Brokspace: Open Brok Agents**) or with `/agent <task>` in the Assistant, with a name, a question and optionally an
+ordered list of Quick Skills, each one a step. Follow its state, steps, durations, model and result, and pause,
+resume or stop it. Two agents work at once by default (**Settings > Brok Agents**); the others wait in the queue.
+They ask your model and report what it answers: they do not edit your files. Needs brok-agent 0.10 or newer.
+
+## Engineering knowledge
+
+With brok 0.24 or newer, memories carry what they rest on and whether they still hold
+([guide](/docs/memory#engineering-knowledge)):
+
+- **Settings > Memory** shows each memory's status (stale, needs review, superseded) and its evidence.
+- **Decisions** lists and searches decisions, from memories and the project's ADR files.
+- **Review** lists what may be out of date and the suggestions agents wrote, for you to confirm or dismiss.
+- **Context Pack** (`@pack`, or **Brokspace: Build Context for a Task…**) attaches the code, decisions and risks that
+  bear on a task to your question.
+
+Turn it off with `brokspace.engineeringKnowledge.enabled`.
+
+## More in the editor
+
+- **Quick Skills:** run one with `/skill`, import your own with **Brokspace: Import Quick Skill…** (a folder, a
+  `.zip`, a `SKILL.md` or a git URL; brok 0.20 or newer) and export them to your coding agents. See
+  [Quick Skills](/docs/skills).
+- **Coding agents:** **Settings > Coding agents** shows whether agents can start `brok mcp` here, connects or
+  disconnects each one, sets where Quick Skills are exported and picks a model per shard.
+- **Meta Workspace:** with member repositories, a view lists them, whether each is searched and how they relate, and
+  **Brokspace: Export Handover Document** opens the shared knowledge for the next engineer.
+- **Isolated workspaces:** one kept apart with [`brok isolate`](/docs/memory#isolated-workspaces) is shown as such,
+  offers no global memories and asks before linking another folder.
+- **`brok.yml`:** the extension completes providers, models, roles and shards while you edit, and underlines
+  provider names that do not exist. With a YAML extension the whole file is checked against brok's schema.
+- **Status bar:** its tooltip shows whether keyword search, search by meaning, the agent and the model are ready,
+  and offers one next step.
+- **Updates:** Marketplace and Open VSX installs update through the editor. For a `.vsix` install,
+  `brokspace.updates.check` (off by default) asks GitHub once a day whether a newer release exists.
 
 ### A look at each screen
 
-<Tabs items={['Getting started', 'Chat', 'Context', 'History', 'Settings', 'Diagnostics']}>
+<Tabs items={['Getting started', 'Assistant', 'Context', 'History', 'Settings', 'Diagnostics']}>
 <Tab value="Getting started">
 <div className="mx-auto max-w-sm">
 
@@ -106,7 +183,7 @@ The next three are in the extension's next release (after 0.10.0):
 
 </div>
 </Tab>
-<Tab value="Chat">
+<Tab value="Assistant">
 <div className="mx-auto max-w-sm">
 
 ![An answer with its attached context, activity, sources and model](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/conversation-dark.png)
@@ -123,7 +200,7 @@ The next three are in the extension's next release (after 0.10.0):
 <Tab value="History">
 <div className="mx-auto max-w-sm">
 
-![Saved conversations with search, rename and delete](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/history-dark.png)
+![Saved sessions with search, rename and delete](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/history-dark.png)
 
 </div>
 </Tab>
@@ -145,14 +222,17 @@ The next three are in the extension's next release (after 0.10.0):
 
 _Rendered from the extension's own interface with sample data._
 
-### The sidebar chat and `@brokspace` in Copilot Chat
+### The Assistant and `@brokspace` in Copilot Chat
 
-Both use the same brok, index and memories. The sidebar chat is the full experience (context chips, history, activity, getting started) and works in any editor that runs the extension. `@brokspace` is the same agent as a participant of the editor's own chat, where that editor has the Chat API: a convenient way in when you already use Copilot Chat, without the Brokspace chat's own controls.
+Both use the same brok, index and memories. The Assistant is the full experience (context chips, history, activity,
+levels, getting started) and works in any editor that runs the extension. `@brokspace` is the same agent as a
+participant of the editor's own chat, where that editor has the Chat API: a convenient way in when you already use
+Copilot Chat, without the Assistant's own controls.
 
 ### What stays local and what is sent
 
-- Local: the index, memories, chat history and search. The extension itself only touches the network for the optional brok download, after you agree, and for the update check you turn on.
-- Sent to your model: when you ask, brok sends your question, the passages it retrieved, the recent turns of the conversation and the context you attached to the LLM you configured. With a local model (Ollama, LM Studio) that stays on your machine.
+- Local: the index, memories, session history and search. The extension itself only touches the network for the optional brok download, after you agree, and for the update check you turn on.
+- Sent to your model: when you ask, brok sends your question, the passages it retrieved, the recent turns of the conversation and the context you attached to the LLM you configured. With a local model (Ollama, LM Studio) that stays on your machine; a hosted API receives it, and so does an agent CLI, which sends it on to its own provider.
 - Attached context never includes files that hold credentials or files Git ignores, secrets in text are masked, and sizes are bounded. With no LLM configured, nothing is sent.
 
 ### Repositories that ask for approval
@@ -162,30 +242,25 @@ outside itself. brok does none of that until you approve it. The extension does 
 if something is missing, run [`brok trust`](/docs/configuration#where-your-keys-questions-and-files-may-go) in a
 terminal in the workspace, then restart brok.
 
-## What you can do
-
-- Search the workspace and linked workspaces by meaning or by name.
-- Ask questions with source links, or chat without leaving the editor.
-- Review your working tree or staged changes and write a commit message.
-- Save, browse and search memories, including the selected code.
-- Manage linked workspaces, skills and shards.
-- Register Brokspace's MCP server for Copilot and other compatible clients.
-
-The extension needs an LLM and the `brok-agent` shard for answers, reviews
-and commit messages. Search works without an LLM.
-
 ## Useful commands
 
 | Command | What it does |
 |---|---|
-| **Brokspace: Search** | Search code with `Ctrl+Alt+F` (`Cmd+Shift+Option+F` on macOS, extension 0.6.2 and newer). |
-| **Brokspace: Open Chat** | Ask a question with `Ctrl+Shift+Alt+B` (`Cmd+Shift+Option+B` on macOS). |
-| **Brokspace: Open Brokspace** | Open the chat in the right sidebar (next release). |
-| **Brokspace: Choose Level…** | Pick the level for this workspace or your default (next release). |
-| **Brokspace: Import Skill…** | Import your own skills into the workspace (next release). |
 | **Brokspace: Set Up Workspace** | Create and index the Brokspace workspace. |
+| **Brokspace: Search the Workspace** | Open the Assistant on Search: `Ctrl+Alt+F` (`Cmd+Shift+Option+F` on macOS). |
+| **Brokspace: Open the Assistant** | Ask a question: `Ctrl+Shift+Alt+B` (`Cmd+Shift+Option+B` on macOS). |
+| **Brokspace: Remember Selection…** | Save the selected code as a memory: `Ctrl+Alt+M` (`Cmd+Alt+M` on macOS). |
+| **Brokspace: Settings** | `Ctrl+Alt+,` (`Cmd+Alt+,` on macOS). |
+| **Brokspace: Review Staged Changes** | A model review of what you are about to commit. |
+| **Brokspace: Write Commit Message** | Also the sparkle icon in the Source Control title bar. |
+| **Brokspace: Choose Level…** | Pick the level for this workspace or your default. |
+| **Brokspace: Open Brok Agents** | Start and follow background agents. |
+| **Brokspace: Build Context for a Task…** | Attach a Context Pack to your question. |
+| **Brokspace: Import Quick Skill…** | Import your own Quick Skills into the workspace. |
 | **Brokspace: Doctor** | Check the executable, workspace and services. |
-| **Brokspace: Report a Bug** | Open an issue with diagnostics, with secrets masked. |
+| **Brokspace: Report a Bug…** | Open an issue with diagnostics, with secrets masked. |
+
+Answers, reviews and commit messages need a model and the `brok-agent` shard. Search works without a model.
 
 On a machine without internet access, see [Installing without internet](/docs/offline).
 
