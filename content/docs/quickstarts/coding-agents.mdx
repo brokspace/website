@@ -1,6 +1,6 @@
 ---
 title: Give your coding agent context
-description: Connect Claude Code, Cursor, VS Code with Copilot or Codex to Brokspace search and memory over MCP, with the built-in skills.
+description: Connect Claude Code, Cursor, VS Code with Copilot or Codex to Brokspace search and memory over MCP, with the built-in Quick Skills.
 ---
 
 Your coding agent greps one repository at a time and forgets everything
@@ -22,15 +22,17 @@ downloaded brok for you, it is in the extension's own folder and not on your
 ### Connect your agents
 
 In the editor, run **Brokspace: Connect Coding Agents** from the Command
-Palette. Or, in a terminal in the workspace:
+Palette, or use **Settings > Coding agents**, which shows what is connected
+and connects or disconnects each agent. Or, in a terminal in the workspace:
 
 ```sh
 brok setup agents            # detects your agents and asks which to connect
 brok setup agents --dry-run  # only shows what it would write
+brok setup agents --status   # what is connected now
 ```
 
 For each agent it registers the Brokspace MCP server and exports the
-[skills](/docs/skills):
+[Quick Skills](/docs/skills):
 
 | Agent             | Files written                                                       |
 | ----------------- | ------------------------------------------------------------------- |
@@ -41,8 +43,7 @@ For each agent it registers the Brokspace MCP server and exports the
 
 Existing entries in those files are kept; only `brokspace` is added or
 updated. In VS Code, the extension also registers the MCP server for Copilot
-agent mode; **Integrations (MCP)** in the chat's Tools menu shows how it
-reaches your editor.
+agent mode; **Settings > Coding agents** says whether agents can start it.
 
 </Step>
 <Step>
@@ -52,13 +53,20 @@ reaches your editor.
 Restart the agent, or reload its MCP servers, so it starts `brok mcp`. It now
 has these tools:
 
-| Tool                 | What it does                                                                   |
-| -------------------- | ------------------------------------------------------------------------------ |
-| `brok_search`        | Searches the index, the linked workspaces and the memories, returns whole functions and classes with `path:start-end` |
-| `brok_status`        | What is indexed and linked, and whether brok is running                         |
-| `brok_memory_save`   | Saves a decision, fact, note or handoff for later sessions                     |
-| `brok_memory_search` | Searches the memories                                                          |
-| `brok_memory_recent` | The latest memories, to catch up at the start of a task                       |
+| Tool | What the agent does with it |
+| --- | --- |
+| `brok_search` | Searches the index, the linked workspaces and the memories; gets whole functions and classes with `path:start-end` |
+| `brok_pack` | Starts a task with a [Context Pack](/docs/memory#context-packs): related code, decisions, risks and recent changes |
+| `brok_status` | Checks what is indexed and linked, and whether brok is running |
+| `brok_memory_save` | Saves a decision, fact, note or handoff, always as a suggestion for you to confirm |
+| `brok_memory_search`, `brok_memory_recent` | Reads memories and catches up at the start of a task |
+| `brok_decisions` | Finds why the code is the way it is, from decisions and ADR files |
+| `brok_memory_review` | Sees which memories may be out of date |
+| `brok_timeline` | Reads how the project evolved |
+| `brok_level` | Reads your [level](/docs/levels): how much to explain and when to ask |
+
+brok 0.25 adds `brok_insights`, which answers only after you turn insights on.
+The [integrations guide](/docs/integrations) describes every tool.
 
 </Step>
 <Step>
@@ -74,7 +82,8 @@ ask something that needs the whole workspace:
 
 The agent calls `brok_search` before it greps, and cites `path:start-end`
 ranges you can open. Ask it to remember a decision and it saves a memory
-your editor shows too.
+your editor shows too, as a suggestion until you run
+`brok memory confirm <id>` or confirm it in the editor.
 
 </Step>
 <Step>
@@ -91,11 +100,12 @@ clones the repository and has brok installed gets the same setup. See
 
 ## Keep it current
 
-After `brok upgrade`, run `brok skill export` (or **Brokspace: Export Skills
-to Coding Agents**) so your agents get the updated built-in skills.
+After `brok upgrade`, run `brok skill export` (or **Brokspace: Export Quick
+Skills to Coding Agents**) so your agents get the updated built-in Quick
+Skills.
 
 ## Go further
 
 - [Integrations](/docs/integrations): every integration and its setup.
-- [Skills](/docs/skills): the 20 built-in workflows and how to write your own.
+- [Quick Skills](/docs/skills): the built-in workflows and how to write your own.
 - [Memory and linked workspaces](/docs/memory): where memories live and who sees them.

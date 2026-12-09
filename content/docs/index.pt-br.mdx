@@ -20,8 +20,8 @@ configura todo o resto para você.
     cerca de cinco minutos.
   </Card>
   <Card title="A extensão para VS Code" href="/pt-br/docs/vscode">
-    Busca, chat, revisões, mensagens de commit, memórias, skills e shards no
-    editor: cada tela e comando.
+    Buscar, perguntar, revisar, lembrar, rodar agentes e gerenciar Skills
+    rápidas e shards no editor: cada tela e comando.
   </Card>
 </Cards>
 
@@ -34,7 +34,7 @@ então seu terminal, editor e agentes de código ficam em sincronia.
 
 <Cards>
   <Card title="Primeiros passos com a CLI" href="/pt-br/docs/getting-started">
-    `brok search`, `ask`, `chat`, `review`, `commit`, skills e shards, em
+    `brok search`, `ask`, `chat`, `review`, `commit`, Skills rápidas e shards, em
     cerca de 15 minutos.
   </Card>
   <Card title="Dê contexto ao seu agente de código" href="/pt-br/docs/quickstarts/coding-agents">
@@ -46,17 +46,34 @@ então seu terminal, editor e agentes de código ficam em sincronia.
 Em breve: o [Shard Hub](/pt-br/docs/hub), o Brokspace Desktop e um app
 flutuante que deixa a busca e o chat a um atalho de distância.
 
+## As peças
+
+| Peça | O que é |
+|---|---|
+| **Extensão** | O painel do Brokspace no seu editor. |
+| **brok** | O motor e a ferramenta de linha de comando: índice, busca, memória. |
+| **brok-agent** | O shard que envia perguntas ao seu modelo. Configurado junto com o brok. |
+| **Seu modelo** | Ollama, LM Studio, uma API hospedada ou uma CLI de agente. Opcional: a busca funciona sem ele. |
+
 ## O que você ganha
 
 - **Busca que entende código.** Funções, classes e seções são indexadas
   inteiras e encontradas pelo significado ou pelo nome, em todos os
   repositórios.
-- **Respostas com fontes.** Pergunte ao seu próprio LLM (Ollama, LM Studio ou
-  um modelo hospedado) sobre o workspace; toda resposta lista o código usado.
+- **Respostas com fontes.** Pergunte ao seu próprio modelo (Ollama, LM Studio, uma
+  API hospedada ou uma CLI de agente) sobre o workspace; toda resposta lista o código usado.
 - **Revisões e mensagens de commit** a partir das suas alterações preparadas
   ou não commitadas.
-- **Skills:** 20 fluxos de trabalho para IA já incluídos (TDD, code review,
-  especificações...) e os seus próprios em um `SKILL.md`.
+- **Memória com evidências.** Decisões e fatos são Markdown simples, ligados
+  ao código em que se apoiam e sinalizados quando esse código muda. Um
+  [Context Pack](/pt-br/docs/memory#context-packs) junta o que pesa em uma
+  tarefa.
+- **Skills rápidas:** mais de 20 fluxos de trabalho para IA já incluídos (TDD,
+  code review, especificações...) e os seus próprios em um `SKILL.md`.
+- **Níveis:** diga [quanto os agentes fazem sozinhos](/pt-br/docs/levels):
+  Padrão, Guided, Copilot ou Autonomous.
+- **Brok Agents:** rode perguntas em segundo plano pelo editor e acompanhe os
+  passos.
 - **Shards:** pequenos programas que reagem ao seu workspace por meio de um
   barramento de eventos local e com permissões.
 
@@ -70,7 +87,7 @@ flutuante que deixa a busca e o chat a um atalho de distância.
   <Card title="LLM local" href="/pt-br/docs/local-llm">
     Escolha um modelo adequado à sua máquina e rode com Ollama ou LM Studio.
   </Card>
-  <Card title="Skills" href="/pt-br/docs/skills">
+  <Card title="Skills rápidas" href="/pt-br/docs/skills">
     Os fluxos de trabalho incluídos e como escrever e compartilhar os seus.
   </Card>
   <Card title="Shards" href="/pt-br/docs/shards">

@@ -8,10 +8,8 @@ description: Um nível diz aos agentes quanta autonomia você dá a eles, sem mu
 Um nível diz aos agentes quanta autonomia você dá a eles: quanto explicam, com que frequência param para
 pedir sua aprovação e até onde vão sozinhos. São três, mais um padrão sem nenhum.
 
-<Callout title="Novo no brok 0.22">
-  Os níveis estão no branch `staging` do brok e saem na próxima versão. Eles substituem os modos de
-  colaboração da 0.21.0 (veja [Migrando](#migrando-dos-modos-de-colaboração-brok-0210)).
-</Callout>
+Os níveis precisam do brok 0.22 ou mais recente. Eles substituem os modos de colaboração da 0.21.0 (veja
+[Migrando](#migrando-dos-modos-de-colaboração-brok-0210)).
 
 | Nível | Nome | O agente |
 |---|---|---|
@@ -34,7 +32,7 @@ padrão, mantêm as mesmas regras:
 
 ## Escolhendo um nível
 
-No VS Code (e editores compatíveis), um menu ao lado do modelo no chat mostra o nível em vigor e guarda
+No VS Code (e editores compatíveis), um menu ao lado do modelo no Assistente mostra o nível em vigor e guarda
 outro para este workspace; **Brokspace: Choose Level…** também define o seu padrão. Veja
 [VS Code](/pt-br/docs/vscode). No terminal:
 
@@ -66,16 +64,16 @@ brok skill run code-review --level copilot --focus security "as alterações de 
 brok chat --level autonomous     # ou, dentro do chat: /level 3, /level default
 ```
 
-No chat do editor, `/level <nível> [foco]` muda só a conversa atual. Em um agente de código, diga na
-própria requisição ("no nível copiloto, ..."): a skill `level` diz ao agente que um nível citado vale
+No Assistente do editor, `/level <nível> [foco]` muda só a conversa atual. Em um agente de código, diga na
+própria requisição ("no nível copiloto, ..."): a Skill rápida `level` diz ao agente que um nível citado vale
 mais que o guardado para aquela tarefa.
 
 ## Até onde o nível chega
 
 - **`brok ask`, `brok chat` e `brok skill run`** acrescentam a política do nível à requisição que o
   brok-agent responde. `brok review` e `brok commit` têm formato fixo e não a usam.
-- **Agentes de código** (Claude Code, Cursor, Copilot, Codex) recebem a skill `level` pelo
-  `brok skill export` e a ferramenta `brok_level` pelo `brok mcp`. As outras skills (`tdd`,
+- **Agentes de código** (Claude Code, Cursor, Copilot, Codex) recebem a Skill rápida `level` pelo
+  `brok skill export` e a ferramenta `brok_level` pelo `brok mcp`. As outras Skills rápidas (`tdd`,
   `code-review`, `implement`, `work`) continuam decidindo o que precisa ser feito; o nível decide como o
   agente explica, pergunta e pausa. Em `/work` e `/implement`, `autonomous` pode seguir com um plano que
   fica dentro do pedido; o padrão, `guided` e `copilot` esperam você aprovar o plano.
@@ -83,11 +81,11 @@ mais que o guardado para aquela tarefa.
 
 ## Adaptando as políticas ao seu time
 
-As políticas são os arquivos da skill embutida
-[`level`](https://github.com/brokspace/brok/blob/staging/skills/engineering/level/SKILL.md): `rules.md`
-(todos os níveis) e `guided.md`, `copilot.md`, `autonomous.md`. Uma skill do workspace com o mesmo nome
-as substitui, como qualquer skill (`brok skill new level`). Um arquivo que sua versão não tiver vem da
-skill embutida.
+As políticas são os arquivos da Skill rápida embutida
+[`level`](https://github.com/brokspace/brok/blob/main/skills/engineering/level/SKILL.md): `rules.md`
+(todos os níveis) e `guided.md`, `copilot.md`, `autonomous.md`. Uma Skill rápida do workspace com o mesmo nome
+as substitui, como qualquer Skill rápida (`brok skill new level`). Um arquivo que sua versão não tiver vem da
+Skill rápida embutida.
 
 ## Migrando dos modos de colaboração (brok 0.21.0)
 

@@ -1,10 +1,10 @@
 ---
 title: Share one setup with your team
-description: Commit the Brokspace configuration, the coding agent files, shared memories and your own skills, so everyone who clones the repository starts from the same place.
+description: Commit the Brokspace configuration, the coding agent files, shared memories and your own Quick Skills, so everyone who clones the repository starts from the same place.
 ---
 
 One person sets Brokspace up; everyone else clones the repository and gets
-the same configuration, agent tools, skills and shared knowledge. Each person
+the same configuration, agent tools, Quick Skills and shared knowledge. Each person
 keeps their own index and private memories on their machine.
 
 ## What to commit
@@ -12,10 +12,10 @@ keeps their own index and private memories on their machine.
 | Path | What it gives the team |
 | --- | --- |
 | `.brokspace/brok.yml` | The workspace configuration: excludes, models, members, shard settings |
-| `.brokspace/skills/` | Your own [skills](/docs/skills), such as a `release-notes` workflow |
+| `.brokspace/skills/` | Your own [Quick Skills](/docs/skills), such as a `release-notes` workflow |
 | `.brokspace-memory/` | Shared memories: decisions and facts everyone's answers can use |
 | `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` | Brokspace search and memory in each coding agent |
-| `.claude/skills/`, `.agents/skills/` | The skills, exported to the agents |
+| `.claude/skills/`, `.agents/skills/` | The Quick Skills, exported to the agents |
 
 The index, logs and private memories live outside the repository, in your
 Brokspace folder (`~/.brokspace`), and never end up in a commit. If an older
@@ -27,7 +27,7 @@ setup left private files in `.brokspace/`, see
 ```sh
 brok init                        # or Brokspace: Set Up Workspace in the editor
 brok setup agents                # agent files (Brokspace: Connect Coding Agents)
-brok skill new release-notes     # optional: a skill of your own
+brok skill new release-notes     # optional: a Quick Skill of your own
 brok skill export                # refresh the agents with it
 git add .brokspace/brok.yml .brokspace/skills .mcp.json .cursor .vscode/mcp.json .claude/skills .agents
 git commit -m "chore: share the Brokspace setup"

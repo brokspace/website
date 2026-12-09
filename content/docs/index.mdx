@@ -20,8 +20,8 @@ everything else for you.
     about five minutes.
   </Card>
   <Card title="The VS Code extension" href="/docs/vscode">
-    Search, chat, reviews, commit messages, memories, skills and shards in the
-    editor: every screen and command.
+    Search, ask, review, remember, run agents and manage Quick Skills and
+    shards in the editor: every screen and command.
   </Card>
 </Cards>
 
@@ -34,7 +34,7 @@ your terminal, editor and coding agents stay in sync.
 
 <Cards>
   <Card title="Getting started with the CLI" href="/docs/getting-started">
-    `brok search`, `ask`, `chat`, `review`, `commit`, skills and shards, in
+    `brok search`, `ask`, `chat`, `review`, `commit`, Quick Skills and shards, in
     about 15 minutes.
   </Card>
   <Card title="Give your coding agent context" href="/docs/quickstarts/coding-agents">
@@ -46,15 +46,31 @@ your terminal, editor and coding agents stay in sync.
 Coming soon: the [Shard Hub](/docs/hub), Brokspace Desktop and a floating
 app that keeps search and chat one shortcut away.
 
+## The pieces
+
+| Piece | What it is |
+|---|---|
+| **Extension** | The Brokspace panel in your editor. |
+| **brok** | The engine and command line tool: index, search, memory. |
+| **brok-agent** | The shard that sends questions to your model. Set up with brok. |
+| **Your model** | Ollama, LM Studio, a hosted API or an agent CLI. Optional: search works without one. |
+
 ## What you get
 
 - **Search that understands code.** Functions, classes and sections are
   indexed whole, found by meaning or by name, across every repository.
-- **Answers with sources.** Ask your own LLM (Ollama, LM Studio, or a hosted
-  model) about the workspace; every answer lists the code it used.
+- **Answers with sources.** Ask your own model (Ollama, LM Studio, a hosted
+  API or an agent CLI) about the workspace; every answer lists the code it used.
 - **Reviews and commit messages** from your staged or uncommitted changes.
-- **Skills:** 20 built-in workflows for AI (TDD, code review, specs...), and
-  your own in a `SKILL.md`.
+- **Memory with evidence.** Decisions and facts are plain Markdown, linked to
+  the code they rest on, and flagged when that code changes. A
+  [Context Pack](/docs/memory#context-packs) gathers what bears on a task.
+- **Quick Skills:** more than 20 built-in workflows for AI (TDD, code review,
+  specs...), and your own in a `SKILL.md`.
+- **Levels:** say [how much agents do on their own](/docs/levels): Default,
+  Guided, Copilot or Autonomous.
+- **Brok Agents:** run questions in the background from the editor and follow
+  their steps.
 - **Shards:** small programs that react to your workspace through a local,
   permissioned event bus.
 
@@ -67,7 +83,7 @@ app that keeps search and chat one shortcut away.
   <Card title="Local LLM" href="/docs/local-llm">
     Pick a model that fits your machine and run it with Ollama or LM Studio.
   </Card>
-  <Card title="Skills" href="/docs/skills">
+  <Card title="Quick Skills" href="/docs/skills">
     The built-in workflows, and how to write and share your own.
   </Card>
   <Card title="Shards" href="/docs/shards">

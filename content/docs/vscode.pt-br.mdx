@@ -1,9 +1,11 @@
 ---
 title: Brokspace para VS Code
-description: Use busca, chat, revisões, memórias e fluxos de trabalho do Brokspace no VS Code e em editores compatíveis.
+description: Busque, pergunte, revise, lembre e rode agentes no seu workspace, no VS Code e em editores compatíveis.
 ---
 
 A extensão Brokspace leva seu workspace local do Brokspace para o VS Code.
+Chegou agora? Comece pelo [guia rápido de cinco minutos](/pt-br/docs/quickstarts/editor); esta página descreve tudo
+o que a extensão faz (versão 0.14).
 Ela foi feita para o VS Code e projetada para rodar em editores baseados nele
 (veja [Outros editores](#outros-editores)). A extensão
 usa a CLI `brok`, então seu terminal, agentes de código e editor compartilham
@@ -26,11 +28,12 @@ a extensão a encontra no `PATH` ou em `brokspace.brokPath` e a usa.
 Se o `brok` não estiver instalado, a extensão pergunta antes de fazer qualquer
 coisa. Se você aceitar, ela:
 
-- baixa o executável `brok` da sua plataforma das
-  [releases do brokspace/brok no GitHub](https://github.com/brokspace/brok/releases)
-  (cerca de 150 a 220 MB, nenhum outro host);
-- confere o arquivo com o SHA-256 publicado ao lado dele e não instala nada se
-  não bater;
+- baixa os executáveis `brok` e `brok-agent` da sua plataforma das releases no GitHub do
+  [brokspace/brok](https://github.com/brokspace/brok/releases) e do
+  [brokspace/brok-agent](https://github.com/brokspace/brok-agent/releases)
+  (cerca de 160 a 235 MB, nenhum outro host);
+- confere cada um com o SHA-256 publicado ao lado dele e não instala nada se
+  algum não bater;
 - guarda tudo na pasta de armazenamento da própria extensão: sem permissão de
   administrador e sem alterar o seu `PATH`.
 
@@ -65,44 +68,123 @@ garantia:
   [abra uma issue](https://github.com/brokspace/vscode/issues) com o editor e a
   versão. Corrigimos o que for razoável.
 
-A CLI `brok`, e com ela o MCP e as skills dos seus agentes de código, não
+A CLI `brok`, e com ela o MCP e as Skills rápidas dos seus agentes de código, não
 depende de nenhum editor.
 
 Abra uma pasta de projeto e execute **Brokspace: Set Up
 Workspace** na barra lateral do Brokspace ou na Paleta de Comandos. Isso cria
 `.brokspace/brok.yml`, indexa a pasta e inicia o Brokspace.
 
-## O workspace com o chat em primeiro lugar
+## A barra lateral
 
-No VS Code 1.106 ou mais recente, o Brokspace fica na **Barra Lateral Secundária**, à direita por padrão; abra com
-**Brokspace: Open Chat**. No VS Code 1.94 a 1.105 há um ícone na Barra de Atividades. As configurações e o
-histórico ficam na mesma barra lateral, então você não sai dela para configurar ou retomar o trabalho (extensão 0.10.0).
+No VS Code 1.106 ou mais recente, o Brokspace fica na **Barra Lateral Secundária**, à direita por padrão; no VS Code
+1.94 a 1.105 há um ícone na Barra de Atividades. Abra pelo ícone do Brokspace no canto superior direito de qualquer
+arquivo, pelo item da barra de status ou com **Brokspace: Open Brokspace**.
+
+São cinco abas:
+
+| Aba | O que você faz nela |
+|---|---|
+| **Assistente** | Pergunta sobre o código e busca nele, na mesma caixa de mensagem. |
+| **Histórico** | Volta a sessões anteriores, com as perguntas, buscas e memórias delas. |
+| **Shard Hub** | Vê os shards instalados neste workspace e o que cada um pode fazer; instala um a partir de uma pasta, desativa ou remove. O catálogo online ainda não está disponível. |
+| **Configurações** | Modelos de IA, memória, workspaces vinculados, agentes de código e Brok Agents. |
+| **Diagnóstico** | Verificações de saúde, atividade local e o formulário de bug. |
+
+Abaixo delas ficam seções recolhidas de **Brok Agents**, **Workspaces Vinculados**, **Skills rápidas** e, em um
+workspace com repositórios membros, **Meta Workspace**.
 
 ![Buscando em um workspace pelo significado no VS Code com o Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 
-- **Primeiros passos.** Uma lista curta leva você de como seus dados são tratados, passando pelo brok e pela configuração da pasta, até a primeira pergunta. O modelo é opcional: pule e retome depois. **Brokspace: Get Started** mostra a lista de novo.
-- **Chat.** As respostas citam o código de onde vêm. Uma única caixa de mensagem: digite `/` para os comandos (`/review`, `/skill`, `/search`, `/remember`), `@` ou **+** para o contexto, e escolha o modelo ao lado de **Enviar**. As setas para cima e para baixo recuperam prompts anteriores.
-- **Contexto.** Anexe o arquivo ativo, a seleção, suas alterações não commitadas, uma pasta, as abas abertas, arquivos que você escolher ou os erros do arquivo. Eles aparecem como chips antes do envio, com o que foi feito com cada um.
-- **Atividade.** Sob cada resposta, os passos que o assistente deu e se cada um só leu, enviou sua pergunta ao seu LLM ou alterou algo. Salvar uma memória pede confirmação.
-- **Histórico.** Busque, retome, renomeie e apague conversas anteriores do workspace.
-- **Configurações.** O modelo, a memória, os workspaces vinculados, as métricas e o diagnóstico, em uma aba ao lado do chat.
-- **Meta Workspace.** Com repositórios membros, uma visão na barra lateral mostra quais são, se cada um é pesquisado e como se relacionam, e **Export Handover Document** abre o conhecimento compartilhado para quem chega.
-- **Workspaces isolados.** Um workspace separado com [`brok isolate`](/pt-br/docs/memory#isolated-workspaces) é mostrado como tal, não oferece memórias globais e pergunta antes de vincular outra pasta (brok 0.15 ou mais recente).
-- **Modelo local reserva.** Se você configurar um [modelo local reserva](/pt-br/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out), o chat avisa quando ele respondeu porque o modelo hospedado estava sem cota ou com limite de requisições (extensão 0.8.0, brok 0.17 e brok-agent 0.6 ou mais recentes).
-- **Agentes de código.** **Integrations (MCP)**, no menu Ferramentas do chat, diz como o servidor MCP do brok chega ao seu editor (extensão 0.10.0).
-- **Em segundo plano.** Configurar uma pasta, indexar e baixar arquivos não cobrem mais o editor; a barra de status gira (extensão 0.9.0).
-- **Atualizações.** Instalações pelo Marketplace e pelo Open VSX se atualizam pelo editor. Em uma instalação por `.vsix`, `brokspace.updates.check` (desligado por padrão) pergunta ao GitHub uma vez por dia se há uma versão mais nova.
-- **Barra de status.** Com o brok 0.13 ou mais recente e a extensão 0.6.0, a dica mostra se a busca por palavras-chave, a busca por significado, o agente e o modelo estão prontos, e oferece um próximo passo, como reconstruir um índice que não pode ser lido.
+## O Assistente
 
-Os três a seguir estão na próxima versão da extensão (depois da 0.10.0):
+A caixa de mensagem tem três rotas:
 
-- **Abra o Brokspace de qualquer lugar.** Um ícone do Brokspace no canto superior direito de cada arquivo aberto, **Brokspace: Open Brokspace** e o item da barra de status abrem o chat na barra lateral direita, mesmo quando ela está oculta. Um editor sem Barra Lateral Secundária nem Barra de Atividades mostra o chat em uma aba do editor.
-- **Níveis.** Um menu ao lado do modelo mostra o [nível](/pt-br/docs/levels) em vigor (Padrão, Guided, Copilot ou Autonomous, com um foco opcional) e guarda outro para este workspace; **Brokspace: Choose Level…** também define o seu padrão. `/level <nível> [foco]` muda só a conversa atual. Precisa do brok 0.22; com o brok 0.21 o mesmo menu usa os antigos modos de colaboração.
-- **Importe suas skills.** **Brokspace: Import Skill…**, na Paleta de Comandos e na visão Skills, importa Agent Skills de uma pasta, de um `.zip`, de um único `SKILL.md` ou de uma URL git para `.brokspace/skills/` (brok 0.20 ou mais recente). Mostra o que encontrou e pergunta antes de substituir uma skill; nada de uma skill é executado. Veja [Skills](/pt-br/docs/skills).
+- **Auto** decide por você: uma pergunta é respondida pelo seu modelo a partir do índice; poucas palavras ou um
+  identificador como `check_session` viram busca. Sem modelo, tudo é buscado.
+- **Perguntar** sempre responde.
+- **Buscar** só lista o que o índice encontra, sem modelo.
+
+As respostas citam o código de onde vêm. Sob cada uma, **Atividade** lista os passos dados e se cada um só leu,
+enviou sua pergunta ao seu modelo ou alterou algo; salvar uma memória pede confirmação.
+
+- **Contexto:** digite `@` ou selecione **+** para anexar o arquivo ativo, a seleção, suas alterações não commitadas,
+  uma pasta, as abas abertas, arquivos que você escolher, os erros do arquivo, o estado dos seus agentes (`@agents`)
+  ou um [Context Pack](#conhecimento-de-engenharia) (`@pack`). Eles aparecem como chips antes do envio.
+- **Comandos:** digite `/` para `/review`, `/skill`, `/search`, `/remember`, `/level`, `/agent` e `/agents`.
+- **Modelo e nível:** escolha ao lado de **Enviar**.
+
+Uma lista curta de **Primeiros passos** leva você de como seus dados são tratados, passando pelo brok e pela
+configuração da pasta, até a primeira pergunta. **Brokspace: Get Started** mostra a lista de novo.
+
+## Níveis
+
+Um [nível](/pt-br/docs/levels) diz quanto o agente explica, pergunta e faz sozinho: **Padrão**, **Guided**,
+**Copilot** ou **Autonomous**, com um foco opcional. O menu ao lado do modelo guarda o nível deste workspace;
+**Brokspace: Choose Level…** também define o seu padrão, e `/level <nível> [foco]` muda só a conversa atual. Um nível
+muda como o agente trabalha com você, nunca o que ele pode fazer. Precisa do brok 0.22 ou mais recente.
+
+## Modelos
+
+**Configurações > Modelos de IA** tem dois tipos de modelo:
+
+- **Por API:** um servidor local (Ollama, LM Studio) ou qualquer API compatível com a da OpenAI. As chaves ficam em
+  variáveis de ambiente, nunca em arquivos.
+- **Por CLI:** uma CLI de agente que você já tem, como Claude Code, Codex, Gemini CLI ou Qwen Code. Ela usa o próprio
+  login, que nem o brok nem a extensão leem. Sua pergunta e o código recuperado vão para o provedor dessa CLI,
+  então uma CLI nunca é local. O brok a executa em uma pasta vazia, com as ferramentas desligadas.
+
+**Check Connection** verifica os modelos configurados, e **Fallback** lista modelos locais para usar quando o modelo
+perguntado está sem cota, não pode ser alcançado ou não responde a tempo
+([como o fallback funciona](/pt-br/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)).
+
+## Brok Agents
+
+Os agentes rodam em segundo plano sobre as perguntas que você der. Inicie um pela página **Brok Agents**
+(**Brokspace: Open Brok Agents**) ou com `/agent <tarefa>` no Assistente, com um nome, uma pergunta e, se quiser, uma
+lista ordenada de Skills rápidas, cada uma um passo. Acompanhe o estado, os passos, as durações, o modelo e o
+resultado, e pause, retome ou pare. Por padrão dois agentes trabalham ao mesmo tempo
+(**Configurações > Brok Agents**); os outros esperam na fila. Eles perguntam ao seu modelo e relatam a resposta: não
+editam seus arquivos. Precisa do brok-agent 0.10 ou mais recente.
+
+## Conhecimento de engenharia
+
+Com o brok 0.24 ou mais recente, as memórias carregam em que se apoiam e se ainda valem
+([guia](/pt-br/docs/memory#engineering-knowledge)):
+
+- **Configurações > Memória** mostra o estado de cada memória (desatualizada, precisa de revisão, substituída) e as
+  evidências.
+- **Decisões** lista e busca decisões, das memórias e dos arquivos ADR do projeto.
+- **Revisão** lista o que pode estar desatualizado e as sugestões escritas por agentes, para você confirmar ou
+  dispensar.
+- **Context Pack** (`@pack`, ou **Brokspace: Build Context for a Task…**) anexa à pergunta o código, as decisões e os
+  riscos ligados a uma tarefa.
+
+Desligue com `brokspace.engineeringKnowledge.enabled`.
+
+## Mais no editor
+
+- **Skills rápidas:** execute uma com `/skill`, importe as suas com **Brokspace: Import Quick Skill…** (uma pasta, um
+  `.zip`, um `SKILL.md` ou uma URL git; brok 0.20 ou mais recente) e exporte para seus agentes de código. Veja
+  [Skills rápidas](/pt-br/docs/skills).
+- **Agentes de código:** **Configurações > Agentes de código** mostra se os agentes conseguem iniciar o `brok mcp`
+  aqui, conecta ou desconecta cada um, define para onde as Skills rápidas são exportadas e escolhe um modelo por
+  shard.
+- **Meta Workspace:** com repositórios membros, uma visão mostra quais são, se cada um é pesquisado e como se
+  relacionam, e **Brokspace: Export Handover Document** abre o conhecimento compartilhado para quem chega.
+- **Workspaces isolados:** um workspace separado com [`brok isolate`](/pt-br/docs/memory#isolated-workspaces) é
+  mostrado como tal, não oferece memórias globais e pergunta antes de vincular outra pasta.
+- **`brok.yml`:** a extensão completa provedores, modelos, papéis e shards enquanto você edita, e sublinha nomes de
+  provedor que não existem. Com uma extensão de YAML, o arquivo inteiro é conferido com o schema do brok.
+- **Barra de status:** a dica mostra se a busca por palavras, a busca pelo significado, o agente e o modelo estão
+  prontos, e oferece um próximo passo.
+- **Atualizações:** instalações pelo Marketplace e pelo Open VSX se atualizam pelo editor. Em uma instalação por
+  `.vsix`, `brokspace.updates.check` (desligado por padrão) pergunta ao GitHub uma vez por dia se há uma versão mais
+  nova.
 
 ### Um olhar em cada tela
 
-<Tabs items={['Primeiros passos', 'Chat', 'Contexto', 'Histórico', 'Configurações', 'Diagnóstico']}>
+<Tabs items={['Primeiros passos', 'Assistente', 'Contexto', 'Histórico', 'Configurações', 'Diagnóstico']}>
 <Tab value="Primeiros passos">
 <div className="mx-auto max-w-sm">
 
@@ -110,7 +192,7 @@ Os três a seguir estão na próxima versão da extensão (depois da 0.10.0):
 
 </div>
 </Tab>
-<Tab value="Chat">
+<Tab value="Assistente">
 <div className="mx-auto max-w-sm">
 
 ![Uma resposta com contexto anexado, atividade, fontes e modelo](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/conversation-dark.png)
@@ -127,7 +209,7 @@ Os três a seguir estão na próxima versão da extensão (depois da 0.10.0):
 <Tab value="Histórico">
 <div className="mx-auto max-w-sm">
 
-![Conversas salvas com busca, renomear e apagar](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/history-dark.png)
+![Sessões salvas com busca, renomear e apagar](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/history-dark.png)
 
 </div>
 </Tab>
@@ -149,14 +231,17 @@ Os três a seguir estão na próxima versão da extensão (depois da 0.10.0):
 
 _Geradas a partir da própria interface da extensão, com dados de exemplo. A interface das imagens está em inglês._
 
-### O chat da barra lateral e o `@brokspace` no Copilot Chat
+### O Assistente e o `@brokspace` no Copilot Chat
 
-Os dois usam o mesmo brok, índice e memórias. O chat da barra lateral é a experiência completa (chips de contexto, histórico, atividade, primeiros passos) e funciona em qualquer editor que rode a extensão. O `@brokspace` é o mesmo agente como participante do chat do próprio editor, onde ele tem a API de Chat: um caminho prático quando você já usa o Copilot Chat, sem os controles próprios do chat do Brokspace.
+Os dois usam o mesmo brok, índice e memórias. O Assistente é a experiência completa (chips de contexto, histórico,
+atividade, níveis, primeiros passos) e funciona em qualquer editor que rode a extensão. O `@brokspace` é o mesmo
+agente como participante do chat do próprio editor, onde ele tem a API de Chat: um caminho prático quando você já usa
+o Copilot Chat, sem os controles próprios do Assistente.
 
 ### O que fica local e o que é enviado
 
-- Local: o índice, as memórias, o histórico de conversas e a busca. A própria extensão só usa a rede para o download opcional do brok, depois da sua confirmação, e para a verificação de atualização que você ativar.
-- Enviado ao seu modelo: quando você pergunta, o brok envia a pergunta, os trechos que recuperou, os turnos recentes da conversa e o contexto que você anexou ao LLM que você configurou. Com um modelo local (Ollama, LM Studio), isso fica na sua máquina.
+- Local: o índice, as memórias, o histórico de sessões e a busca. A própria extensão só usa a rede para o download opcional do brok, depois da sua confirmação, e para a verificação de atualização que você ativar.
+- Enviado ao seu modelo: quando você pergunta, o brok envia a pergunta, os trechos que recuperou, os turnos recentes da conversa e o contexto que você anexou ao LLM que você configurou. Com um modelo local (Ollama, LM Studio), isso fica na sua máquina; uma API hospedada recebe o envio, e uma CLI de agente também, que o repassa ao próprio provedor.
 - O contexto anexado nunca inclui arquivos com credenciais nem arquivos ignorados pelo Git, segredos em texto são ocultados e os tamanhos são limitados. Sem um LLM configurado, nada é enviado.
 
 ### Repositórios que pedem aprovação
@@ -166,32 +251,26 @@ pastas fora dele. O brok não faz nada disso até você aprovar. A extensão ain
 estiver faltando, execute [`brok trust`](/pt-br/docs/configuration#where-your-keys-questions-and-files-may-go) em um
 terminal no workspace e reinicie o brok.
 
-## O que você pode fazer
-
-- Buscar no workspace e nos workspaces vinculados pelo significado ou nome.
-- Fazer perguntas com links para as fontes ou conversar sem sair do editor.
-- Revisar suas alterações ou as alterações preparadas e escrever uma mensagem
-  de commit.
-- Salvar, navegar e buscar memórias, incluindo o código selecionado.
-- Gerenciar workspaces vinculados, skills e shards.
-- Registrar o servidor MCP do Brokspace para o Copilot e outros clientes
-  compatíveis.
-
-A extensão precisa de um LLM e do shard `brok-agent` para respostas, revisões
-e mensagens de commit. A busca funciona sem um LLM.
-
 ## Comandos úteis
 
 | Comando | O que faz |
 |---|---|
-| **Brokspace: Search** | Busca código com `Ctrl+Alt+F` (`Cmd+Shift+Option+F` no macOS, extensão 0.6.2 ou mais recente). |
-| **Brokspace: Open Chat** | Faz uma pergunta com `Ctrl+Shift+Alt+B` (`Cmd+Shift+Option+B` no macOS). |
-| **Brokspace: Open Brokspace** | Abre o chat na barra lateral direita (próxima versão). |
-| **Brokspace: Choose Level…** | Escolhe o nível do workspace ou o seu padrão (próxima versão). |
-| **Brokspace: Import Skill…** | Importa suas próprias skills para o workspace (próxima versão). |
 | **Brokspace: Set Up Workspace** | Cria e indexa o workspace Brokspace. |
-| **Brokspace: Doctor** | Verifica o executável, workspace e serviços. |
-| **Brokspace: Report a Bug** | Abre uma issue com diagnósticos, com segredos ocultos. |
+| **Brokspace: Search the Workspace** | Abre o Assistente em Buscar: `Ctrl+Alt+F` (`Cmd+Shift+Option+F` no macOS). |
+| **Brokspace: Open the Assistant** | Faz uma pergunta: `Ctrl+Shift+Alt+B` (`Cmd+Shift+Option+B` no macOS). |
+| **Brokspace: Remember Selection…** | Salva o código selecionado como memória: `Ctrl+Alt+M` (`Cmd+Alt+M` no macOS). |
+| **Brokspace: Settings** | `Ctrl+Alt+,` (`Cmd+Alt+,` no macOS). |
+| **Brokspace: Review Staged Changes** | Revisão por modelo do que você vai commitar. |
+| **Brokspace: Write Commit Message** | Também o ícone de brilho na barra de título do Source Control. |
+| **Brokspace: Choose Level…** | Escolhe o nível do workspace ou o seu padrão. |
+| **Brokspace: Open Brok Agents** | Inicia e acompanha agentes em segundo plano. |
+| **Brokspace: Build Context for a Task…** | Anexa um Context Pack à pergunta. |
+| **Brokspace: Import Quick Skill…** | Importa suas Skills rápidas para o workspace. |
+| **Brokspace: Doctor** | Verifica o executável, o workspace e os serviços. |
+| **Brokspace: Report a Bug…** | Abre uma issue com diagnósticos, com segredos ocultos. |
+
+Com o editor em português, os nomes dos comandos aparecem traduzidos. Respostas, revisões e mensagens de commit
+precisam de um modelo e do shard `brok-agent`. A busca funciona sem modelo.
 
 Em uma máquina sem acesso à internet, veja [Installing without internet](/pt-br/docs/offline).
 
