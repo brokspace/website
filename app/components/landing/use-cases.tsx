@@ -31,7 +31,7 @@ const USE_CASES: {
     docs: '/docs/quickstarts/editor',
     clip: {
       name: 'use-case-search',
-      alt: 'Brokspace: Search the Workspace in VS Code. "where do we refresh tokens" is typed, results appear as you type, and picking rotateRefreshToken opens its lines.',
+      alt: 'Searching by meaning in VS Code. Ctrl+Alt+F switches the message box to Search, "where do we refresh tokens" is sent, the first result is rotateRefreshToken even though the query shares no word with it, and picking it opens those lines.',
       width: 1440,
       height: 900,
     },
@@ -42,7 +42,7 @@ const USE_CASES: {
     Scene: AskScene,
     clip: {
       name: 'use-case-ask',
-      alt: 'The Brokspace chat in the Secondary Side Bar of VS Code. The requireSession function is selected and attached with @selection, the question "What can make this return 401?" is answered with sources, and clicking a source opens its lines.',
+      alt: 'Asking about selected code in the Brokspace chat. The requireSession function is attached with @selection, "What can make this return 401?" is answered with three checks and its sources, and selecting a source opens its lines.',
       width: 1440,
       height: 900,
     },
@@ -53,7 +53,7 @@ const USE_CASES: {
     Scene: AcrossScene,
     clip: {
       name: 'use-case-across',
-      alt: 'In the larkspur-web workspace, Brokspace: Link a Workspace links ../larkspur-api. A search for "refresh the token on 401" then shows results from both repositories, and picking one from larkspur-api opens it.',
+      alt: 'In larkspur-web, Brokspace: Link a Workspace links ../larkspur-api from the Command Palette. A search for "refresh the token on 401" then returns results from both repositories, those from the linked one marked @larkspur-api, and selecting one opens the file from larkspur-api.',
       width: 1440,
       height: 900,
     },
@@ -64,7 +64,7 @@ const USE_CASES: {
     Scene: ReviewScene,
     clip: {
       name: 'use-case-review',
-      alt: '/review staged in the Brokspace chat lists findings on a staged change, then Write Commit Message in the Source Control bar fills in the commit message.',
+      alt: 'Reviewing a staged change. /review staged in the Brokspace chat lists findings with severity, file and line and ends with a verdict, then Write Commit Message in Source Control fills in the commit message.',
       width: 1440,
       height: 900,
     },
@@ -75,7 +75,7 @@ const USE_CASES: {
     Scene: MemoryScene,
     clip: {
       name: 'use-case-memory',
-      alt: 'Two lines of code are selected and Ctrl+Alt+M saves them as a shared decision. A later question about the profile cache is answered citing that memory.',
+      alt: 'Saving a decision as a memory. Two lines of code are selected, Ctrl+Alt+M opens the prompt, the note is saved as a shared decision, and a later question about the profile cache is answered citing that memory.',
       width: 1440,
       height: 900,
     },
