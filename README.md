@@ -123,5 +123,5 @@ and redeploys the site (auto-deploy on). To publish new CLI docs:
 
 ## License
 
-Code: MIT or Apache-2.0, like the rest of Brokspace. The Brokspace name, logo
-and brand assets are not covered by these licenses.
+Code: MIT, like the rest of Brokspace. The Brokspace name, logo
+and brand assets are not covered by this license.

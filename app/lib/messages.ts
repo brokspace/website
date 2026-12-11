@@ -290,7 +290,7 @@ const en = {
     integrations: 'Integrations',
     discussions: 'Discussions',
     releases: 'Releases',
-    license: 'Code under MIT or Apache-2.0.',
+    license: 'Code under the MIT license.',
   },
   copy: { copy: 'Copy to clipboard', copied: 'Copied' },
   docs: {
@@ -590,7 +590,7 @@ const ptBr: Messages = {
     integrations: 'Integrações',
     discussions: 'Discussions',
     releases: 'Versões',
-    license: 'Código sob MIT ou Apache-2.0.',
+    license: 'Código sob a licença MIT.',
   },
   copy: { copy: 'Copiar para a área de transferência', copied: 'Copiado' },
   docs: {
