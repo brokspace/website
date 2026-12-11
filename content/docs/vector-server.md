@@ -1,4 +1,5 @@
 ---
+
 title: "A vector server for very large workspaces (optional)"
 description: "Most workspaces never need this."
 ---
@@ -22,13 +23,13 @@ vectors**, nothing else. This follows [ADR 0026](https://github.com/brokspace/br
 - Keyword (BM25) search, the chunk text and the result format do not change. `brok search --json` and
   the MCP tools return the same schema.
 
-| | Built-in store | LanceDB build | Qdrant server |
-|---|---|---|---|
-| Available | now | now, built from source (`cargo install brok-cli --features lancedb`) | opt-in, this page |
-| Where vectors are searched | this machine | this machine | the server |
-| What leaves the machine | nothing | nothing | vectors and opaque ids (below) |
-| Cost | none | 18 to 44 min build, 161 to 235 MB binary | a server to run and protect |
-| Search at 400 000 chunks | 176 to 311 ms, 1.2 to 1.7 GB (exact), less with the approximate index | 39 to 66 ms | not measured yet |
+|                            | Built-in store                                                        | LanceDB build                                                        | Qdrant server                  |
+| -------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------ |
+| Available                  | now                                                                   | now, built from source (`cargo install brok-cli --features lancedb`) | opt-in, this page              |
+| Where vectors are searched | this machine                                                          | this machine                                                         | the server                     |
+| What leaves the machine    | nothing                                                               | nothing                                                              | vectors and opaque ids (below) |
+| Cost                       | none                                                                  | 18 to 44 min build, 161 to 235 MB binary                             | a server to run and protect    |
+| Search at 400 000 chunks   | 176 to 311 ms, 1.2 to 1.7 GB (exact), less with the approximate index | 39 to 66 ms                                                          | not measured yet               |
 
 Numbers for the first two are in [benchmarks](https://github.com/brokspace/brok/blob/staging/docs/benchmarks.md#chunk-stores-with-and-without-lancedb). The
 Qdrant column has not been measured: do that on your own workspace before relying on it.
@@ -77,14 +78,14 @@ brok store connect https://qdrant.example.com --api-key-env BROK_QDRANT_API_KEY
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `brok store connect <url> [--api-key-env NAME] [--prefix p]` | Records the server for this workspace after showing what will be sent. Sends nothing. |
-| `brok store status [--json]` | The setting, the server, the points acknowledged and its health. |
-| `brok store test [--json]` | The same check `brok doctor` runs: reachable, key accepted, collection. |
-| `brok store sync [--reset]` | Uploads now what the server lacks. `--reset` deletes the collection and sends everything again (no embedding). |
-| `brok store purge` | Deletes this workspace's collection on the server. The local index is untouched. |
-| `brok store disconnect [--purge]` | Forgets the server. What it holds stays unless `--purge`. |
+| Command                                                      | What it does                                                                                                   |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `brok store connect <url> [--api-key-env NAME] [--prefix p]` | Records the server for this workspace after showing what will be sent. Sends nothing.                          |
+| `brok store status [--json]`                                 | The setting, the server, the points acknowledged and its health.                                               |
+| `brok store test [--json]`                                   | The same check `brok doctor` runs: reachable, key accepted, collection.                                        |
+| `brok store sync [--reset]`                                  | Uploads now what the server lacks. `--reset` deletes the collection and sends everything again (no embedding). |
+| `brok store purge`                                           | Deletes this workspace's collection on the server. The local index is untouched.                               |
+| `brok store disconnect [--purge]`                            | Forgets the server. What it holds stays unless `--purge`.                                                      |
 
 `brok status --json` has a `store` object (`setting`, `active`, `server` with its address, key variable
 name, collection and what was acknowledged, `large_index`, `warning`) that editors read. It never contacts
