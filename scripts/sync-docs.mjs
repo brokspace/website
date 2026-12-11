@@ -32,6 +32,7 @@ const GUIDES = [
   'memory',
   'obsidian',
   'troubleshooting',
+  'vector-server',
   'configuration',
   'architecture',
 ];
