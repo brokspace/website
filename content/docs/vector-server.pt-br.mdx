@@ -1,0 +1,106 @@
+---
+title: Um servidor de vetores para workspaces muito grandes (opcional)
+description: Busque os vetores do índice em um servidor Qdrant seu, sem sair do índice local, que continua completo.
+---
+
+A maioria dos workspaces nunca precisa disso. O armazenamento embutido busca de forma exata, na sua máquina, e
+um índice aproximado entra acima de 100 000 trechos. Leia esta página se você já roda um servidor
+[Qdrant](https://qdrant.tech) e quer que o brok busque os vetores lá, em vez de em cada máquina. Vem
+**desligado**, e nada muda para você a menos que defina `index.store: qdrant` **e** conecte um servidor.
+
+<Callout title="Novo no brok 0.27">
+  `brok store` e o servidor de vetores chegam no brok 0.27. A extensão do VS Code só oferece a opção com um
+  brok que tenha `brok store`.
+</Callout>
+
+## O que é
+
+O armazenamento embutido continua completo e é a fonte da verdade. O servidor guarda uma **cópia de busca dos
+vetores**, e mais nada. Segue o [ADR 0026](https://github.com/brokspace/brok/blob/main/docs/adr/0026-optional-qdrant-backend.md):
+
+- Trocar entre `auto` ou `arrow` e `qdrant` não reconstrói, não gera embeddings e não apaga nada.
+- Um servidor inacessível custa velocidade, não resultados: o brok busca no armazenamento local e avisa no stderr.
+- Um servidor que perdeu seus dados é preenchido de novo sem gerar embeddings.
+- A busca por palavras-chave (BM25), o texto dos trechos e o formato dos resultados não mudam.
+
+## O que sai da máquina
+
+Só quando `index.store` é `qdrant` **e** há um servidor conectado, para cada trecho com vetor: o vetor, um id de
+ponto e uma etiqueta de partição. Para cada busca semântica: o vetor da consulta. Nunca o texto do trecho,
+caminho, símbolo, número de linha, hash de arquivo, branch ou id de trecho. O id do ponto é feito de uma chave
+aleatória guardada só na sua máquina e do id do trecho, então quem lê o servidor não consegue testar um palpite.
+
+**Isto não é anônimo.** O modelo de embedding é público, e pesquisas recuperam boa parte de um texto a partir do
+seu embedding. Trate o servidor como um que guarda o seu código: use HTTPS, um token restrito a esta coleção e
+um servidor em que você confiaria o código. O servidor também vê quando trechos mudam e quando você busca.
+
+## Configurando
+
+```sh
+# Um servidor local para testar (o Qdrant padrão não tem autenticação nem TLS: mantenha em localhost)
+docker run -d -p 127.0.0.1:6333:6333 qdrant/qdrant
+
+brok store connect http://localhost:6333            # nada é enviado ainda
+brok config set index.store qdrant
+brok index                                          # envia os vetores a cada salvamento
+brok store test                                     # acessível? chave aceita? coleção?
+```
+
+Para um servidor com chave, informe ao brok o **nome** da variável de ambiente que a guarda, nunca a chave:
+
+```sh
+export BROK_QDRANT_API_KEY=...                       # no perfil do seu shell, não no brok.yml
+brok store connect https://qdrant.example.com --api-key-env BROK_QDRANT_API_KEY
+```
+
+- A conexão (endereço e nome da variável) fica no diretório de configuração do usuário, por workspace e por
+  máquina, **não** no `brok.yml`. Um repositório pode pedir `index.store: qdrant`, mas não escolhe para onde os
+  vetores vão nem qual das suas variáveis é enviada como chave. No CI, defina `BROK_CONFIG_DIR` e rode
+  `brok store connect` lá.
+- HTTPS é exigido para todo host, exceto esta máquina. Não há opção para ignorar a verificação do certificado, e
+  o brok nunca segue um redirecionamento (a chave iria junto). Um endereço com usuário ou senha é recusado.
+- Cada workspace em cada máquina tem a própria coleção, com nome de caracteres aleatórios (`brok_<32 hex>`). Use
+  uma chave de leitura e escrita; uma chave só de leitura não consegue enviar.
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `brok store connect <url> [--api-key-env NOME] [--prefix p]` | Registra o servidor para este workspace, mostrando antes o que será enviado. Não envia nada. |
+| `brok store status [--json]` | A configuração, o servidor, os pontos confirmados e sua saúde. |
+| `brok store test [--json]` | A mesma verificação do `brok doctor`: acessível, chave aceita, coleção. |
+| `brok store sync [--reset]` | Envia agora o que falta ao servidor. `--reset` apaga a coleção e envia tudo de novo (sem gerar embeddings). |
+| `brok store purge` | Apaga a coleção deste workspace no servidor. O índice local não é tocado. |
+| `brok store disconnect [--purge]` | Esquece o servidor. O que ele guarda fica, a menos que use `--purge`. |
+
+`brok status --json` tem um objeto `store` (`setting`, `active`, `server` com endereço, nome da variável da chave,
+coleção e o que foi confirmado, `large_index`, `warning`) que os editores leem. Ele nunca contata o servidor,
+porque editores fazem consultas repetidas; `brok store status --json` acrescenta a `health` do servidor.
+
+## No VS Code
+
+Em **Configurações > Busca e índice > Avançado: armazenamento da busca**, a opção **Servidor de vetores
+(Qdrant)** pede o endereço e o **nome** da variável da chave. Salvar roda `brok store connect` e
+`brok config set index.store`; a extensão nunca escreve o `brok.yml` por conta própria. A pré-visualização mostra
+os comandos e não envia nada, e **Testar conexão** roda a mesma verificação do `brok doctor`.
+
+## Como se mantém correto
+
+1. Um salvamento grava o índice local como sempre. O servidor nunca bloqueia nem faz falhar o salvamento.
+2. Depois, o gravador envia a diferença (256 pontos por requisição) e apaga os pontos de trechos removidos. O que
+   o servidor confirmou é registrado junto ao estado do índice, então uma execução interrompida termina na próxima.
+3. Uma partição só é buscada no servidor **quando ele confirmou o estado local atual**. Caso contrário, ou se o
+   servidor responder mal ou devagar (uma consulta espera 2 s), a busca exata local responde, e um processo longo
+   deixa o servidor em paz por um minuto.
+4. Workspaces vinculados e membros de um Meta Workspace são sempre buscados com seus vetores locais.
+5. Um índice feito com LanceDB não é copiado: o `brok doctor` avisa, e `brok index --rebuild` o converte (gera
+   embeddings de novo; o brok nunca faz isso em silêncio).
+
+Trocar o modelo de embedding ou suas dimensões faz o brok apagar e recriar a coleção. Trocar `index.store` não
+apaga nada no servidor: o `brok doctor` avisa que ainda está lá, e `brok store purge` o remove.
+
+## Ainda não feito
+
+`--ca-file` para uma autoridade certificadora privada, `--api-key-secret`, `brok gc` para coleções de projetos
+apagados e `brok store sync --verify`. Testes de integração contra um Qdrant real não estão no CI: os testes usam
+um servidor falso no próprio processo.
