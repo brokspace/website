@@ -1,25 +1,73 @@
 ---
-title: Shard Hub (preview)
-description: The planned catalog of shards, Quick Skills and agents for Brokspace. Not available yet.
+title: Brokspace Hub (Alpha)
+description: "The catalog of Shards and Integrations for Brokspace. An Alpha version: browse and install without logging in, sign in only to publish."
 ---
 
-<Callout title="Coming soon">
-  The Hub is not available yet. Until it opens, install shards from any git
-  repository or folder with `brok shard install <url>`. The **Shard Hub** tab
-  of the VS Code extension manages the shards already installed in your
-  workspace; its online catalog is marked "Coming soon".
+<Callout title="Alpha">
+  Brokspace Hub is an **Alpha** version. Expect changes: listings, categories,
+  labels and trust signals can change, packages may be re-categorised or
+  removed, and there is no stability promise yet. The catalog is still being
+  filled, so expect few packages for now.
 </Callout>
 
-The Brokspace Hub will be the official catalog of shards built by the
-Brokspace team, and later a registry anyone can publish to, in the spirit of
-Docker Hub:
+[Brokspace Hub](https://hub.brokspace.org) is the catalog of what extends
+Brokspace. It shows what is known about each package, and what is not, before
+you install it. A signal shows evidence, not a guarantee that a package is safe.
 
-- **Official shards and Quick Skill packs**, reviewed and versioned.
-- **One-command install** from the CLI and the Brokspace VS Code extension.
-- **Permissions up front:** every shard lists what it may read, write, run
-  and reach, before you install it.
+**You do not need to log in** to browse, search, install or use anything from
+the Hub. Login is only for developers who publish.
 
-The shards the team publishes today are listed in
-[Shards made by Brokspace](/docs/shards#shards-made-by-brokspace). Build your own with [Shards](/docs/shards) and
-[Quick Skills](/docs/skills), and start from the
-[shard template](https://github.com/brokspace/brok-shard-template).
+## Two areas
+
+The Hub has two areas: **Shards** and **Integrations**.
+
+| Area | Type | What it is |
+|---|---|---|
+| Shards | **Agent Skills** | Skill packages or bundles that work with Brokspace along a workflow the package defines, for example FDE or SDD. A single skill can be published too, and used from [Quick Skills](/docs/skills) in the Brokspace apps, including the VS Code and VSX extensions. |
+| Shards | **Agent Profile** | The agent's identity, tone and expertise, or a complete package that defines who the agent is and what it can do. |
+| Shards | **Agent Tools** | Tools and programs integrated into Brokspace to work with the agents in the workspace, for example [brok-agent](https://github.com/brokspace/brok-agent) and [brok-api-watch](https://github.com/brokspace/brok-api-watch). |
+| Shards | **Pocket Context** | Coming soon. Small contexts that users create or train, integrated within the workspace scope. Work in progress, not publishable yet. |
+| Integrations | **Connectors (MCP)** | One-click access to official remote MCP servers such as Notion, Linear and Stripe, with no local installation, integrated with the workspace through Brokspace. |
+
+Packages are also filed in categories, 18 in all: development, quality,
+security, devops, observability, databases, data and AI, web search and
+research, browser automation, web scraping, knowledge and docs, memory and RAG,
+productivity, issues and planning, chat and communication, version control,
+files and storage, and other.
+
+## Install
+
+Search and install from the terminal with the `brok` CLI. It checks the
+artifact's digest and the Hub's verdict first, and shows the permissions the
+package asks for before it asks you to approve them:
+
+```sh
+brok shard search lint --type shard
+brok shard info namespace/name
+brok shard install namespace/name
+```
+
+`--type` takes `skill`, `agent`, `shard` or `integration`, the values behind the
+names above. See [Brokspace Hub](/docs/shards) in the Shards guide for what
+install does, the trust verdicts and how updates work. You can still install
+from any git repository or folder with `brok shard install <url>`.
+
+<Callout title="Planned, not available yet">
+  One-click install from the Hub's pages is planned. Today you install with the
+  CLI command above.
+</Callout>
+
+## Publish
+
+Publishing is the only thing that needs an account. On the Hub's website the
+publish wizard (`/publish`) guides you through the type, where the files are,
+the details, the checks and the first version, and `/how-to-publish` explains
+the flow. You can also publish from a terminal with `brok shard publish` and an
+access token (`brok hub login`). While the Hub is in Alpha, publishing accounts
+can be limited to invited developers.
+
+Build your own with [Shards](/docs/shards) and [Quick Skills](/docs/skills),
+and start from the
+[shard template](https://github.com/brokspace/brok-shard-template). The shards
+the team maintains are listed in
+[Shards made by Brokspace](/docs/shards#shards-made-by-brokspace).

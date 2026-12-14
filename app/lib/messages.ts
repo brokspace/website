@@ -116,8 +116,8 @@ const en = {
     soonTitle: 'On the way',
     soon: {
       hub: {
-        title: 'Shard Hub',
-        body: 'A catalog of reviewed shards, Quick Skills and agents, with their permissions shown before you install.',
+        title: 'Brokspace Hub (Alpha)',
+        body: 'The catalog of Shards and Integrations. Browse and install without logging in, with the evidence and permissions shown before you install.',
       },
       desktop: {
         title: 'Brokspace Desktop',
@@ -280,7 +280,7 @@ const en = {
     community: 'Community',
     docs: 'Docs',
     vscode: 'VS Code extension',
-    hub: 'Shard Hub',
+    hub: 'Brokspace Hub',
     cli: 'CLI',
     quickstarts: 'Quickstarts',
     cookbooks: 'Cookbooks',
@@ -411,8 +411,8 @@ const ptBr: Messages = {
     soonTitle: 'A caminho',
     soon: {
       hub: {
-        title: 'Shard Hub',
-        body: 'Um catálogo de shards, Skills rápidas e agentes revisados, com as permissões mostradas antes de instalar.',
+        title: 'Brokspace Hub (Alpha)',
+        body: 'O catálogo de Shards e Integrações. Navegue e instale sem fazer login, com as evidências e permissões mostradas antes de instalar.',
       },
       desktop: {
         title: 'Brokspace Desktop',
@@ -580,7 +580,7 @@ const ptBr: Messages = {
     community: 'Comunidade',
     docs: 'Docs',
     vscode: 'Extensão para VS Code',
-    hub: 'Shard Hub',
+    hub: 'Brokspace Hub',
     cli: 'CLI',
     quickstarts: 'Guias rápidos',
     cookbooks: 'Cookbooks',
