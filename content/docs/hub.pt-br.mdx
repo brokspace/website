@@ -1,25 +1,76 @@
 ---
-title: Shard Hub (prévia)
-description: O catálogo planejado de shards, Skills rápidas e agentes para o Brokspace. Ainda não está disponível.
+title: Brokspace Hub (Alpha)
+description: "O catálogo de Shards e Integrações para o Brokspace. Versão Alpha: navegue e instale sem fazer login, entre só para publicar."
 ---
 
-<Callout title="Em breve">
-  O Hub ainda não está disponível. Até ele abrir, instale shards de qualquer
-  repositório git ou pasta com `brok shard install <url>`. A aba **Shard Hub**
-  da extensão para VS Code gerencia os shards já instalados no seu workspace; o
-  catálogo online aparece como "Coming soon".
+<Callout title="Alpha">
+  O Brokspace Hub é uma versão **Alpha**. Espere mudanças: listagens,
+  categorias, rótulos e sinais de confiança podem mudar, pacotes podem ser
+  recategorizados ou removidos, e ainda não há promessa de estabilidade. O
+  catálogo ainda está sendo preenchido, então espere poucos pacotes por
+  enquanto.
 </Callout>
 
-O Brokspace Hub será o catálogo oficial de shards feitos pelo time do
-Brokspace e, mais tarde, um registro em que qualquer pessoa poderá publicar,
-no espírito do Docker Hub:
+O [Brokspace Hub](https://hub.brokspace.org) é o catálogo do que estende o
+Brokspace. Ele mostra o que se sabe sobre cada pacote, e o que não se sabe,
+antes de você instalar. Um sinal mostra evidência, não uma garantia de que o
+pacote é seguro.
 
-- **Shards e pacotes de Skills rápidas oficiais**, revisados e versionados.
-- **Instalação com um comando** pela CLI e pela extensão Brokspace para VS Code.
-- **Permissões às claras:** cada shard lista o que pode ler, escrever,
-  executar e acessar antes de você instalá-lo.
+**Você não precisa fazer login** para navegar, buscar, instalar ou usar nada do
+Hub. O login é só para quem desenvolve e publica.
 
-Os shards que o time publica hoje estão em
-[Shards made by Brokspace](/pt-br/docs/shards#shards-made-by-brokspace). Crie os seus com [Shards](/pt-br/docs/shards) e
+## Duas áreas
+
+O Hub tem duas áreas: **Shards** e **Integrações**.
+
+| Área | Tipo | O que é |
+|---|---|---|
+| Shards | **Habilidades de agente** (Agent Skills) | Pacotes ou conjuntos de skills que trabalham com o Brokspace num fluxo definido pelo pacote, por exemplo FDE ou SDD. Uma skill avulsa também pode ser publicada e usada nas [Skills rápidas](/pt-br/docs/skills) dos apps do Brokspace, incluindo as extensões para VS Code e VSX. |
+| Shards | **Perfil de agente** (Agent Profile) | A identidade, o tom e a especialidade do agente, ou um pacote completo que define quem o agente é e o que ele sabe fazer. |
+| Shards | **Ferramentas de agente** (Agent Tools) | Ferramentas e programas integrados ao Brokspace para trabalhar com os agentes do workspace, por exemplo [brok-agent](https://github.com/brokspace/brok-agent) e [brok-api-watch](https://github.com/brokspace/brok-api-watch). |
+| Shards | **Contexto de bolso** (Pocket Context) | Em breve. Contextos pequenos que os usuários criam ou treinam, integrados ao escopo do workspace. Em desenvolvimento, ainda não dá para publicar. |
+| Integrações | **Conectores (MCP)** | Acesso com um clique a servidores MCP remotos oficiais, como Notion, Linear e Stripe, sem instalação local, integrados ao workspace pelo Brokspace. |
+
+Os pacotes também ficam em categorias, 18 no total: desenvolvimento, qualidade,
+segurança, DevOps, observabilidade, bancos de dados, dados e IA, pesquisa e
+busca na web, automação de navegador, coleta de dados da web, conhecimento e
+documentação, memória e RAG, produtividade, tarefas e planejamento, chat e
+comunicação, controle de versão, arquivos e armazenamento, e outros.
+
+## Instalar
+
+Busque e instale pelo terminal com a CLI `brok`. Ela confere o digest do
+artefato e o veredito do Hub antes, e mostra as permissões que o pacote pede
+antes de você aprová-las:
+
+```sh
+brok shard search lint --type shard
+brok shard info namespace/name
+brok shard install namespace/name
+```
+
+`--type` aceita `skill`, `agent`, `shard` ou `integration`, os valores por trás
+dos nomes acima. O guia de [Shards](/pt-br/docs/shards) explica o que a
+instalação faz, os vereditos de confiança e como funcionam as atualizações
+(em inglês). Você também pode instalar de qualquer repositório git ou pasta com
+`brok shard install <url>`.
+
+<Callout title="Planejado, ainda não disponível">
+  A instalação com um clique pelas páginas do Hub está planejada. Hoje você
+  instala com o comando da CLI acima.
+</Callout>
+
+## Publicar
+
+Publicar é a única coisa que exige uma conta. No site do Hub, o assistente de
+publicação (`/publish`) guia você pelo tipo, onde estão os arquivos, os
+detalhes, as verificações e a primeira versão, e `/how-to-publish` explica o
+fluxo. Você também pode publicar pelo terminal com `brok shard publish` e um
+token de acesso (`brok hub login`). Enquanto o Hub está em Alpha, as contas que
+publicam podem ficar limitadas a pessoas convidadas.
+
+Crie os seus com [Shards](/pt-br/docs/shards) e
 [Skills rápidas](/pt-br/docs/skills), começando pelo
-[template de shard](https://github.com/brokspace/brok-shard-template).
+[template de shard](https://github.com/brokspace/brok-shard-template). Os
+shards que o time mantém estão em
+[Shards made by Brokspace](/pt-br/docs/shards#shards-made-by-brokspace).
