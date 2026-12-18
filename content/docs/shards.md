@@ -2,6 +2,7 @@
 
 title: "Shards"
 description: "Shards are small programs that react to workspace events."
+icon: Package
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/shards.md by scripts/sync-docs.mjs. Edit it there. -->

@@ -2,6 +2,7 @@
 
 title: "Shards in Python, TypeScript and Java"
 description: "A shard is a program that talks to the local event bus, so it can be written in any language."
+icon: Boxes
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/shards-other-languages.md by scripts/sync-docs.mjs. Edit it there. -->

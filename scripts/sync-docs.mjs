@@ -40,6 +40,26 @@ const GUIDES = [
 // Titles the site words differently: the product calls skills "Quick Skills".
 const SITE_TITLES = { skills: 'Quick Skills' };
 
+// Sidebar icons (app/lib/icons.ts) of the synced guides.
+const SITE_ICONS = {
+  'getting-started': 'Terminal',
+  offline: 'WifiOff',
+  concepts: 'Puzzle',
+  levels: 'Workflow',
+  'meta-workspace': 'Map',
+  'local-llm': 'Server',
+  skills: 'Sparkles',
+  'shard-tutorial': 'FileCode',
+  shards: 'Package',
+  'shards-other-languages': 'Boxes',
+  integrations: 'Cable',
+  memory: 'Brain',
+  obsidian: 'NotebookPen',
+  troubleshooting: 'LifeBuoy',
+  'vector-server': 'Database',
+  configuration: 'Settings',
+};
+
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const fromArg = args.includes('--from') ? args[args.indexOf('--from') + 1] : undefined;
@@ -105,6 +125,7 @@ function convert(name, text) {
     '---',
     `title: ${yaml(title)}`,
     `description: ${yaml(description)}`,
+    ...(SITE_ICONS[name] ? [`icon: ${SITE_ICONS[name]}`] : []),
     '---',
     '',
     `<!-- Generated from ${source} by scripts/sync-docs.mjs. Edit it there. -->`,

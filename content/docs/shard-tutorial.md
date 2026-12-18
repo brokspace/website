@@ -2,6 +2,7 @@
 
 title: "Write your first shard"
 description: "This tutorial builds a small shard from nothing: it reports source files without a license header and answers \"which files mention this?\" using brok's index."
+icon: FileCode
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/shard-tutorial.md by scripts/sync-docs.mjs. Edit it there. -->

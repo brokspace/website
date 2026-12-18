@@ -1,0 +1,144 @@
+---
+title: CLI tutorial path
+description: A guided path through the brok CLI, in the order that works best, from installation to sharing on the Shard Hub. Each step links to the page with the details.
+icon: Route
+---
+
+Follow the steps in order the first time. Each one takes a few minutes, ends with
+something you can check, and links to the guide with every option. The
+[VS Code extension](/docs/vscode) runs the same commands for you; the CLI is for
+terminals, scripts, CI and coding agents.
+
+```mermaid
+flowchart LR
+  A["Start<br/>1 install, 2 set up"] --> B["Every day<br/>3 search and packs<br/>4 ask and review<br/>5 memory"]
+  B --> C["Agents<br/>6 MCP, hooks, skills"]
+  C --> D["Extend<br/>7 shards, Pocket Contexts<br/>8 Hub, integrations"]
+```
+
+<Steps>
+<Step>
+
+### Install brok
+
+```sh
+curl -fsSL https://brokspace.org/install.sh | sh     # macOS, Linux
+brok --version
+brok doctor                                          # what is missing and how to fix it
+```
+
+Homebrew, APT, Windows and offline installs: [Getting started](/docs/getting-started),
+[Installing without internet](/docs/offline).
+
+</Step>
+<Step>
+
+### Set up a workspace
+
+```sh
+cd ~/code/my-project
+brok init            # brok.yml, search model, local LLM, index, coding agents (asks first)
+brok status
+```
+
+`brok init --yes` accepts every recommendation. What a workspace is and where its files live:
+[Concepts](/docs/concepts).
+
+</Step>
+<Step>
+
+### Search and build a Context Pack
+
+```sh
+brok search "where do we refresh tokens"
+brok pack "make refresh tokens expire sooner"
+brok pack "rename the session cache" --path src/auth --focus
+```
+
+A Context Pack gathers code, decisions, conventions, risks and recent changes for one task, within a token
+budget. `--engine graph` also follows imports, tests and files changed together. Details:
+[Memory: Context Packs](/docs/memory#context-packs).
+
+</Step>
+<Step>
+
+### Ask, review and commit
+
+```sh
+brok ask "How does the refresh flow work?"
+brok review --staged
+git add -p && brok commit
+```
+
+These need a model: a [local LLM](/docs/local-llm), a hosted API or an agent CLI. A review without any model:
+`brok review --report`. Details: [Reviewing changes](/docs/review).
+
+</Step>
+<Step>
+
+### Keep decisions as memory
+
+```sh
+brok memory add "Profiles are cached for 5 minutes" --kind decision --scope shared
+brok memory search "cache"
+brok memory review
+```
+
+Shared memories are Markdown files in `.brokspace-memory/`, committed with the code. Details:
+[Memory](/docs/memory).
+
+</Step>
+<Step>
+
+### Connect your coding agents
+
+```sh
+brok setup agents        # MCP files for Claude Code, Cursor, VS Code, Codex
+brok setup hooks         # optional: steer large file reads to targeted reads or a pack
+brok skill export        # Quick Skills for the agents
+```
+
+Agents then call `brok_search`, `brok_pack` and the memory tools. Details:
+[Coding agents](/docs/integrations), [Quick Skills](/docs/skills).
+
+</Step>
+<Step>
+
+### Extend with shards and Pocket Contexts
+
+```sh
+brok recommend                                  # suggestions from local files only
+brok shard install https://github.com/brokspace/brok-fde
+brok shard list
+```
+
+A [Pocket Context](/docs/shards) adds curated, versioned know-how (a stack, a domain, a team
+practice) to your packs. Build your own shard: [Shards](/docs/shards), [Write a shard](/docs/shard-tutorial).
+
+</Step>
+<Step>
+
+### Use the Hub and MCP integrations
+
+```sh
+brok shard search --type context
+brok shard install namespace/name
+brok shard vote namespace/name@1.2.0 up
+brok integration add github
+```
+
+Browsing and installing need no account; publishing does. Details: [Shard Hub](/docs/hub),
+[Coding agents: MCP integrations](/docs/integrations).
+
+</Step>
+</Steps>
+
+## Good habits
+
+- Run `brok doctor` after an upgrade (`brok upgrade`) or when something looks off.
+- Commit `.brokspace/brok.yml`, `.brokspace-memory/` and the agent files; never commit keys
+  ([Share one setup with your team](/docs/cookbooks/team-setup)).
+- Approve what a cloned repository asks for with `brok trust`, after reading it.
+- Add `--json` to any command you script.
+
+Every command and option: [Configuration](/docs/configuration) and `brok <command> --help`.

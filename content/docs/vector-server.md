@@ -2,6 +2,7 @@
 
 title: "A vector server for very large workspaces (optional)"
 description: "Most workspaces never need this."
+icon: Database
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/vector-server.md by scripts/sync-docs.mjs. Edit it there. -->
