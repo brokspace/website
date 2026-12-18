@@ -2,6 +2,7 @@
 
 title: "Memory and linked workspaces"
 description: "Brokspace remembers what matters between sessions, and knows about the other workspaces yours depends on."
+icon: Brain
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/memory.md by scripts/sync-docs.mjs. Edit it there. -->

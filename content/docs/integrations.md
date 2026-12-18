@@ -2,6 +2,7 @@
 
 title: "Integrations"
 description: "Brokspace stays small and plugs into the tools you already use."
+icon: Cable
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/integrations.md by scripts/sync-docs.mjs. Edit it there. -->

@@ -2,6 +2,7 @@
 
 title: "Levels"
 description: "A level tells agents how much autonomy you give them: how much they explain, how often they stop for your approval, and how far they go on their own."
+icon: Workflow
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/levels.md by scripts/sync-docs.mjs. Edit it there. -->

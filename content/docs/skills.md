@@ -2,6 +2,7 @@
 
 title: "Quick Skills"
 description: "A skill is a small, reusable workflow written for AI agents: a folder with a SKILL.md (YAML frontmatter name + description, then instructions) and optional reference files."
+icon: Sparkles
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/skills.md by scripts/sync-docs.mjs. Edit it there. -->

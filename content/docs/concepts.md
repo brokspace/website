@@ -2,6 +2,7 @@
 
 title: "Concepts"
 description: "How Brokspace thinks about repositories, workspaces and integrations, and what exists today."
+icon: Puzzle
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/concepts.md by scripts/sync-docs.mjs. Edit it there. -->
