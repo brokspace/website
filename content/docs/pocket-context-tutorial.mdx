@@ -1,0 +1,174 @@
+---
+title: Create your own Pocket Context
+description: Curate a Pocket Context from what your team knows, check and build it, see it in your Context Packs, and publish it to the Shard Hub as type context.
+icon: Backpack
+---
+
+A **Pocket Context** is a small, curated set of notes, decisions and facts about a stack, a domain or a team
+practice, shipped in a shard. Once installed, `brok pack`, the VS Code Context panel and your coding agents use it
+whenever its `applies_to` matches the workspace. "Training" a pocket means curating it: you write or accept each
+item; no model is trained.
+
+**You need:** brok 0.34 or newer and a workspace you know well (to collect from). The format and every limit are in
+the [Pocket Context reference](/docs/pocket-context).
+
+```mermaid
+flowchart TB
+  scaffold["1 Scaffold a contexts shard"] --> curate["2 Curate items<br/>by hand or with train-pocket"]
+  curate --> check["3 brok pocket check and build"]
+  check --> preview["4 brok pocket preview"]
+  preview --> install["5 Install and use in a pack"]
+  install --> publish["6 Publish to the Hub as type context"]
+```
+
+<Steps>
+<Step>
+
+### Scaffold a contexts shard
+
+Work outside the repositories you collect from:
+
+```sh
+cd ~/code
+brok shard new acme-backend --contexts-only --description "How Acme builds HTTP services"
+```
+
+This writes `acme-backend/shard.json` with `"contexts": ["contexts"]` and one example pocket. A contexts-only shard
+runs no process and asks for no permission. To add another pocket to the shard:
+
+```sh
+cd acme-backend
+brok pocket new retries         # contexts/retries/POCKET.md and one item
+```
+
+Pocket names are lowercase kebab-case, at most 10 pockets per shard.
+
+</Step>
+<Step>
+
+### Describe the pocket
+
+Edit `contexts/retries/POCKET.md`. `applies_to` decides where the pocket is active; keep it narrow.
+
+```markdown
+---
+name: retries
+description: How Acme services make writes safe to retry.
+topics: [backend, api]
+applies_to:
+  languages: [Go, Rust]
+  files: [go.mod, Cargo.toml]
+budget_tokens: 1200
+---
+
+Idempotency keys, the outbox, and what a client may retry.
+```
+
+</Step>
+<Step>
+
+### Curate the items
+
+One rule or fact per item, with its reason, in `items/<id>.md`:
+
+```markdown
+---
+title: Writes that can be retried take an idempotency key
+kind: decision
+tags: [constraint, api]
+---
+
+POST endpoints accept an `Idempotency-Key` header and return the stored response on a repeat,
+so a client can retry after a timeout without creating a second order.
+```
+
+`kind` is `note`, `decision` or `fact`; `constraint`, `convention`, `discovery` and `risk` are tags. Write it so
+it holds outside one repository: no hostnames, people, internal URLs or secrets.
+
+**Let your coding agent draft them.** The [brok-pocket](https://github.com/brokspace/brok-pocket) shard ships
+the `train-pocket` skill and seven example pockets (`backend-services`, `frontend-web`, `ai-engineering`,
+`infra-cloud`, `data-engineering`, `design-system`, `fde`). In the workspace you collect from:
+
+```sh
+brok shard install https://github.com/brokspace/brok-pocket
+brok skill export                     # the skill for your coding agents
+```
+
+Then run `/train-pocket` in your agent. It asks for the topic and the shard folder, collects candidates with
+`brok memory decisions search`, `brok pack`, `brok search` and `brok timeline`, generalises them, keeps the
+pocket within its budget, and shows you each item with its evidence to accept, edit or drop. It never writes into
+the source repository and never publishes.
+
+</Step>
+<Step>
+
+### Check and build
+
+```sh
+brok pocket check .        # every problem at once, with a stable code (over_budget, external_link, ...)
+brok pocket build .        # writes contexts/<pocket>/pocket.json; nothing when a problem is found
+```
+
+The main limits: 50 items, a body of 1500 characters per item, `budget_tokens` at most 4000. Links that leave
+the pocket and anything that looks like a secret are refused.
+
+</Step>
+<Step>
+
+### Preview it against a real task
+
+From a workspace with an index:
+
+```sh
+cd ~/code/orders-api
+brok pocket preview ~/code/acme-backend/contexts/retries "add an endpoint to cancel an order"
+```
+
+It shows which items a pack would take and whether `applies_to` matches this workspace. Nothing is installed.
+
+</Step>
+<Step>
+
+### Install it and use it
+
+```sh
+brok shard install ~/code/acme-backend
+brok shard info acme-backend          # pockets, topics, applies_to, budget
+brok pack "add an endpoint to cancel an order"
+```
+
+The pack gains a **Pocket contexts** section, and search hits are marked `pocket acme-backend/retries@0.1.0`. In
+VS Code, the [Context panel](/docs/vscode#context-panel) lists the pocket as `active` or `inactive` with the
+reason, and **Sources** opens its files. A pocket stays in the workspace it is installed in: a shard with
+Pocket Contexts cannot be installed with `--global`. Turn one off with `pack.pockets.disabled` in `brok.yml`.
+
+</Step>
+<Step>
+
+### Publish it to the Shard Hub
+
+Push the shard to a public GitHub repository and create a release. Then choose one:
+
+```sh
+# As a signed-in publisher (an access token from the Hub's Access tokens page)
+brok hub login
+brok shard publish . --namespace acme --source github:acme/acme-backend --create --dry-run
+brok shard publish . --namespace acme --source github:acme/acme-backend --create --tag latest
+
+# Or list it as a Community package, no account
+brok shard submit https://github.com/acme/acme-backend --wait
+```
+
+A shard that declares `contexts`, runs no process and ships no skills is published as type `context`. Publishing
+runs the checks of `brok pocket check` first. Others find it with `brok shard search --type context` and install it
+with `brok shard install acme/acme-backend` or from the package page in VS Code. The Hub may still label the
+Pocket Context type "coming soon" while its listing is rolled out.
+
+</Step>
+</Steps>
+
+## Keep it useful
+
+- Bump `version` in `shard.json` for every change; copies installed from the Hub update with `brok shard update`.
+- Prefer fewer, sharper items: a pack gives Pocket Contexts a bounded share of its budget.
+- Repository-specific knowledge belongs in [shared memories](/docs/memory), not in a pocket.
