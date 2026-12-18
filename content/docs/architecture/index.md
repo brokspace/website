@@ -8,9 +8,7 @@ description: "This document explains how the pieces of Brokspace fit together."
 
 This document explains how the pieces of Brokspace fit together. It is aimed
 at contributors and shard authors. For the whole ecosystem, the main flows as
-diagrams and the Pocket Context design, see [Ecosystem](/docs/architecture/ecosystem),
-[Inside brok](/docs/architecture/brok-internals), [Main flows](/docs/architecture/flows) and
-[Pocket Context](/docs/architecture/pocket-context-and-graphrag).
+diagrams and the Pocket Context design, see [architecture/](/docs/architecture).
 
 ## Crates and repositories
 
@@ -20,6 +18,7 @@ brok-sdk  (own repo, crates.io)   protocol · manifest · transport · client
    ├── brok-core      workspace discovery, .brokspace/ layout, brok.yml, partitions, git
    ├── brok-bus       event bus: listener, sessions, router actor, token auth / ACL
    ├── brok-index     chunking, Arrow schema, BM25, stores, embeddings, search, index service
+   ├── brok-sync      index synchronization through S3, R2 and MinIO: manifests, generations, safe activation (ADR 0032)
    ├── brok-shard     registry, installer, sandbox environment, supervisor, verify confinement
    └── brok-cli       the `brok` binary: one module per subcommand
 brok-agent (own repo)            default system shard, depends only on brok-sdk
@@ -38,7 +37,8 @@ backends are cargo features, so the pure-Rust build always works.
 ├── .gitignore                      keeps this machine's files out of git
 ├── local.yml                       this machine's settings (isolation), ignored by git
 ├── id                              workspace id (a cuid), ignored by git
-├── shards-data/  reports/          files shards and `brok bug` write for you
+├── shards-data/  reports/          files shards and `brok bug` write for you (reports/ moves to the home
+│                                   if the .gitignore opts it into git and you have not run `brok trust`)
 
 ~/.brokspace/workspaces/<id>/       what brok generates on this machine
 ├── workspace.json                  which project this is; written last by a migration
@@ -72,7 +72,7 @@ A provider declares a contract version and its capabilities (`status`, `history`
 
 These call Git directly and are Git-specific on purpose:
 
-- clones of Git links and members (`brok link`, `brok workspace add <url>`), and `brok setup sync --backend git-lfs`;
+- clones of Git links and members (`brok link`, `brok workspace add <url>`), and the Git LFS choice of `brok setup sync`;
 - `brok review` and `brok commit`, which need diffs and make commits: the contract has no `diff` operation, and changing a repository is not part of it;
 - installing shards and importing skills from a Git URL;
 - change tracking in `brok-agent`, which would need the contract in `brok-sdk` ([ADR 0015](https://github.com/brokspace/brok/blob/main/docs/adr/0015-provider-registry-and-source-control-contract.md)).
@@ -128,6 +128,9 @@ Changing `CONTRACT_VERSION` needs a new ADR.
 
 1. **Walk** with the `ignore` crate (nested `.gitignore`s, global excludes),
    then apply `index.include` / `index.exclude`.
+   A change event for one path (from the watcher or a shard) goes through the
+   same rules: a path that `.gitignore` excludes, or that lies under an ignored
+   folder, is not indexed because an event names it.
 2. **Route** each file to the deepest partition containing it
    (`PartitionMap::resolve`).
 3. **Skip unchanged files** cheaply: same size and mtime as in `files.json` →
@@ -143,7 +146,10 @@ Changing `CONTRACT_VERSION` needs a new ADR.
    `search_document:` as nomic models expect; mean pooling → layer norm →
    Matryoshka truncation → L2 normalization.
 6. **Write**: delete the file's previous chunks, append the new ones, update
-   BM25 and the manifest, then commit atomically. Files are processed in
+   BM25 and the manifest, then commit atomically. `bm25.bin` is checked when it
+   is loaded: a file that is damaged, from another format version or whose parts
+   do not agree with each other is discarded with a warning in the log, instead
+   of failing a search; `brok index --rebuild` makes the keyword index again. Files are processed in
    batches of 512 so memory stays bounded on large repositories.
 
 `brok index` and `brok run` take an exclusive OS file lock on
@@ -174,7 +180,17 @@ Both stores share one Arrow schema (`brok-index/src/schema.rs`): `id`, `path`,
   is mostly removed rows is rewritten. Files are memory-mapped and decoded
   zero-copy; immutability is what makes `mmap` sound and lets readers keep an
   old generation (Windows cannot replace a mapped file). Vector search is exact (dot product over
-  normalized vectors).
+  normalized vectors) up to `index.ann_threshold` chunks (100 000).
+- **Approximate vector index** ([ADR 0029](https://github.com/brokspace/brok/blob/main/docs/adr/0029-ann-vector-index-for-the-built-in-store.md)): above that
+  size, each big segment (8 192 vectors or more) gets a sidecar `<segment>.ann`, an HNSW graph of links only
+  (128 bytes a row); the vectors are read from the mapped segment, so there is no second copy. A search goes
+  through the graph of every segment that has one, skipping removed rows, scans the segments that have none
+  (small new ones, or any whose graph is missing, damaged, made for other data or measured below 90% recall
+  when built), and merges. A sidecar belongs to one immutable segment, so it cannot go stale: a merge writes a
+  new segment and graph, and saving a file changes only a small segment and the removed-row marks. Graphs are
+  written before the manifest is published, built in row order with seeded levels (the same data gives the same
+  file), and `index.ann: off` or an index without graph files searches exactly, as before. Old brok versions
+  ignore the files.
 
 ## Search
 

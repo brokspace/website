@@ -21,7 +21,8 @@ same validation.
 Changing `embeddings.model`, `embeddings.dimensions` or setting `index.store` to a store other than the
 index has triggers a rebuild of the affected partitions on the next `brok index`. With `auto`, an index made
 with LanceDB is left alone: `brok status` and `brok doctor` say so, and `brok index --rebuild` converts it to
-the built-in store (embedding everything again).
+the built-in store (embedding everything again). Switching between `auto` or `arrow` and `qdrant` rebuilds
+nothing, embeds nothing and deletes nothing, on this machine or on the server.
 
 ## Editor validation
 
@@ -54,10 +55,11 @@ key stops on it.
 
 ## `workspace`
 
-| Key          | Default | Description                                                                                                                                                                          |
-| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `submodules` | `true`  | Index git submodules and git repositories nested in the workspace (up to 4 levels, e.g. a folder of repos) as independent _hot_ partitions.                                          |
-| `links`      | `{}`    | Workspaces this one depends on, by name: their code and memories are searched too. Manage them with `brok link`; see [Memory and linked workspaces](/docs/memory#linked-workspaces). |
+| Key             | Default | Description                                                                                                                                                                                                                          |
+| --------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `submodules`    | `true`  | Index git submodules and git repositories nested in the workspace (up to 4 levels, e.g. a folder of repos) as independent _hot_ partitions.                                                                                          |
+| `global_shards` | `true`  | See the shards installed with `brok shard install --global` (skills, agent profiles, tools). `false` keeps this workspace to its own shards. An isolated workspace never sees them. See [install scope](/docs/shards#install-scope). |
+| `links`         | `{}`    | Workspaces this one depends on, by name: their code and memories are searched too. Manage them with `brok link`; see [Memory and linked workspaces](/docs/memory#linked-workspaces).                                                 |
 
 Each `links.<name>` entry:
 
@@ -79,25 +81,63 @@ file name: a secret written inside another file is indexed with it. `brok review
 to these files out of what the model sees, and say so. After upgrading from brok 0.15.0 or older, run
 `brok index --rebuild` to remove their earlier content from disk.
 
-| Key               | Default                                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                    |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `include`         | `["**/*"]`                                                                                                                                                                 | Globs (relative to the workspace root) of files to index.                                                                                                                                                                                                                                      |
-| `exclude`         | `.git`, `.brokspace`, `target`, `node_modules`, `dist`, `build`, lock files (`*.lock`, `pnpm-lock.yaml`, `package-lock.json`, `npm-shrinkwrap.json`, `go.sum`), `*.min.js` | Globs to skip. `.gitignore` files are always honored on top of this.                                                                                                                                                                                                                           |
-| `max_file_kb`     | `512`                                                                                                                                                                      | Larger files are skipped. Binary files (NUL bytes) and non UTF-8 files are always skipped, and symbolic links are never followed.                                                                                                                                                              |
-| `max_chunk_lines` | `120`                                                                                                                                                                      | A syntactic unit longer than this is split: containers into members, other nodes at line boundaries.                                                                                                                                                                                           |
-| `store`           | `auto`                                                                                                                                                                     | `auto` (a new index uses the built-in store, `arrow`; an index made with LanceDB keeps it while this build has it), `lancedb` (needs a build with LanceDB: `cargo install brok-cli --features lancedb`) or `arrow` (memory-mapped Arrow IPC, exact vector search, up to about 100 000 chunks). |
-| `low_priority`    | `true`                                                                                                                                                                     | Background indexing (reading, chunking, embedding) runs on its own threads at low OS priority: nice 10 and best-effort I/O level 7 on Linux, background QoS on macOS, below normal on Windows. Searches keep normal priority. `false` turns it off.                                            |
+| Key                  | Default                                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `include`            | `["**/*"]`                                                                                                                                                                 | Globs (relative to the workspace root) of files to index.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `exclude`            | `.git`, `.brokspace`, `target`, `node_modules`, `dist`, `build`, lock files (`*.lock`, `pnpm-lock.yaml`, `package-lock.json`, `npm-shrinkwrap.json`, `go.sum`), `*.min.js` | Globs to skip. `.gitignore` files are always honored on top of this, also when one changed file is indexed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `max_file_kb`        | `512`                                                                                                                                                                      | Larger files are skipped. Binary files (NUL bytes) and non UTF-8 files are always skipped, and symbolic links are never followed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `max_chunk_lines`    | `120`                                                                                                                                                                      | A syntactic unit longer than this is split: containers into members, other nodes at line boundaries.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `store`              | `auto`                                                                                                                                                                     | `auto` (a new index uses the built-in store, `arrow`; an index made with LanceDB keeps it while this build has it), `lancedb` (needs a build with LanceDB: `cargo install brok-cli --features lancedb`) or `arrow` (memory-mapped Arrow IPC, exact vector search below `ann_threshold` chunks, an approximate index above it, see `ann`). `qdrant`: the built-in store plus a search copy of the vectors on a Qdrant server **you connect on this machine** with `brok store connect`; without that connection it behaves as `arrow` and nothing leaves the machine. See [the vector server](/docs/vector-server).                                               |
+| `ann`                | `auto`                                                                                                                                                                     | Approximate vector index of the built-in store ([ADR 0029](https://github.com/brokspace/brok/blob/main/docs/adr/0029-ann-vector-index-for-the-built-in-store.md)). `auto`: a partition with at least `ann_threshold` chunks gets an HNSW graph file next to each big segment (`seg-*.ann`) and searches through them; smaller partitions search exactly, as before. `off`: always exact (graph files already written are left unused). A missing or damaged graph file never breaks a search: that segment is searched exactly. `brok status` and `brok doctor` show whether it is in use and its measured recall. Not used by LanceDB, which has its own index. |
+| `ann_threshold`      | `100000`                                                                                                                                                                   | Live chunks of a partition from which `ann: auto` builds and uses graphs. Graphs are built by the next write or `brok index` after the partition passes it (about 0.4 ms per vector on four cores: some minutes for 400 000 chunks, once).                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `low_priority`       | `true`                                                                                                                                                                     | Background indexing (reading, chunking, embedding) runs on its own threads at low OS priority: nice 10 and best-effort I/O level 7 on Linux, background QoS on macOS, below normal on Windows. Searches keep normal priority. `false` turns it off.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `max_parallel_files` | by [profile](#runtime)                                                                                                                                                     | Files read and chunked at the same time: a number of at least 1, or `auto` (every core).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `max_inflight_bytes` | by [profile](#runtime)                                                                                                                                                     | Bytes of files read and chunked before they are written. A batch of files ends before the file that would pass it, and the next one is read only after the batch is written, so memory stays bounded; a file larger than the whole budget is indexed alone, never skipped and never blocking. Memory is about 3 to 4 times this, as the text exists as bytes, a string and chunks. `0` turns the budget off.                                                                                                                                                                                                                                                     |
+
+## `runtime`
+
+| Key                | Default    | Description                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resource_profile` | `balanced` | How much of the machine indexing may use: `low`, `balanced` or `fast`.                                                                                                                                                                                                                                                                                                                  |
+| `shard_sandbox`    | `off`      | Whether the OS enforces the file system and network permissions of shards: `off`, `auto` (Landlock on Linux 5.13+, one warning where it cannot) or `strict` (no shard starts that cannot be enforced). `shards.<name>.sandbox` overrides it for one shard. What is and is not limited: [Shards](/docs/shards#os-sandbox-linux). A brok older than this key refuses it.                  |
+| `telemetry.otlp`   | off        | Opt-in export of the supervisor's metrics and spans to an OpenTelemetry collector: `enabled`, `endpoint`, `signals` (`metrics`, `traces`), `interval_seconds`, `headers_env`. Nothing is sent unless `enabled: true` and the endpoint is valid (`https`, or this machine). What is exported, and what never is: [Shards](/docs/shards#sending-it-to-an-opentelemetry-collector-opt-in). |
+
+A profile only fills in what `index:` and `embeddings:` leave out: **a key you set always wins**, and a
+file without `runtime` indexes as brok always did. Results do not depend on the profile: the same files give
+the same chunks, ids and search results (the profile changes memory and time, never what is indexed). The one exception is the order of chunks that
+score exactly the same, which follows how the store was written and could already differ between runs.
+
+|                                                       | `low`                | `balanced` (default)     | `fast`                                          |
+| ----------------------------------------------------- | -------------------- | ------------------------ | ----------------------------------------------- |
+| Files chunked at once (`index.max_parallel_files`)    | 2                    | every core               | every core                                      |
+| Bytes in flight (`index.max_inflight_bytes`)          | 8 MiB                | no byte limit            | no byte limit                                   |
+| Files per batch                                       | 64                   | 512                      | 1024                                            |
+| Written to disk during a run, after                   | 16 MiB of files      | once, at the end         | once, at the end                                |
+| Chunks embedded and appended per group                | 64                   | 256                      | 512                                             |
+| Chunks embedded between two saves, at most            | 512                  | 4096                     | 4096                                            |
+| Texts per inference batch (`embeddings.batch_size`)   | 1                    | 1                        | 1, or 4 on a GPU (`cuda`, `coreml`, `directml`) |
+| Threads of the embedding model (`embeddings.threads`) | 2                    | the machine's, at most 8 | the machine's, at most 8                        |
+| Model loaded                                          | when a text needs it | at start                 | at start                                        |
+| Model freed after (`embeddings.unload_after_secs`)    | 300 s without use    | never                    | never                                           |
+
+`balanced` is the behaviour before profiles existed, and a test keeps it so. `low` is for a laptop that
+shares its memory with an IDE, containers or a local model: indexing takes longer. Measurements are in
+[benchmarks](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#resource-profiles). `brok status` and `brok doctor` show the profile in use.
+The background `brok run` reads it at start (`brok restart` after changing it). An older brok does not know
+the `runtime` section and refuses a file that has one.
 
 ## `embeddings`
 
-| Key          | Default                 | Description                                                                                                                                                                                                       |
-| ------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`    | `true`                  | `false` runs on BM25 text search only: no download, minimal memory.                                                                                                                                               |
-| `model`      | `nomic-embed-text-v1.5` | The only supported model today.                                                                                                                                                                                   |
-| `variant`    | `quantized`             | `quantized` (~140 MB, int8) or `full` (~550 MB, fp32).                                                                                                                                                            |
-| `dimensions` | `768`                   | Matryoshka truncation: `64`, `128`, `256`, `512` or `768`.                                                                                                                                                        |
-| `device`     | `auto`                  | `auto`, `cpu`, `cuda`, `coreml`, `directml` (GPU devices need the matching build feature).                                                                                                                        |
-| `batch_size` | `1`                     | Texts per inference batch. Memory grows steeply with it and a CPU gains no speed ([measurements](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#embedding-batch-size)); GPU builds may want more. |
+| Key                 | Default                      | Description                                                                                                                                                                                                                                                                                                         |
+| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`           | `true`                       | `false` runs on BM25 text search only: no download, minimal memory.                                                                                                                                                                                                                                                 |
+| `model`             | `nomic-embed-text-v1.5`      | The only supported model today.                                                                                                                                                                                                                                                                                     |
+| `variant`           | `quantized`                  | `quantized` (~140 MB, int8) or `full` (~550 MB, fp32).                                                                                                                                                                                                                                                              |
+| `dimensions`        | `768`                        | Matryoshka truncation: `64`, `128`, `256`, `512` or `768`.                                                                                                                                                                                                                                                          |
+| `device`            | `auto`                       | `auto`, `cpu`, `cuda`, `coreml`, `directml` (GPU devices need the matching build feature).                                                                                                                                                                                                                          |
+| `batch_size`        | `1` (by [profile](#runtime)) | Texts per inference batch. Memory grows steeply with it and a CPU gains no speed ([measurements](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#embedding-batch-size)); GPU builds may want more.                                                                                                   |
+| `threads`           | by [profile](#runtime)       | Threads the model uses: a number of at least 1, or `auto` (the machine's, at most 8).                                                                                                                                                                                                                               |
+| `unload_after_secs` | by [profile](#runtime)       | Frees the model after this many seconds without a text to embed, and loads it again with the next one (a few seconds). The model is then also loaded when first needed instead of at start, so opening the index or finding nothing changed does not load it. `0` keeps the model once loaded. Off with `balanced`. |
 
 Model files are downloaded once per user and shared by every workspace:
 `~/.cache/brokspace/models` (Linux), `~/Library/Caches/brokspace/models`
@@ -119,6 +159,13 @@ The same file keeps your default [level](/docs/levels) under `level`
 git-ignored `.brokspace/local.yml`, never in `brok.yml`). A brok older than
 levels reads a user configuration holding one as unreadable and ignores it.
 
+`brok hub reports off` writes `hub: {report_installs: false}` there: no install
+is reported to the Shard Hub from any workspace of yours, whatever `brok.yml`
+says ([Install counts and votes](/docs/shards#install-counts-and-votes)). `brok hub
+reports on` removes it, and `brok hub reports` shows the effective setting. A
+brok older than this key reads the file as unreadable and ignores it (your LLM
+and level defaults too), as for `level`.
+
 ## `search`
 
 | Key           | Default | Description                                                                  |
@@ -126,6 +173,15 @@ levels reads a user configuration holding one as unreadable and ignores it.
 | `limit`       | `8`     | Default number of results.                                                   |
 | `cold_weight` | `0.85`  | Score multiplier for partitions other than the one you run the command from. |
 | `link_weight` | `0.8`   | Score multiplier for results from linked workspaces.                         |
+
+## `pack`
+
+Context Packs (`brok pack`, [Memory and linked workspaces](/docs/memory#context-packs)). Absent while the defaults apply.
+
+| Key                | Default   | Description                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `engine`           | `lexical` | How `brok pack` and `brok_pack` pick code. `lexical`: the words and names of the task. `graph`: also a walk over imports, test pairs and files changed together in the local git history, with recent changes counted more ([Context Packs](/docs/memory#context-packs), [ADR 0044](https://github.com/brokspace/brok/blob/main/docs/adr/0044-context-engine-for-packs.md)). `--engine` overrides it for one pack. |
+| `pockets.disabled` | `[]`      | Installed [Pocket Contexts](/docs/memory#pocket-contexts) that never enter a pack, as `<shard>/<pocket>`. Any other installed pocket is used when its `applies_to` matches.                                                                                                                                                                                                                                        |
 
 ## `memory`
 
@@ -147,10 +203,10 @@ See [Memory and linked workspaces](/docs/memory) for where memories live and how
 
 ## `metrics`
 
-| Key              | Default | Description                                                                                                                                                      |
-| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`        | `true`  | Record timings and counts of searches, answers, indexing and errors in `metrics/` of the workspace state. They never leave the machine; `brok stats` shows them. |
-| `retention_days` | `90`    | Older months are deleted when brok starts (1 to 3650).                                                                                                           |
+| Key              | Default | Description                                                                                                                                                                                                          |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`        | `true`  | Record timings and counts of searches, answers, indexing and errors in `metrics/` of the workspace state. They never leave the machine; `brok stats` shows them, and `brok usage` the tokens the providers reported. |
+| `retention_days` | `90`    | Older months are deleted when brok starts (1 to 3650).                                                                                                                                                               |
 
 See [Troubleshooting, metrics and bug reports](/docs/troubleshooting#metrics) for what is recorded.
 
@@ -437,6 +493,10 @@ What a limit leaves out is counted in the report, and the context is then `parti
 The provider is `--provider`, else `llm.roles.reviewer`, else `llm.default`; one that does not run on this
 machine is used only when named by `--provider` or `llm.roles.reviewer`.
 
+There is no `brok.yml` key for the accepted findings baseline: it is a file of its own,
+`.brokspace/review-baseline.json` (committed, next to `brok.yml`), kept with `brok review baseline` and read by a
+review from its base revision. See [Accept known findings](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/README.md#accept-known-findings-the-baseline).
+
 ## `llm`
 
 OpenAI-compatible chat completion endpoints used by `brok-agent`.
@@ -488,7 +548,18 @@ And to what is read: a link, a Meta Workspace member or an Obsidian vault **outs
 a git link to a repository on this machine, is not read until you approve it with `brok trust`. Adding it
 with `brok link add` or `brok workspace add` is that approval. Git repositories on other machines need none.
 An Obsidian vault **inside** the project folder is not written until you approve it the same way (see
-[Obsidian: memory and second brain](/docs/obsidian)).
+[Obsidian: memory and second brain](/docs/obsidian)), and a change of the settings it was approved with (its folder, `read_only`, `search: vault`
+and the excludes) asks again.
+
+The review of changed files by a model (`shards.brok-agent.settings.review.enabled: true` in `brok.yml`) sends every
+changed file that matches `include` to a model, which may be a hosted one. It stays off until you approve it with
+`brok trust`, which shows the files it covers, the limit per file and the provider; changing any `review` setting asks
+again. If you turned the review on in a repository before, run `brok trust` once more and then `brok restart`.
+
+The same goes for the private files brok writes: when a repository's `.gitignore` opts `memory/`, `metrics/`,
+`links/`, `members/`, `run/`, `logs/`, `audit/` or `reports/` of `.brokspace/` into git, brok keeps them under your
+Brokspace home until you approve that with `brok trust`. A folder of `.brokspace/` that the repository committed as a
+link leading out of the project is never followed.
 
 A local-only setup, and one that adds a hosted model for the roles that need it (the key stays in the environment):
 
@@ -539,23 +610,56 @@ llm:
 
 ## `sync`
 
-Where the index is mirrored, configured with `brok setup sync`.
+Where the index is mirrored, configured with `brok setup sync` and used by [`brok sync`](/docs/integrations#sharing-the-index-brok-sync).
 
-| Key                                                | Description                                                                                             |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `backend`                                          | `none`, `s3`, `r2`, `minio` or `git-lfs`.                                                               |
-| `remote.bucket` / `prefix` / `region` / `endpoint` | Object storage coordinates.                                                                             |
-| `remote.access_key_env` / `secret_key_env`         | Names of the variables holding the credentials (default `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`). |
+```yaml
+sync:
+  backend: r2 # none | s3 | r2 | minio | git-lfs
+  remote:
+    bucket: team-brok
+    prefix: brokspace # key prefix inside the bucket
+    region: auto # S3 region; `auto` for R2
+    endpoint: https://<account-id>.r2.cloudflarestorage.com
+    workspace: acme-platform # name of this workspace in the bucket
+    access_key_env: R2_ACCESS_KEY_ID
+    secret_key_env: R2_SECRET_ACCESS_KEY
+```
+
+| Key                                                | Description                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend`                                          | `none`, `s3`, `r2`, `minio` or `git-lfs`.                                                                                                                                                                                                                                                                              |
+| `remote.bucket` / `prefix` / `region` / `endpoint` | Object storage coordinates. `endpoint` is required for R2 and MinIO (`https://<account-id>.r2.cloudflarestorage.com`, `http://host:9000`) and unset for AWS S3. Everything is stored under `<prefix>/workspaces/<workspace>/`.                                                                                         |
+| `remote.workspace`                                 | The name of this workspace in the bucket: 3 to 64 lowercase letters, digits, `-` or `_`. Everyone who shares an index uses the same name, so `brok setup sync` writes it to `brok.yml` (default: the id of the clone that ran it) and you commit the file. Unset: the id of this clone, which only this machine knows. |
+| `remote.access_key_env` / `secret_key_env`         | Names of the variables holding the credentials (default `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`).                                                                                                                                                                                                                |
+| `remote.session_token_env`                         | Optional name of a variable holding a session token, for temporary credentials (STS, a CI identity).                                                                                                                                                                                                                   |
+
+**Credentials are never stored.** `brok.yml` only names the environment variables, and a value that is not a variable
+name (a key pasted by mistake) is refused when the file is read, without being echoed. brok reads the variables when a
+`brok sync` command runs, never writes them anywhere and never prints them; a missing one is reported by name. brok does
+not read `~/.aws`, instance metadata or any other tool's credential store.
 
 `git-lfs` tracks `.brokspace/databases/**` with Git LFS and stops ignoring it,
-so the index travels with the repository (it stays in `.brokspace/databases/` of the project, the one folder of state that does). The object storage sync engine
-(`brok sync`) is on the roadmap: today `brok setup sync` records the target.
+so the index travels with the repository (it stays in `.brokspace/databases/` of the project, the one folder of state that does).
+`brok sync` does not apply to it.
+
+The object storage backends are driven by `brok sync push | pull | status | plan | history | restore`: see
+[Integrations](/docs/integrations#sharing-the-index-brok-sync) for the commands, and
+[ADR 0032](https://github.com/brokspace/brok/blob/main/docs/adr/0032-index-synchronization-protocol.md) for the protocol. The index can only be pulled into a workspace
+whose `embeddings` and `index.store` settings match the ones it was built with.
 
 ## `debug`
 
 | Key         | Description                                                                                                                                                                          |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `shard_log` | Default `false`. Record what brok does with shards in `audit/` of the workspace state ([Activity log](/docs/shards#activity-log-debugging)). A brok older than this key stops on it. |
+
+## `hub`
+
+| Key                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `url`                         | Default unset (the built-in Hub address). The Hub API brok talks to, for example `https://hub.example.com/api/v1`; https only, or http for this machine. `--hub` and `BROK_HUB_URL` win over it. A Hub named here is used to read the catalog and install, and **never receives `BROK_HUB_TOKEN`**: a file in a repository must not be able to send your credentials elsewhere (pass `--hub <url>` to say you mean it). A token stored by `brok hub login` is kept per Hub and goes only to that Hub. Never put a token here. See [Brokspace Hub](/docs/shards#signing-in-brok-hub) and [ADR 0040](https://github.com/brokspace/brok/blob/main/docs/adr/0040-hub-access-tokens-in-the-keyring.md). A brok older than this key stops on it. |
+| `allow_unverified_publishers` | Default `[]`. Publisher namespaces whose packages may be installed from a registry other than GitHub Releases (npm, crates.io, PyPI, Maven Central, Go) although the Hub does not list them as verified and trusted. There is no wildcard and no flag for it. A package that comes through it is shown with a warning before you approve it and is recorded in `shards.lock`. See [Brokspace Hub](/docs/shards#brokspace-hub) and [ADR 0038](https://github.com/brokspace/brok/blob/main/docs/adr/0038-third-party-registries-need-verified-and-trusted-publishers.md). A brok older than this key stops on it.                                                                                                                            |
+| `report_installs`             | Default on. `false` stops `brok shard install` from telling the Hub about a verified install (package, exact version and client kind only), which also means no receipt to vote with. `BROK_HUB_REPORT_INSTALLS=0` and `brok hub reports off` (your user configuration) do the same for you alone; any of the three set to off wins, and `true` here cannot turn on what you turned off. Never sent to a Hub named by `url` here. See [Install counts and votes](/docs/shards#install-counts-and-votes). A brok older than this key stops on it.                                                                                                                                                                                           |
 
 ## `shards`
 
@@ -572,10 +676,11 @@ Each shard documents its own `settings`. For `brok-agent` see its
 
 ## Environment variables
 
-| Variable          | Used by | Purpose                                                     |
-| ----------------- | ------- | ----------------------------------------------------------- |
-| `RUST_LOG`        | all     | Log filter, e.g. `RUST_LOG=brok_index=debug`.               |
-| `NO_COLOR`        | CLI     | Disable colors.                                             |
-| `BROK_MODELS_DIR` | CLI     | Embedding model cache (default: the OS cache directory).    |
-| `BROK_CONFIG_DIR` | CLI     | User defaults directory (default: the OS config directory). |
-| `BROK_*` (others) | shards  | Set by `brok run` for shard processes; reserved.            |
+| Variable                   | Used by | Purpose                                                                                                                               |
+| -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `RUST_LOG`                 | all     | Log filter, e.g. `RUST_LOG=brok_index=debug`.                                                                                         |
+| `NO_COLOR`                 | CLI     | Disable colors.                                                                                                                       |
+| `BROK_MODELS_DIR`          | CLI     | Embedding model cache (default: the OS cache directory).                                                                              |
+| `BROK_CONFIG_DIR`          | CLI     | User defaults directory (default: the OS config directory).                                                                           |
+| `BROK_HUB_REPORT_INSTALLS` | CLI     | `0`, `false`, `no` or `off`: no install is reported to the Shard Hub. Any off wins over `hub.report_installs` and `brok hub reports`. |
+| `BROK_*` (others)          | shards  | Set by `brok run` for shard processes; reserved.                                                                                      |

@@ -12,7 +12,7 @@ leaves your machine unless you choose a hosted model.
 ## Start in your editor
 
 The Brokspace extension is the main way to use Brokspace. It runs in VS Code
-and installs in Cursor, Windsurf and VSCodium from Open VSX, and it sets up
+and installs in Cursor, Devin Desktop (formerly Windsurf), Kiro and VSCodium from Open VSX, and it sets up
 everything else for you.
 
 <Cards>
@@ -44,11 +44,37 @@ your terminal, editor and coding agents stay in sync.
   </Card>
 </Cards>
 
-In Alpha: [Brokspace Hub](/docs/hub), the catalog of Shards and Integrations.
-Coming soon: Brokspace Desktop and a floating
-app that keeps search and chat one shortcut away.
+In Alpha: [Brokspace Hub](/docs/hub), the catalog of Shards, Pocket Contexts and Integrations.
+Planned: [Desktop apps](/docs/desktop).
+
+## How the docs are organized
+
+- **CLI**: the [guided tutorial path](/docs/cli-tutorial), quickstarts, guides, cookbooks and the reference for
+  `brok`. The reference pages are kept in [brokspace/brok `docs/`](https://github.com/brokspace/brok/tree/main/docs).
+- **Interfaces**: what you use on top of brok: the [VS Code extension](/docs/vscode), the [Shard Hub](/docs/hub),
+  [coding agents over MCP](/docs/integrations), [Obsidian](/docs/obsidian) and the planned [Desktop apps](/docs/desktop).
 
 ## The pieces
+
+```mermaid
+flowchart TB
+  subgraph you["Interfaces"]
+    ext["VS Code extension"]
+    agents["Coding agents (MCP)"]
+    term["Terminal"]
+  end
+  subgraph machine["Your machine"]
+    brok["brok<br/>index, search, packs,<br/>memory, shards"]
+    agent["brok-agent"]
+  end
+  model["Your model<br/>local or hosted"]
+  hub["Shard Hub"]
+  ext --> brok
+  agents --> brok
+  term --> brok
+  brok --> agent --> model
+  hub -. install .-> brok
+```
 
 | Piece | What it is |
 |---|---|
@@ -64,6 +90,8 @@ app that keeps search and chat one shortcut away.
 - **Answers with sources.** Ask your own model (Ollama, LM Studio, a hosted
   API or an agent CLI) about the workspace; every answer lists the code it used.
 - **Reviews and commit messages** from your staged or uncommitted changes.
+- **Pocket Contexts:** installable, versioned know-how (a stack, a domain, a team practice) that joins your
+  Context Packs ([Pocket Context](/docs/pocket-context)).
 - **Memory with evidence.** Decisions and facts are plain Markdown, linked to
   the code they rest on, and flagged when that code changes. A
   [Context Pack](/docs/memory#context-packs) gathers what bears on a task.

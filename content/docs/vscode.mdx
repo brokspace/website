@@ -6,7 +6,7 @@ icon: AppWindow
 
 The Brokspace extension brings your local Brokspace workspace into VS Code.
 New here? Start with the [five minute quickstart](/docs/quickstarts/editor); this page describes everything
-the extension does (version 0.15).
+the extension does (version 0.20, with brok 0.34).
 It is built for VS Code and designed to run in editors based on it (see
 [Other editors](#other-editors)). The extension
 uses the `brok` CLI, so your terminal, coding agents and editor share the
@@ -50,7 +50,7 @@ github.com once.
 Visual Studio Code is the supported and tested editor. The extension uses only
 the public VS Code extension API and declares VS Code 1.94 as its minimum, so it
 is designed to install in editors that implement that API, such as Cursor,
-Windsurf, Devin Desktop and VSCodium. That is a design goal, not a guarantee:
+Devin Desktop (formerly Windsurf), Kiro and VSCodium. That is a design goal, not a guarantee:
 
 - **Not tested there.** We test in VS Code only. A fork may lag behind VS Code's API or lack parts of it
   (the `@brokspace` chat participant and the MCP registration depend on newer
@@ -58,8 +58,8 @@ Windsurf, Devin Desktop and VSCodium. That is a design goal, not a guarantee:
   are turned off, and the rest keeps working.
 - **Where to get it.** The Visual Studio Marketplace is for Microsoft's own
   products, so those editors do not install from it. Editors that use
-  [Open VSX](https://open-vsx.org/extension/brokspace/brokspace) (Cursor, Windsurf,
-  VSCodium and others) can install `brokspace.brokspace` from their extensions
+  [Open VSX](https://open-vsx.org/extension/brokspace/brokspace) (Cursor, Devin Desktop,
+  Kiro, VSCodium and others) can install `brokspace.brokspace` from their extensions
   view. Otherwise download `brokspace-<version>.vsix` from the
   [GitHub releases](https://github.com/brokspace/vscode/releases) and use
   **Extensions: Install from VSIX**.
@@ -84,12 +84,12 @@ It has five tabs:
 |---|---|
 | **Assistant** | Ask about the code and search it, from one message box. |
 | **History** | Return to earlier sessions, with their questions, searches and memories. |
-| **Shard Hub** | See the shards installed in this workspace and what each is allowed to do; install one from a folder, disable or remove it. The online catalog is not available yet. |
+| **Shard Hub** | See the shards installed in this workspace and what each is allowed to do; install one (**Install from the Hub…**, a git URL or a folder), disable or remove it. |
 | **Settings** | AI models, memory, linked workspaces, coding agents and Brok Agents. |
 | **Diagnostics** | Health checks, local activity and the bug report form. |
 
-Below them are collapsed sections for **Brok Agents**, **Linked Workspaces**, **Quick Skills** and, in a workspace
-with member repositories, **Meta Workspace**.
+Below them are collapsed sections for **Brok Agents**, **Token Usage**, **Linked Workspaces**, **Quick Skills**,
+**Integrations** and, in a workspace with member repositories, **Meta Workspace**.
 
 ![Searching a workspace by meaning in VS Code with Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 
@@ -117,6 +117,39 @@ sent your question to your model, or changed something; saving a memory asks fir
 
 A short **Getting started** checklist takes you from how your data is handled, through brok and the folder setup, to
 your first question. **Brokspace: Get Started** shows it again.
+
+## Context panel
+
+When a [Context Pack](/docs/memory#context-packs) is attached (`@pack`, or **Brokspace: Build Context for a
+Task…**), the Context panel shows what it holds before anything is sent:
+
+1. Each item with its reasons (`why`), marked `pocket shard/name@version`, `stale` or `dropped`.
+2. **Pin** an item to the top or **drop** it; the prompt then carries the kept items in that order.
+3. The installed [Pocket Contexts](/docs/pocket-context): each `active` or `inactive` with brok's reasons, and
+   **Sources** to open its `POCKET.md` or an item.
+4. **Copy the pack** puts the text on the clipboard.
+
+`brokspace.pack.compareEngines` (off by default) also builds the graph engine's pack and marks what only it found.
+
+## Install from the Hub and vote
+
+**Brokspace: Install from the Hub…** (`namespace/name[@version]`), an install link from
+[hub.brokspace.org](https://hub.brokspace.org) and the install button of the **Shard Hub** tab all open the same
+consent screen, built from what brok verified: publisher, verdict, permissions, digests and, for a Pocket Context,
+its pockets. **Do Not Install** is the default; nothing installs without a click. A quarantined version is
+explained and never installed from the editor.
+
+After a Hub install that brok reported, the notification offers **Vote Up** and **Vote Down**
+(`brok shard vote`), and **Take Vote Back** afterwards. Nothing is sent without a click.
+
+## Integrations and token usage
+
+- **Integrations** (**Brokspace: Show Integrations**): forms for an Obsidian vault and index sync (S3, R2,
+  MinIO). Each shows the `brok.yml` diff and the commands before writing, keeps your comments and offers **Undo**.
+  Keys are never stored, only the names of environment variables. MCP servers for coding agents are added with
+  [`brok integration add`](/docs/integrations).
+- **Token Usage** (**Brokspace: Show Token Usage**): tokens your models used today and per day, per model, from
+  `brok usage`. Costs appear only for prices you set in `brokspace.usage.prices`.
 
 ## Levels
 
@@ -274,7 +307,10 @@ terminal in the workspace, then restart brok.
 | **Brokspace: Write Commit Message** | Also the sparkle icon in the Source Control title bar. |
 | **Brokspace: Choose Level…** | Pick the level for this workspace or your default. |
 | **Brokspace: Open Brok Agents** | Start and follow background agents. |
-| **Brokspace: Build Context for a Task…** | Attach a Context Pack to your question. |
+| **Brokspace: Build Context for a Task…** | Attach a Context Pack to your question and open it in the Context panel. |
+| **Brokspace: Install from the Hub…** | Install a Hub package through the consent screen. |
+| **Brokspace: Show Integrations** | Obsidian and index sync forms. |
+| **Brokspace: Show Token Usage** | Tokens per day and per model. |
 | **Brokspace: Import Quick Skill…** | Import your own Quick Skills into the workspace. |
 | **Brokspace: Doctor** | Check the executable, workspace and services. |
 | **Brokspace: Report a Bug…** | Open an issue with diagnostics, with secrets masked. |

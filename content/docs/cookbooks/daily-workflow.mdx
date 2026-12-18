@@ -1,0 +1,66 @@
+---
+title: A day with Brokspace in VS Code
+description: The day-to-day routine in the extension, in order, from opening the project to committing, with the Context panel, memory, review and the Hub.
+---
+
+One task from start to finish, as you would do it every day. It assumes a folder set up with Brokspace
+([Brokspace in your editor](/docs/quickstarts/editor)) and a model for the answers and the review.
+
+```mermaid
+flowchart TB
+  open["Open the project"] --> ctx["Build context, check the Context panel"]
+  ctx --> ask["Ask and search"]
+  ask --> mem["Remember decisions"]
+  mem --> review["/review staged"]
+  review --> commit["Write Commit Message"]
+```
+
+## Start the day
+
+1. Open the project. The Brokspace status bar item says what is ready; if it offers a step, run
+   **Brokspace: Run the Suggested Next Step**.
+2. Open the Assistant: `Ctrl+Shift+Alt+B` (`Cmd+Shift+Option+B` on macOS).
+3. Check the level next to **+** (**Default**, **Guided**, **Copilot** or **Autonomous**). `/level` changes it for
+   this conversation only.
+
+## Work on a task
+
+4. Run **Brokspace: Build Context for a Task…** and describe the task: `make refresh tokens expire sooner`. The
+   pack is attached to your next question.
+5. Read the **Context panel**: each item says why it was picked. **Pin** what matters, **drop** what does not.
+   Installed Pocket Contexts show as `pocket shard/name@version`.
+6. Ask: `Where is the expiry set, and what tests cover it?` Select a source to open those lines.
+7. Need to find something fast? `Ctrl+Alt+F` (`Cmd+Shift+Option+F`) and describe it: `where do we sign tokens`.
+8. Ask about exactly this code: select it, type `@selection` and your question. `@diff` attaches your changes,
+   `@problems` the file's errors.
+
+## Keep what you decided
+
+9. Select the code a decision is about and press `Ctrl+Alt+M` (`Cmd+Alt+M`): `Refresh tokens expire after 7
+   days`. Choose **shared** so the team gets it through Git.
+10. Now and then, **Brokspace: Review Memories** lists what may be out of date and what agents suggested.
+
+## Review and commit
+
+11. Stage your change in **Source Control**, then type `/review staged` (or run **Brokspace: Review Staged
+    Changes**). Treat each finding as a question to check.
+12. Select **Write Commit Message** in the Source Control title bar, edit the message and commit.
+
+## Extend when you need to
+
+13. **Brokspace: Install from the Hub…** and `namespace/name`, or the **Install** button on a
+    [Hub](https://hub.brokspace.org) package page. Read the consent screen; **Do Not Install** is the default.
+14. Run a shard's Quick Skill: `#shard-name/skill your task`. **Run with** picks the model for that run only.
+15. After a Hub install, the notification offers **Vote Up** or **Vote Down**.
+16. **Brokspace: Show Token Usage** shows what your models used today.
+
+## The same day in a terminal
+
+```sh
+brok pack "make refresh tokens expire sooner"
+brok ask "Where is the expiry set, and what tests cover it?"
+brok memory add "Refresh tokens expire after 7 days" --kind decision --scope shared
+brok review --staged && brok commit
+```
+
+Every screen and command: [Brokspace for VS Code](/docs/vscode). The terminal path: [CLI tutorial path](/docs/cli-tutorial).
