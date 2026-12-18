@@ -1,6 +1,12 @@
 {
   "title": "Cookbooks",
   "defaultOpen": false,
-  "pages": ["search-across-repositories", "review-and-commit", "memory-and-handover", "team-setup"],
+  "pages": [
+    "daily-workflow",
+    "search-across-repositories",
+    "review-and-commit",
+    "memory-and-handover",
+    "team-setup"
+  ],
   "icon": "ChefHat"
 }

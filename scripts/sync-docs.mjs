@@ -13,7 +13,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = 'https://github.com/brokspace/brok';
@@ -34,8 +34,27 @@ const GUIDES = [
   'troubleshooting',
   'vector-server',
   'configuration',
+  'pocket-context',
+  'token-efficiency',
   'architecture',
+  'architecture/01-ecosystem',
+  'architecture/02-brok-internals',
+  'architecture/03-flows',
+  'architecture/04-pocket-context-and-graphrag',
 ];
+
+// Guides published under another path: content/docs/<path>.md, at /docs/<path> (`/index` dropped).
+const SITE_PATHS = {
+  architecture: 'architecture/index',
+  'architecture/01-ecosystem': 'architecture/ecosystem',
+  'architecture/02-brok-internals': 'architecture/brok-internals',
+  'architecture/03-flows': 'architecture/flows',
+  'architecture/04-pocket-context-and-graphrag': 'architecture/pocket-context-and-graphrag',
+};
+// Other names a guide is linked by.
+const ALIASES = { 'architecture/README': 'architecture' };
+const sitePath = (name) => SITE_PATHS[name] ?? name;
+const siteUrl = (name) => `/docs/${sitePath(name).replace(/\/?index$/, '')}`;
 
 // Titles the site words differently: the product calls skills "Quick Skills".
 const SITE_TITLES = { skills: 'Quick Skills' };
@@ -58,6 +77,8 @@ const SITE_ICONS = {
   troubleshooting: 'LifeBuoy',
   'vector-server': 'Database',
   configuration: 'Settings',
+  'pocket-context': 'Backpack',
+  'token-efficiency': 'Gauge',
 };
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -89,8 +110,8 @@ const titles = Object.fromEntries(
 
 for (const name of GUIDES) {
   const out = convert(name, texts[name]);
-  writeFileSync(join(root, 'content', 'docs', `${name}.md`), out);
-  console.log(`content/docs/${name}.md`);
+  writeFileSync(join(root, 'content', 'docs', `${sitePath(name)}.md`), out);
+  console.log(`content/docs/${sitePath(name)}.md`);
 }
 cleanup?.();
 console.log(`synced from brokspace/brok@${commit}`);
@@ -114,7 +135,7 @@ function convert(name, text) {
   const description = (plain.match(/^.*?[.!?](\s|$)/)?.[0] ?? plain).trim();
 
   const rewritten = body.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, text, href) => {
-    const target = rewriteLink(href);
+    const target = rewriteLink(name, href);
     // `[skills.md](skills.md)` reads better as the guide's title.
     const guide = text.match(/^([a-z0-9-]+)\.md$/);
     const label = guide && titles[guide[1]] ? titles[guide[1]] : text;
@@ -135,18 +156,21 @@ function convert(name, text) {
   ].join('\n');
 }
 
-function rewriteLink(href) {
+function rewriteLink(from, href) {
   if (/^(https?:|mailto:|#)/.test(href)) {
     return href;
   }
   const [path, hash] = href.split('#');
   const anchor = hash ? `#${hash}` : '';
-  const guide = path.match(/^(?:\.\/)?([a-z0-9-]+)\.md$/);
-  if (guide && GUIDES.includes(guide[1])) {
-    return `/docs/${guide[1]}${anchor}`;
+  // The path from docs/, as GUIDES names it.
+  const resolved = posix.normalize(posix.join(posix.dirname(from), path));
+  const guide = resolved.match(/^([A-Za-z0-9/-]+)\.md$/)?.[1];
+  const known = guide && (ALIASES[guide] ?? guide);
+  if (known && GUIDES.includes(known)) {
+    return `${siteUrl(known)}${anchor}`;
   }
   // Anything else in the repository: link to it on GitHub.
-  const target = new URL(path, `${REPO}/blob/${REF}/docs/`).toString();
+  const target = new URL(path, `${REPO}/blob/${REF}/docs/${from}`).toString();
   return `${target}${anchor}`;
 }
 

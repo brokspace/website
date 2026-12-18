@@ -30,33 +30,48 @@ export const links = {
   openVsx: 'https://open-vsx.org/extension/brokspace/brokspace',
 };
 
-/** Guides synced from brokspace/brok by scripts/sync-docs.mjs: edited there, not here. */
-export const syncedGuides = [
-  'getting-started',
-  'offline',
-  'concepts',
-  'levels',
-  'meta-workspace',
-  'local-llm',
-  'skills',
-  'shard-tutorial',
-  'shards',
-  'shards-other-languages',
-  'integrations',
-  'memory',
-  'obsidian',
-  'troubleshooting',
-  'configuration',
-  'architecture',
-];
+/**
+ * Guides synced from brokspace/brok by scripts/sync-docs.mjs: edited there, not here.
+ * Page path in content/docs (without `.md`) -> source in brok `docs/` (without `.md`).
+ */
+export const syncedGuides: Record<string, string> = {
+  ...Object.fromEntries(
+    [
+      'getting-started',
+      'offline',
+      'concepts',
+      'levels',
+      'meta-workspace',
+      'local-llm',
+      'skills',
+      'shard-tutorial',
+      'shards',
+      'shards-other-languages',
+      'integrations',
+      'memory',
+      'obsidian',
+      'troubleshooting',
+      'vector-server',
+      'configuration',
+      'pocket-context',
+      'token-efficiency',
+    ].map((name) => [name, name]),
+  ),
+  'architecture/index': 'architecture',
+  'architecture/ecosystem': 'architecture/01-ecosystem',
+  'architecture/brok-internals': 'architecture/02-brok-internals',
+  'architecture/flows': 'architecture/03-flows',
+  'architecture/pocket-context-and-graphrag': 'architecture/04-pocket-context-and-graphrag',
+};
 
 /** `getting-started.md` is the getting-started guide. Translations are written here, in `.mdx`. */
 export function isSyncedGuide(path: string) {
-  return path.endsWith('.md') && syncedGuides.includes(path.replace(/\.md$/, ''));
+  return path.endsWith('.md') && path.replace(/\.md$/, '') in syncedGuides;
 }
 
 export function editUrl(path: string) {
-  if (isSyncedGuide(path)) return `${links.brok}/blob/main/docs/${path}`;
+  if (isSyncedGuide(path))
+    return `${links.brok}/blob/main/docs/${syncedGuides[path.replace(/\.md$/, '')]}.md`;
   return `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${path}`;
 }
 

@@ -1,14 +1,14 @@
 ---
 
 title: "Pocket Context and the context engine (GraphRAG)"
-description: "How Pocket Context and the context engine plug into Brokspace."
+description: "subgraph SHIP[\"2."
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/architecture/04-pocket-context-and-graphrag.md by scripts/sync-docs.mjs. Edit it there. -->
 
 **Status: available** since brok 0.32 (format and `brok pocket`, workspace install, search and packs, the opt-in
 graph engine, the `train-pocket` skill, the Hub client type), except the optional global install scope (#621), which
-is **planned**. Guide: [pocket-context.md](https://github.com/brokspace/brok/blob/main/docs/pocket-context.md). Tracked in the epic
+is **planned**. Guide: [Pocket Context: authoring guide](/docs/pocket-context). Tracked in the epic
 [#612](https://github.com/brokspace/brok/issues/612); decided in ADRs [0044](https://github.com/brokspace/brok/blob/main/docs/adr/0044-context-engine-for-packs.md) and
 [0045](https://github.com/brokspace/brok/blob/main/docs/adr/0045-pocket-context-format-and-scope.md). The Brokspace Hub stores the `context` type behind a flag and lists Pocket Context as "coming soon".
 

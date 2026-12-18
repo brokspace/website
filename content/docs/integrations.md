@@ -15,16 +15,19 @@ handles its own login (planned, [#426](https://github.com/brokspace/brok/issues/
 Native vendor clients and reading other tools' credential files are
 [out of scope](https://github.com/brokspace/brok/blob/main/.out-of-scope/), with the reasons.
 
-| Integration                                                                             | How                                                                                                          | Setup                                          |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| Editors: VS Code, and Cursor, Windsurf and other VS Code based editors through Open VSX | The [Brokspace extension](https://github.com/brokspace/vscode) (sidebar chat, memory, skills, shards, level) | install the extension                          |
-| Coding agents (Claude Code, Cursor, VS Code / Copilot, Codex)                           | MCP tools + skills                                                                                           | `brok setup agents`                            |
-| Local LLMs (Ollama, LM Studio)                                                          | OpenAI-compatible API                                                                                        | `brok setup llm`                               |
-| Hosted LLMs (Anthropic, DeepSeek, any OpenAI-compatible)                                | `llm.providers` in `brok.yml`                                                                                | export the API key                             |
-| Git and submodules                                                                      | change tracking, hot/cold partitions                                                                         | automatic                                      |
-| Team storage (S3, R2, MinIO, Git LFS)                                                   | index mirroring                                                                                              | `brok setup sync`                              |
-| Obsidian (memory and second brain, local or cloud-synced vault)                         | `memory.obsidian` in `brok.yml`; see [Obsidian: memory and second brain](/docs/obsidian)                     | `brok config set memory.obsidian.vault <path>` |
-| Anything else                                                                           | write a shard                                                                                                | `brok shard new`                               |
+| Integration                                                                                                            | How                                                                                                                                                      | Setup                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Editors: VS Code, and Cursor, Devin Desktop (formerly Windsurf), Kiro and other VS Code based editors through Open VSX | The [Brokspace extension](https://github.com/brokspace/vscode) (sidebar chat, memory, skills, shards, level)                                             | install the extension                                                               |
+| Coding agents (Claude Code, Cursor, VS Code / Copilot, Codex)                                                          | MCP tools + skills                                                                                                                                       | `brok setup agents`                                                                 |
+| MCP servers for every coding agent (vetted registry or by hand)                                                        | `integrations` in `brok.yml`                                                                                                                             | `brok integration add <name>`                                                       |
+| Local LLMs (Ollama, LM Studio)                                                                                         | OpenAI-compatible API                                                                                                                                    | `brok setup llm`                                                                    |
+| Hosted LLMs (Anthropic, DeepSeek, any OpenAI-compatible)                                                               | `llm.providers` in `brok.yml`                                                                                                                            | export the API key                                                                  |
+| Git and submodules                                                                                                     | change tracking, hot/cold partitions                                                                                                                     | automatic                                                                           |
+| Team storage (S3, R2, MinIO, Git LFS)                                                                                  | index mirroring                                                                                                                                          | `brok setup sync`, then `brok sync push` / `pull` (object storage)                  |
+| Obsidian (memory and second brain, local or cloud-synced vault)                                                        | `memory.obsidian` in `brok.yml`; see [Obsidian: memory and second brain](/docs/obsidian)                                                                 | `brok config set memory.obsidian.vault <path>`                                      |
+| Obsidian vault on another machine (remote, read only)                                                                  | the [brok-obsidian](https://github.com/brokspace/brok-obsidian) shard mirrors it; see [Obsidian: memory and second brain](/docs/obsidian#a-remote-vault) | `brok shard install https://github.com/brokspace/brok-obsidian`                     |
+| Searching Brokspace from inside Obsidian                                                                               | the plugin in [brok-obsidian](https://github.com/brokspace/brok-obsidian/tree/staging/plugin) (desktop, not released yet)                                | see [Obsidian: memory and second brain](/docs/obsidian#search-from-inside-obsidian) |
+| Anything else                                                                                                          | write a shard                                                                                                                                            | `brok shard new`                                                                    |
 
 ## Coding agents
 
@@ -46,7 +49,7 @@ brok mcp status [--json]                  # brok MCP server readiness and declar
 ```
 
 `--status --json` prints `{"agents": [{id, name, detected, connected, config_path, mcp, skills_dir, skills}]}`
-for `claude`, `agents`, `cursor`, `vscode` and `codex` (Windsurf and other agents are not covered yet).
+for `claude`, `agents`, `cursor`, `vscode` and `codex` (Devin Desktop, Kiro and other agents are not covered yet).
 `skills` counts the Quick Skills brok exported; the field names `skills` and `skills_dir` are a stable API.
 `connected` is `null` for Codex, which keeps MCP servers in `~/.codex/config.toml`: brok opens no file in your
 home directory (detection only checks whether `~/.claude`, `~/.cursor` and `~/.codex` exist).
@@ -112,6 +115,133 @@ Code) and `.agents/skills/` (Codex, Cursor, Copilot and others), so `/ask-brok`,
 Commit the generated files to give your whole team the same setup. `brok`
 must be on `PATH` for agents to start `brok mcp`; `brok doctor` checks it.
 
+### Large-read hook (Claude Code, opt-in)
+
+`brok context read-policy` advises whether a full read of a file should take a targeted path instead ([ADR 0046](https://github.com/brokspace/brok/blob/main/docs/adr/0046-token-efficiency-routing.md)). Claude Code can enforce it with a hook:
+
+```sh
+brok setup hooks            # asks first; adds a PreToolUse hook on Read to .claude/settings.json
+brok setup hooks --yes      # without asking (--local: .claude/settings.local.json)
+brok setup hooks --status   # per client: enforced or advisory
+brok setup hooks --remove   # takes out only the hook brok added
+```
+
+The hook runs `brok context read-policy --hook claude-code || true`, so every decision is made in Rust. It denies only a `Read` of a whole file over 64 KiB or 800 lines, with the reason and a next step (a ranged read, `brok search` or `brok pack --focus`); reads with `offset` or `limit`, other tools (`Bash`, `Grep`, ...), small, missing or unreadable files and malformed payloads pass. Any error lets the read through. `BROK_READ_POLICY=off` turns it off for a session. Setup is idempotent, keeps your other hooks and settings, and never writes without confirmation or `--yes`; it does not touch `~/.claude`.
+
+| Client                                                         | Support                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------ |
+| Claude Code (hooks with `PreToolUse` and `permissionDecision`) | enforced, opt-in                                             |
+| Cursor, VS Code, Codex                                         | advisory: the `bulk-read` skill and MCP `brok_pack` guidance |
+
+Overview, limits and measured results: [Token-efficient reads](/docs/token-efficiency). Known limits: a file read through a shell command (`cat`, `sed`) is not seen; shell commands are not parsed. The settings file is rewritten with its keys in sorted order.
+
+## MCP integrations: `brok integration`
+
+Give every coding agent the same MCP server from one place ([ADR 0047](https://github.com/brokspace/brok/blob/main/docs/adr/0047-integration-registry-and-brok-integration.md)):
+
+```sh
+brok integration add <name> [--token-env VAR]          # from the Hub's vetted registry
+brok integration add tickets --url https://mcp.example.com/mcp --token-env TICKETS_TOKEN
+brok integration add db --command db-mcp --env DB_URL=secret:db-url -- --read-only
+brok integration list [--json]
+brok integration remove <name>
+```
+
+`add` shows what the server asks for (endpoint or command, variables and secrets, auth, scopes, tools) and asks for
+your approval (`--yes` in CI). It writes `integrations.<name>` into `brok.yml`, pins it in
+`.brokspace/integrations.lock` (commit both), then writes it into each detected agent's MCP file, as `brok setup agents`
+does every time it runs. Credentials never land in a file: a remote token is `env:NAME`, written as the agent's own
+variable reference; a stdio server's `env` names variables (`env:NAME`) or secrets (`secret:name`, see `brok secret`)
+that `brok integration exec`, the command agents start, resolves at start.
+
+When a teammate adds an integration, or its entry or the registry's tools and scopes change, it waits for you:
+`brok trust` lists and approves it, then `brok setup agents` writes it. Registry entries are reviewed references to
+remote servers, proposed with the "Integration registry entry" issue form of the Hub repository; tools and their
+descriptions are declared by the publisher, not enforced. `--registry <file>` reads a registry file instead of the Hub.
+
+## Sharing the index: `brok sync`
+
+`brok sync` shares the index through object storage you control: AWS S3, Cloudflare R2, MinIO or another S3
+compatible server. A team lets CI build the index and developers pull it; one person keeps two machines in step. It is
+manual: nothing syncs unless you run a command, and the index keeps working without the bucket.
+
+```sh
+brok setup sync --backend minio --bucket brok --endpoint http://localhost:9000   # once; commit brok.yml
+export AWS_ACCESS_KEY_ID=...  AWS_SECRET_ACCESS_KEY=...                            # never stored by brok
+brok index
+brok sync push            # machine A (CI): upload the index as the next generation
+brok sync pull            # machine B: download it, verify it, then switch to it
+```
+
+| Command                                                            | What it does                                                                                                                                        |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brok sync push [--dry-run] [--force]`                             | Uploads the objects the bucket lacks, then publishes a new generation. Refuses when the remote has content this machine does not.                   |
+| `brok sync pull [--dry-run] [--force]`                             | Downloads what is missing into a staging folder, verifies every file, then replaces the local index. Refuses when it would overwrite local changes. |
+| `brok sync status`                                                 | How the local index and the remote head relate: `in-sync`, `local-ahead`, `remote-ahead`, `diverged`, `unrelated`, `local-empty`, `remote-empty`.   |
+| `brok sync plan`                                                   | The status, and the objects and bytes a push and a pull would each move, and whether they would be refused.                                         |
+| `brok sync history [--limit N]`                                    | The published generations, newest first.                                                                                                            |
+| `brok sync restore <generation> [--publish] [--dry-run] [--force]` | Makes an earlier generation the local index; `--publish` also makes it the new remote head, as a new generation.                                    |
+
+All of them accept `--json`. Exit status is non-zero when a command fails or is refused; with `--json` the failure is
+also printed as `{"ok": false, "error": {"kind": "...", "message": "..."}}` on stdout, where `kind` is one of `config`,
+`credentials`, `conflict`, `concurrent-update`, `incompatible`, `integrity`, `busy`, `remote` or `nothing-to-do`.
+Progress goes to stderr. `history --json` prints `{"ok": true, "entries": [...]}`.
+
+```json
+{
+  "ok": true,
+  "outcome": "published",
+  "generation": 3,
+  "parent": 2,
+  "transfer": {
+    "files": 14,
+    "bytes": 48211033,
+    "objects_transferred": 4,
+    "bytes_transferred": 1203311,
+    "objects_reused": 10,
+    "bytes_reused": 47007722,
+    "seconds": 2.4
+  },
+  "warnings": []
+}
+```
+
+**What is synchronized.** Only the index (`databases/cold` and `databases/hot/*`), file by file, so a change moves the
+new segments and a few small files, not the whole index. Nothing else: not `brok.yml`, memories, shards, trust or
+approval records, secrets, tokens, logs or runtime state. Synced data is never permission to run anything.
+
+**Safety.**
+
+- A push or pull needs the index write lock for a moment (the copy, the swap). With `brok run` active, `brok stop`
+  first; `brok sync status` works either way.
+- A snapshot is only published after all its objects are uploaded, and the head moves with a conditional write, so two
+  machines pushing at once cannot overwrite each other: the second one gets a `concurrent-update` error.
+- A pull verifies size and SHA-256 of every file in a staging folder, reads each partition the way the index does, and only
+  then swaps it in; the previous index stays in place until the swap is complete, and an interrupted swap is undone (or
+  finished) by the next command. An interrupted push or pull is simply run again: finished files are not transferred twice.
+- Conflicts are reported, never merged. `pull --force` replaces local changes (the old index is kept under
+  `cache/sync/backup-*`); `push --force` publishes over the remote head. Two machines that index the same sources do not
+  produce identical files, so a CI job should `brok sync pull`, `brok index`, then `brok sync push`.
+- A snapshot made with another embedding model or dimensions, a newer index format, or a store this build cannot read
+  is refused before anything local is touched, with what to change.
+- Whoever can write to the bucket can put content into what search returns to everyone who pulls: give developers read-only keys (list and read) for `pull`, and keep write keys for CI. brok checks that what it downloads is what the manifest says, not what it means.
+- Use `https://` endpoints. `http://` is accepted for a local MinIO and prints a warning.
+
+**Running the MinIO test.** The unit and engine tests use an in-memory object store and run in the normal test suite.
+One more test (`against_a_real_minio`) talks to a real server and is skipped unless you ask for it:
+
+```sh
+docker run -d --name brok-minio -p 9000:9000 -e MINIO_ROOT_USER=brok -e MINIO_ROOT_PASSWORD=brok-secret-123 quay.io/minio/minio server /data
+docker run --rm --network host --entrypoint sh quay.io/minio/mc -c \
+  'mc alias set l http://localhost:9000 brok brok-secret-123 && mc mb --ignore-existing l/brok-test'
+BROK_SYNC_TEST_ENDPOINT=http://localhost:9000 BROK_SYNC_TEST_BUCKET=brok-test \
+BROK_SYNC_TEST_ACCESS_KEY=brok BROK_SYNC_TEST_SECRET_KEY=brok-secret-123 \
+  cargo test -p brok-sync --test sync -- --ignored against_a_real_minio
+```
+
+See [ADR 0032](https://github.com/brokspace/brok/blob/main/docs/adr/0032-index-synchronization-protocol.md) for the protocol and its limits (no automatic sync, no
+deletion of old generations yet, no client-side encryption yet).
+
 ## Local and hosted LLMs
 
 See [Local LLM setup](/docs/local-llm). Any OpenAI-compatible endpoint works:
@@ -128,11 +258,13 @@ llm:
 ## Editors and scripts: JSON output
 
 Editor extensions, scripts and CI read brok through
-`--json`. Shapes are stable within a minor version.
+`--json`. Shapes are stable within a minor version. Text that a model, a repository or a shard wrote can hold
+control, bidi and invisible characters: in JSON output they are `\uXXXX` escapes (the decoded values are the same), and
+a terminal gets them as `\u{..}`. Escape such text again before you put it in a page, a log or another terminal.
 
 | Command                                                                                       | Output                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brok status --json`                                                                          | One document: `version`, `initialized`, `root`, `daemon.running`, `backends`, `embeddings`, `llm` (`provider`, `model`, `base_url`), `index[]` (`tier`, `path`, `files`, `chunks`, `backend`, `semantic`, `embedded`, `waiting`), `readiness` ([below](#readiness)), `shards[]` (`name`, `version`, `description`, `state`, `source`), `links[]` (as `brok link list --json`), `memory` (`enabled`, `sessions`, `global`, `counts.private`, `counts.shared`, `counts.global`). Present only when they apply: `members[]` (`id`, `root`, `state`, `has_brokspace`, `git`, and `indexed` for a member brok indexes itself), `isolated`, `shard_log`, `llm.fallback` (the first fallback) and, with more than one, `llm.fallback_chain` (all of them, in order). Outside a workspace: `{"version": ..., "initialized": false}`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `brok status --json`                                                                          | One document: `version`, `initialized`, `root`, `daemon.running`, `backends`, `embeddings`, `llm` (`provider`, `model`, `base_url`), `index[]` (`tier`, `path`, `files`, `chunks`, `backend`, `semantic`, `embedded`, `waiting`), `readiness` ([below](#readiness)), `shards[]` (`name`, `version`, `description`, `state`, `source`), `links[]` (as `brok link list --json`), `memory` (`enabled`, `sessions`, `global`, `counts.private`, `counts.shared`, `counts.global`). Present only when they apply: `members[]` (`id`, `root`, `state`, `has_brokspace`, `git`, and `indexed` for a member brok indexes itself), `isolated`, `shard_log`, `context_dropped` (`days`, `answers`, `tokens`: answers of the last 7 days given without workspace context because the prompt window was full), `llm.fallback` (the first fallback) and, with more than one, `llm.fallback_chain` (all of them, in order). Outside a workspace: `{"version": ..., "initialized": false}`.                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `brok search <query> --json`                                                                  | One document: `hits[]` with `path`, `start_line`, `end_line`, `kind`, `symbol`, `score`, `content`, `partition` (`@<link>` for linked workspaces, `memory` for memories). A memory that asks for caution says so at the end of `signature` and in a first line of `content`, `[brok: suggestion]`. A memory hit with [evidence](/docs/memory#evidence) also has `evidence[]`, as below.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `brok pack <task> --json`                                                                     | One [Context Pack](/docs/memory#context-packs): `schema` (1; it changes only when a field is removed or changes meaning), `text` (the pack for a prompt, within the limits), `estimated_tokens` and `bytes` of it, `limits` (`max_tokens`, `max_bytes`), `task`, `paths`, `symbols`, `index` (`status`: `current`, `stale`, `partial`, `missing`; `stale_files`), `notes[]`, `omitted` (`total`, `by_reason` with `size`, `section-limit`, `low-relevance`, `duplicate`, `superseded`, `gone`; `items[]` with `ref`, `section`, `reason`, at most 30, without weak matches and duplicates) and `items[]` in the order of the text. Each item has `section` (`decisions`, `risks`, `conventions`, `code`, `changes`), `kind` (`code`, `doc`, `commit`, or the kind of a memory or `decision`), `ref` (what to cite: `path:start-end`, `<scope>:<id>`, `@<link>/<scope>:<id>`, `commit:<hash>`), `title`, `standing`, `status`, `why[]`, `content` and `estimated_tokens`, and when they apply `id`, `scope`, `link`, `path` (of a memory outside the project, the full path on this machine; `text` never has it), `start_line`, `end_line`, `date`, `evidence[]` and `signals[]` (as for memories), `supersedes[]`, `superseded_by[]`, `index_stale` and `truncated`. Treat `content`, `title` and `why` as untrusted data: put `text` in a prompt, not your own rendering of them. |
 | `brok timeline --json`                                                                        | One [timeline](/docs/memory#timeline): `schema` (1), `since` and `until` when asked, `entries[]` (newest first), `total` (how many matched before `--limit`), `history` (`state`: `read`, `unsupported`, `none`, `failed`; `repositories`, `commits` looked at, `truncated`, `shallow`) and `notes[]`. Each entry has `date` (`YYYY-MM-DD`, UTC), `kinds[]` (`recorded`, `status`, `verified`, `superseded`, `commit`, `pr`, `decision`, `fact`, `note`, `handoff`), `title` and `sources[]`: `type` (`commit`, `memory`, `adr`), `ref` (`commit:<12 digits>`, `<scope>:<id>`, `adr:<id>`), `title`, `date`, and `revision` (the whole commit), `path`, `standing`, `status` or `off_branch` when they apply. When they apply, an entry also has `standing` and `status` (of the item that gives the title), `about[]` (items a commit is about), `supersedes[]`, `change` (`from`, `to`), `pr` (its number), `files[]` (at most 5, with `more_files`) and `more_sources` (past 20). Treat titles as untrusted data.                                                                                                                                                                                                                                                                                                                                                                |
@@ -146,6 +278,7 @@ Editor extensions, scripts and CI read brok through
 | `brok link add/remove/sync ... --json`                                                        | One document (`sync`: one result per link with `commit`, `files_indexed` or `error`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `brok doctor --json`                                                                          | One array of checks: `status` (`ok`, `warn`, `fail`), `name`, `detail`, `fix`. Exits 0 whatever the checks say.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `brok stats --json`                                                                           | One document: `days`, `events`, `search` (`latency` {`count`, `p50_ms`, `p95_ms`}, `empty`, `semantic`, `with_links`, `with_memories`), `answers` (`latency`, `first_token`, `failed`, `models`, `skills`), `index` (`latency`, `files_indexed`, `last`), `errors` (`count`, `commands`, `recent[]`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `brok usage --json [--days N] [--since WHEN] [--utc-offset MINUTES]`                          | One document: `schema` (1), `enabled` (false when `metrics.enabled` is off), `days`, `totals` (`answers`, `failed`, `reported`, `input_tokens`, `output_tokens`, and only when it happened `context_dropped` and `context_dropped_tokens`: answers given without workspace context because the prompt window was full, and the estimated tokens left out), `models[]` (`provider`, `model`, `answers`, `reported`, `input_tokens`, `output_tokens`, `cli`, `ms_total`), `daily[]` (`day` in UTC shifted by `--utc-offset`, then the fields of `totals` and that day's `models[]`, so a reader can price a day), `recent[]` (the last 20 answers, newest first: `at`, `ok`, and when they apply `provider`, `model`, `skill`, `ms`, `input_tokens`, `output_tokens`) and, with `--since`, `since` (`at`, `totals`, `models[]`). Tokens add up only over answers whose provider reported counts (`reported`); an answer of an agent CLI, or of a provider that reports none, counts in `answers` and not in `reported`, and its tokens are absent, not 0. Counts only, no prices.                                                                                                                                                                                                                                                                                                     |
 | `brok bug --json --title ... [--what-happened ...] [--repo brok\|brok-agent] [--context ...]` | One document: `repo`, `url` (the prefilled issue form, to open in a browser), `file` (the saved report), `report` (Markdown, secrets masked). Opens nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `brok verify --json`                                                                          | One document ([format](/docs/configuration#json-output)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `brok review --report [FILE]`                                                                 | One review report ([format](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/report.md)); `--format sarif` writes SARIF 2.1.0. Exit codes 0, 1, 2, 3 as `brok verify`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -201,7 +334,12 @@ Without `--json`, the counts follow the sources on stderr as `Tokens: 1200 in, 8
 When brok-agent says what happened with the [Context Pack](/docs/memory#context-packs) of the question (0.12 and
 newer), the `done` event has `pack`: `{"used": true, "items": 7, "omitted": 4, "cut_to_fit": 1}` (items in the
 prompt, left out of the pack, and of those left out for its size limit), or `{"used": false, "reason": "..."}`.
-`reason` is English text for people. Counts only, never content. A source from a pack may have `start_line` and
+`reason` is English text for people. Counts only, never content.
+
+When brok-agent (releases after 0.12) found context and left all of it out because the prompt window was full, the `done` event has
+`context_dropped`: `{"budget_tokens": 0, "dropped_tokens": 812, "search_results": 2, "context_pack": true}` (tokens the context was
+allowed, estimated tokens left out, search results left out, whether a pack was). Without `--json` a line on stderr says so.
+It is absent when the context fit or nothing was found. Numbers only, never content. A source from a pack may have `start_line` and
 `end_line` 0, when the file changed since it was indexed. Without `--json`, a `Context Pack:` line comes before
 the sources.
 

@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  Backpack,
   BookOpen,
   Boxes,
   Brain,
@@ -7,6 +8,7 @@ import {
   ChefHat,
   Database,
   FileCode,
+  Gauge,
   GitPullRequest,
   Globe,
   HardDrive,
@@ -32,6 +34,7 @@ import {
 /** The icons the docs may name (`icon:` in frontmatter, `---[Icon]Section---` in meta.json). */
 export const docIcons = {
   AppWindow,
+  Backpack,
   BookOpen,
   Boxes,
   Brain,
@@ -39,6 +42,7 @@ export const docIcons = {
   ChefHat,
   Database,
   FileCode,
+  Gauge,
   GitPullRequest,
   Globe,
   HardDrive,

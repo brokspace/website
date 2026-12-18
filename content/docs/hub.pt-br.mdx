@@ -29,8 +29,8 @@ O Hub tem duas áreas: **Shards** e **Integrações**.
 | Shards | **Habilidades de agente** (Agent Skills) | Pacotes ou conjuntos de skills que trabalham com o Brokspace num fluxo definido pelo pacote, por exemplo FDE ou SDD. Uma skill avulsa também pode ser publicada e usada nas [Skills rápidas](/pt-br/docs/skills) dos apps do Brokspace, incluindo as extensões para VS Code e VSX. |
 | Shards | **Perfil de agente** (Agent Profile) | A identidade, o tom e a especialidade do agente, ou um pacote completo que define quem o agente é e o que ele sabe fazer. |
 | Shards | **Ferramentas de agente** (Agent Tools) | Ferramentas e programas integrados ao Brokspace para trabalhar com os agentes do workspace, por exemplo [brok-agent](https://github.com/brokspace/brok-agent) e [brok-api-watch](https://github.com/brokspace/brok-api-watch). |
-| Shards | **Contexto de bolso** (Pocket Context) | Em breve. Contextos pequenos que os usuários criam ou treinam, integrados ao escopo do workspace. Em desenvolvimento, ainda não dá para publicar. |
-| Integrações | **Conectores (MCP)** | Acesso com um clique a servidores MCP remotos oficiais, como Notion, Linear e Stripe, sem instalação local, integrados ao workspace pelo Brokspace. |
+| Shards | **Contexto de bolso** (Pocket Context) | Contextos pequenos e curados (uma stack, um domínio, uma prática do time) que entram nos Context Packs do workspace onde são instalados. Tipo `context`; o Hub pode ainda marcá-lo como "em breve" enquanto a listagem é liberada. [Crie o seu](/docs/pocket-context). |
+| Integrações | **Conectores (MCP)** | Um registro verificado de servidores MCP (primeiros: `github`, `jira`), adicionados a todos os agentes de código com `brok integration add <nome>` depois que você aprova o que pedem. |
 
 Os pacotes também ficam em categorias, 18 no total: desenvolvimento, qualidade,
 segurança, DevOps, observabilidade, bancos de dados, dados e IA, pesquisa e
@@ -50,16 +50,16 @@ brok shard info namespace/name
 brok shard install namespace/name
 ```
 
-`--type` aceita `skill`, `agent`, `shard` ou `integration`, os valores por trás
+`--type` aceita `skill`, `agent`, `shard`, `context` ou `integration`, os valores por trás
 dos nomes acima. O guia de [Shards](/pt-br/docs/shards) explica o que a
 instalação faz, os vereditos de confiança e como funcionam as atualizações
 (em inglês). Você também pode instalar de qualquer repositório git ou pasta com
 `brok shard install <url>`.
 
-<Callout title="Planejado, ainda não disponível">
-  A instalação com um clique pelas páginas do Hub está planejada. Hoje você
-  instala com o comando da CLI acima.
-</Callout>
+No editor, o botão **Install** da página do pacote abre a
+[tela de consentimento](/docs/vscode#install-from-the-hub-and-vote) no VS Code. Depois de instalar, vote na versão
+exata: `brok shard vote namespace/name@1.2.0 up` (`down`, ou `none` para desfazer). O brok informa ao Hub as
+instalações verificadas (pacote, versão e tipo de cliente); desligue com `brok hub reports off`.
 
 ## Publicar
 

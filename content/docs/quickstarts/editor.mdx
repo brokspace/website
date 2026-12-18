@@ -1,11 +1,11 @@
 ---
 title: Brokspace in your editor
-description: Install the extension in VS Code, Cursor or Windsurf, set up a folder and ask your first question, in about five minutes.
+description: Install the extension in VS Code, Cursor, Devin Desktop or Kiro, set up a folder and ask your first question, in about five minutes.
 ---
 
 The Brokspace extension is the main way to use Brokspace. It works in
 Visual Studio Code and is designed to run in editors based on it, such as
-Cursor, Windsurf and VSCodium. By the end of this page you will have a
+Cursor, Devin Desktop (formerly Windsurf), Kiro and VSCodium. By the end of this page you will have a
 folder indexed, a search shortcut and an assistant that answers with the code
 it used.
 
@@ -22,7 +22,7 @@ No project at hand? Clone the sample
 
 ### Install the extension
 
-<Tabs items={['VS Code', 'Cursor, Windsurf, VSCodium', 'From a file']}>
+<Tabs items={['VS Code', 'Cursor, Devin Desktop, Kiro, VSCodium', 'From a file']}>
 <Tab value="VS Code">
 
 Install **Brokspace** from the
@@ -34,7 +34,7 @@ code --install-extension brokspace.brokspace
 ```
 
 </Tab>
-<Tab value="Cursor, Windsurf, VSCodium">
+<Tab value="Cursor, Devin Desktop, Kiro, VSCodium">
 
 These editors install extensions from [Open VSX](https://open-vsx.org/extension/brokspace/brokspace).
 Open the Extensions view, search for **Brokspace** and install
@@ -112,7 +112,7 @@ one:
   a model that fits your machine, for example `ollama pull qwen2.5-coder:3b`
   on a 16 GB laptop without a GPU. The [Local LLM](/docs/local-llm) guide has
   the full table.
-- **Hosted:** run **Brokspace: Add LLM Provider…**. Keys stay in environment
+- **Hosted:** run **Brokspace: Add Model Provider…**. Keys stay in environment
   variables, never in files.
 
 - **A CLI you already use:** Claude Code, Codex, Gemini CLI or Qwen Code can
@@ -135,6 +135,19 @@ Pick the model next to **Send** in the Assistant.
 - **Commands:** type `/` in the message box for `/review`, `/skill`,
   `/search`, `/remember`, `/level` and `/agent`, and `@` or **+** to attach
   the active file, the selection, your changes or the file's errors.
+
+</Step>
+<Step>
+
+### Make it a daily routine
+
+1. Start a task with **Brokspace: Build Context for a Task…** and check the **Context panel**: pin what matters,
+   drop what does not.
+2. Ask with the pack attached; open the sources.
+3. Save what you settled: select the code, `Ctrl+Alt+M`.
+4. Before committing: `/review staged`, then **Write Commit Message** in Source Control.
+
+The full routine, with shards and the Hub: [A day with Brokspace in VS Code](/docs/cookbooks/daily-workflow).
 
 </Step>
 </Steps>
