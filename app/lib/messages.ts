@@ -8,7 +8,7 @@ import type { Lang } from './i18n';
 const en = {
   meta: {
     description:
-      'Brokspace brings local-first code search, answers with sources, reviews and memory into VS Code, Cursor and Windsurf. Your repositories, your model and your coding agents in one workspace, on your machine.',
+      'Brokspace brings local-first code search, answers with sources, reviews and memory into VS Code, Cursor, Devin Desktop and Kiro. Your repositories, your model and your coding agents in one workspace, on your machine.',
   },
   tagline: 'The Meta Workspace for AI-powered Software Engineering.',
   pitch: 'One workspace. Multiple repositories. Connected engineering intelligence.',
@@ -19,6 +19,7 @@ const en = {
     docs: 'Docs',
     vscode: 'VS Code',
     hub: 'Hub',
+    menu: 'Menu',
     soon: 'Soon',
     features: 'Features',
     useCases: 'Use cases',
@@ -35,12 +36,12 @@ const en = {
   },
   hero: {
     badge: 'New',
-    announcement: 'Extension 0.15: choose the level and run shards with # in the message box',
+    announcement: 'brok 0.34 and extension 0.20: Pocket Context, MCP integrations and one-click Hub installs',
     titleTop: 'Your workspace,',
     titleAccent: 'understood.',
     lead: 'Brokspace lives in your editor. Search every repository by meaning, ask questions answered by your own model with the code they come from, review your changes and keep the decisions that matter. Local-first, open source, no account.',
     primary: 'Install for VS Code',
-    secondary: 'Cursor and Windsurf: Open VSX',
+    secondary: 'Cursor / Devin Desktop / Kiro: Open VSX',
     quickstart: 'Read the 5-minute quickstart',
     alt: 'Asking how the refresh flow works in VS Code. The answer streams in step by step, naming requireSession, POST /auth/refresh and rotateRefreshToken, and ends with the files and lines it came from.',
     caption:
@@ -86,7 +87,7 @@ const en = {
       },
       agents: {
         title: 'Context for your coding agents',
-        body: 'Claude Code, Cursor, Copilot and Codex get Brokspace search and memory over MCP, plus more than 20 built-in Quick Skills.',
+        body: 'Claude Code, Cursor, Copilot and Codex get Brokspace search and memory over MCP. brok integration add wires them up in one command.',
       },
       local: {
         title: 'Your machine, your model',
@@ -109,15 +110,15 @@ const en = {
         body: 'Default, Guided, Copilot or Autonomous: how much agents explain and ask. A level never gives them more permissions.',
       },
       pack: {
-        title: 'Context Packs',
-        body: 'One command gathers the code, decisions, risks and recent commits that bear on a task, with no model and no network.',
+        title: 'Pocket Context and Packs',
+        body: 'A small, ranked context from the code graph, decisions and recent commits for a task. Narrow it with brok pack --focus. No model, no network.',
       },
     },
-    soonTitle: 'On the way',
+    soonTitle: 'Live now and on the way',
     soon: {
       hub: {
-        title: 'Brokspace Hub (Alpha)',
-        body: 'The catalog of Shards and Integrations. Browse and install without logging in, with the evidence and permissions shown before you install.',
+        title: 'Brokspace Hub',
+        body: 'The catalog of shards, skills and integrations, at hub.brokspace.org. Install in one click from the extension or with global shards; see permissions, install reports and votes first.',
       },
       desktop: {
         title: 'Brokspace Desktop',
@@ -129,6 +130,7 @@ const en = {
       },
     },
     soonLabel: 'Coming soon',
+    liveLabel: 'Live',
   },
   useCases: {
     eyebrow: 'Use cases',
@@ -184,7 +186,7 @@ const en = {
     steps: {
       install: {
         title: 'Install the extension',
-        body: 'From the VS Code Marketplace, or from Open VSX in Cursor, Windsurf and VSCodium.',
+        body: 'From the VS Code Marketplace, or from Open VSX in Cursor, Devin Desktop, Kiro and VSCodium.',
       },
       setup: {
         title: 'Open a folder and set it up',
@@ -241,7 +243,7 @@ const en = {
     items: {
       editor: {
         title: 'Brokspace in your editor',
-        body: 'Install the extension in VS Code, Cursor or Windsurf, set up a folder and ask your first question.',
+        body: 'Install the extension in VS Code, Cursor, Devin Desktop or Kiro, set up a folder and ask your first question.',
       },
       agents: {
         title: 'Give your coding agent context',
@@ -303,7 +305,7 @@ export type Messages = typeof en;
 const ptBr: Messages = {
   meta: {
     description:
-      'O Brokspace traz busca de código local-first, respostas com fontes, revisões e memória para o VS Code, o Cursor e o Windsurf. Seus repositórios, seu modelo e seus agentes de código em um só workspace, na sua máquina.',
+      'O Brokspace traz busca de código local-first, respostas com fontes, revisões e memória para o VS Code, o Cursor, o Devin Desktop e o Kiro. Seus repositórios, seu modelo e seus agentes de código em um só workspace, na sua máquina.',
   },
   tagline: 'O Meta Workspace para Engenharia de Software com IA.',
   pitch: 'Um workspace. Vários repositórios. Inteligência de engenharia conectada.',
@@ -314,6 +316,7 @@ const ptBr: Messages = {
     docs: 'Docs',
     vscode: 'VS Code',
     hub: 'Hub',
+    menu: 'Menu',
     soon: 'Em breve',
     features: 'Recursos',
     useCases: 'Casos de uso',
@@ -330,12 +333,13 @@ const ptBr: Messages = {
   },
   hero: {
     badge: 'Novo',
-    announcement: 'Extensão 0.15: escolha o nível e execute shards com # na caixa de mensagem',
+    announcement:
+      'brok 0.34 e extensão 0.20: Pocket Context, integrações MCP e instalação do Hub em um clique',
     titleTop: 'Seu workspace,',
     titleAccent: 'compreendido.',
     lead: 'O Brokspace fica no seu editor. Busque em todos os repositórios pelo significado, faça perguntas respondidas pelo seu próprio modelo com o código de onde vieram, revise suas alterações e guarde as decisões que importam. Local-first, código aberto, sem conta.',
     primary: 'Instalar no VS Code',
-    secondary: 'Cursor e Windsurf: Open VSX',
+    secondary: 'Cursor / Devin Desktop / Kiro: Open VSX',
     quickstart: 'Leia o guia rápido de 5 minutos',
     alt: 'Perguntando como funciona o fluxo de refresh no VS Code. A resposta chega passo a passo, citando requireSession, POST /auth/refresh e rotateRefreshToken, e termina com os arquivos e as linhas de onde veio.',
     caption:
@@ -381,7 +385,7 @@ const ptBr: Messages = {
       },
       agents: {
         title: 'Contexto para seus agentes de código',
-        body: 'Claude Code, Cursor, Copilot e Codex ganham a busca e a memória do Brokspace via MCP, além de mais de 20 Skills rápidas incluídas.',
+        body: 'Claude Code, Cursor, Copilot e Codex ganham a busca e a memória do Brokspace via MCP. brok integration add conecta cada um com um comando.',
       },
       local: {
         title: 'Sua máquina, seu modelo',
@@ -404,15 +408,15 @@ const ptBr: Messages = {
         body: 'Padrão, Guided, Copilot ou Autonomous: quanto os agentes explicam e perguntam. Um nível nunca dá mais permissões a eles.',
       },
       pack: {
-        title: 'Context Packs',
-        body: 'Um comando junta o código, as decisões, os riscos e os commits recentes de uma tarefa, sem modelo e sem rede.',
+        title: 'Pocket Context e Packs',
+        body: 'Um contexto pequeno e ranqueado do grafo de código, das decisões e dos commits recentes de uma tarefa. Refine com brok pack --focus. Sem modelo, sem rede.',
       },
     },
-    soonTitle: 'A caminho',
+    soonTitle: 'Já no ar e a caminho',
     soon: {
       hub: {
-        title: 'Brokspace Hub (Alpha)',
-        body: 'O catálogo de Shards e Integrações. Navegue e instale sem fazer login, com as evidências e permissões mostradas antes de instalar.',
+        title: 'Brokspace Hub',
+        body: 'O catálogo de shards, skills e integrações, em hub.brokspace.org. Instale em um clique pela extensão ou como shard global; veja antes permissões, relatórios de instalação e votos.',
       },
       desktop: {
         title: 'Brokspace Desktop',
@@ -424,6 +428,7 @@ const ptBr: Messages = {
       },
     },
     soonLabel: 'Em breve',
+    liveLabel: 'No ar',
   },
   useCases: {
     eyebrow: 'Casos de uso',
@@ -483,7 +488,7 @@ const ptBr: Messages = {
     steps: {
       install: {
         title: 'Instale a extensão',
-        body: 'Pelo VS Code Marketplace, ou pelo Open VSX no Cursor, no Windsurf e no VSCodium.',
+        body: 'Pelo VS Code Marketplace, ou pelo Open VSX no Cursor, no Devin Desktop, no Kiro e no VSCodium.',
       },
       setup: {
         title: 'Abra uma pasta e configure',
@@ -541,7 +546,7 @@ const ptBr: Messages = {
     items: {
       editor: {
         title: 'O Brokspace no seu editor',
-        body: 'Instale a extensão no VS Code, no Cursor ou no Windsurf, configure uma pasta e faça a primeira pergunta.',
+        body: 'Instale a extensão no VS Code, no Cursor, no Devin Desktop ou no Kiro, configure uma pasta e faça a primeira pergunta.',
       },
       agents: {
         title: 'Dê contexto ao seu agente de código',
