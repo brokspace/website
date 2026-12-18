@@ -1,0 +1,4 @@
+{
+  "title": "Architecture",
+  "pages": ["index", "ecosystem", "brok-internals", "flows", "pocket-context-and-graphrag"]
+}
