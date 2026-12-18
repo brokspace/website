@@ -26,6 +26,7 @@ export const links = {
   shardTemplate: 'https://github.com/brokspace/brok-shard-template',
   example: 'https://github.com/brokspace/example-nestjs',
   marketplace: 'https://marketplace.visualstudio.com/items?itemName=brokspace.brokspace',
+  hub: 'https://hub.brokspace.org',
   openVsx: 'https://open-vsx.org/extension/brokspace/brokspace',
 };
 

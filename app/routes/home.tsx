@@ -13,6 +13,7 @@ import {
   HardDrive,
   Layers,
   ListChecks,
+  Menu,
   MessageSquareText,
   MonitorSmartphone,
   Package,
@@ -24,6 +25,7 @@ import {
   Star,
   Store,
   Terminal,
+  X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -148,27 +150,85 @@ function Header({ stars }: { stars: number | null }) {
           <SiteLink to="/docs" className={navLink}>
             {m.docs}
           </SiteLink>
+          <a href={links.hub} className={navLink}>
+            {m.hub}
+            <ArrowUpRight className="ml-0.5 size-3.5" aria-hidden="true" />
+          </a>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitch />
           <div className="hidden sm:block">
             <StarsPill stars={stars} />
           </div>
-          <SiteLink
-            to="/docs"
-            className="inline-flex h-9 items-center rounded-full px-3 text-sm text-mist hover:text-snow lg:hidden"
-          >
-            {m.docs}
-          </SiteLink>
           <a
             href="#get-started"
             className="hidden h-9 items-center rounded-full bg-snow px-4 text-sm font-medium text-nordic transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge sm:inline-flex"
           >
             {m.install}
           </a>
+          <MobileMenu sections={sections} />
         </div>
       </nav>
     </header>
+  );
+}
+
+/** The section links, Docs and Hub below the lg breakpoint, in a disclosure panel. */
+function MobileMenu({ sections }: { sections: [string, string][] }) {
+  const m = useMessages().nav;
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const installHref = '#get-started';
+  const item = 'flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-snow hover:bg-white/6';
+  return (
+    <div className="lg:hidden">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="mobile-menu"
+        aria-label={m.menu}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 text-mist hover:text-snow focus-visible:outline-2 focus-visible:outline-forge"
+      >
+        {open ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
+      </button>
+      {open && (
+        <div
+          id="mobile-menu"
+          className="absolute inset-x-0 top-16 border-b border-white/8 bg-nordic/95 px-5 pt-2 pb-4 backdrop-blur-xl sm:px-8"
+        >
+          <ul className="mx-auto flex max-w-6xl flex-col text-[15px]">
+            {sections.map(([href, label]) => (
+              <li key={href}>
+                <a href={href} className={item} onClick={close}>
+                  {label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <SiteLink to="/docs" className={item} onClick={close}>
+                {m.docs}
+              </SiteLink>
+            </li>
+            <li>
+              <a href={links.hub} className={item}>
+                {m.hub}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+            </li>
+            <li className="sm:hidden">
+              <a
+                href={installHref}
+                className={cn(item, 'mt-2 justify-center bg-snow font-medium text-nordic hover:bg-white')}
+                onClick={close}
+              >
+                {m.install}
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -207,13 +267,13 @@ function StarsPill({ stars, className }: { stars: number | null; className?: str
 /* ------------------------------------------------------------------ */
 
 const primaryButton =
-  'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-forge px-6 font-medium text-nordic shadow-[0_8px_30px_-6px_rgba(255,138,61,0.55)] transition-[background-color,transform] hover:-translate-y-px hover:bg-forge-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-forge px-6 py-2 text-center font-medium text-nordic shadow-[0_8px_30px_-6px_rgba(255,138,61,0.55)] transition-[background-color,transform] hover:-translate-y-px hover:bg-forge-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
 const secondaryButton =
-  'inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 font-medium text-snow backdrop-blur transition-colors hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-2 text-center text-[15px] sm:px-6 sm:text-base bg-white/[0.04] font-medium text-snow backdrop-blur transition-colors hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
 
 function Hero() {
   const m = useMessages().hero;
-  const editors = ['VS Code', 'Cursor', 'Windsurf', 'VSCodium'];
+  const editors = ['VS Code', 'Cursor', 'Devin Desktop', 'Kiro', 'VSCodium'];
   return (
     <section className="relative isolate overflow-hidden">
       <div
@@ -540,8 +600,14 @@ const FEATURES: { id: FeatureId; label: LabelId; to: string; icon: ReactNode; th
 
 function Features() {
   const m = useMessages().features;
-  const soon: { id: keyof Messages['features']['soon']; icon: ReactNode; to?: string }[] = [
-    { id: 'hub', icon: <Store className="size-4" />, to: '/docs/hub' },
+  const soon: {
+    id: keyof Messages['features']['soon'];
+    icon: ReactNode;
+    to?: string;
+    href?: string;
+    live?: boolean;
+  }[] = [
+    { id: 'hub', icon: <Store className="size-4" />, href: links.hub, live: true },
     { id: 'desktop', icon: <PanelsTopLeft className="size-4" /> },
     { id: 'floating', icon: <MonitorSmartphone className="size-4" /> },
   ];
@@ -594,7 +660,7 @@ function Features() {
 
         <h3 className="mt-16 font-mono text-xs tracking-[0.3em] text-ink-400 uppercase">{m.soonTitle}</h3>
         <ul className="mt-5 grid gap-4 md:grid-cols-3">
-          {soon.map(({ id, icon, to }) => {
+          {soon.map(({ id, icon, to, href, live }) => {
             const body = (
               <>
                 <div className="flex items-center justify-between">
@@ -602,7 +668,7 @@ function Features() {
                     {icon}
                   </span>
                   <span className="rounded-full border border-white/12 px-2 py-0.5 font-mono text-[10px] tracking-wide text-ink-400 uppercase">
-                    {m.soonLabel}
+                    {live ? m.liveLabel : m.soonLabel}
                   </span>
                 </div>
                 <h4 className="mt-4 font-semibold">{m.soon[id].title}</h4>
@@ -612,7 +678,17 @@ function Features() {
             const className = 'block h-full rounded-2xl border border-dashed border-white/12 p-5';
             return (
               <li key={id}>
-                {to ? (
+                {href ? (
+                  <a
+                    href={href}
+                    className={cn(
+                      className,
+                      'border-solid border-forge/30 transition-colors hover:border-forge/60',
+                    )}
+                  >
+                    {body}
+                  </a>
+                ) : to ? (
                   <SiteLink to={to} className={cn(className, 'transition-colors hover:border-white/25')}>
                     {body}
                   </SiteLink>
@@ -711,17 +787,17 @@ function GetStarted() {
           <StepCard n={4} title={m.steps.use.title}>
             <p>{m.steps.use.body}</p>
             <dl className="mt-auto space-y-2 pt-5">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <dt>{m.steps.use.search}</dt>
-                <dd className="flex gap-1">
+                <dd className="flex flex-wrap gap-1">
                   <Kbd>Ctrl</Kbd>
                   <Kbd>Alt</Kbd>
                   <Kbd>F</Kbd>
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <dt>{m.steps.use.chat}</dt>
-                <dd className="flex gap-1">
+                <dd className="flex flex-wrap gap-1">
                   <Kbd>Ctrl</Kbd>
                   <Kbd>Shift</Kbd>
                   <Kbd>Alt</Kbd>
