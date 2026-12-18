@@ -5,10 +5,10 @@ description: "Most workspaces never need this."
 icon: Database
 ---
 
-<!-- Generated from https://github.com/brokspace/brok/blob/staging/docs/vector-server.md by scripts/sync-docs.mjs. Edit it there. -->
+<!-- Generated from https://github.com/brokspace/brok/blob/main/docs/vector-server.md by scripts/sync-docs.mjs. Edit it there. -->
 
 Most workspaces never need this. The built-in store searches exactly, on your machine, and
-[ADR 0029](https://github.com/brokspace/brok/blob/staging/docs/adr/0029-ann-vector-index-for-the-built-in-store.md) adds an approximate index above 100 000
+[ADR 0029](https://github.com/brokspace/brok/blob/main/docs/adr/0029-ann-vector-index-for-the-built-in-store.md) adds an approximate index above 100 000
 chunks. Read this page if you already run a [Qdrant](https://qdrant.tech) server and want brok to search
 its vectors there, instead of on every machine. It is **off by default**, and nothing changes for you
 unless you set `index.store: qdrant` **and** connect a server.
@@ -16,7 +16,7 @@ unless you set `index.store: qdrant` **and** connect a server.
 ## What it is
 
 The built-in store stays complete and is the source of truth. The server holds a **search copy of the
-vectors**, nothing else. This follows [ADR 0026](https://github.com/brokspace/brok/blob/staging/docs/adr/0026-optional-qdrant-backend.md):
+vectors**, nothing else. This follows [ADR 0026](https://github.com/brokspace/brok/blob/main/docs/adr/0026-optional-qdrant-backend.md):
 
 - Switching between `auto` or `arrow` and `qdrant` rebuilds nothing, embeds nothing and deletes nothing.
 - An unreachable server costs speed, not results: brok searches the local store and says so on stderr.
@@ -32,7 +32,7 @@ vectors**, nothing else. This follows [ADR 0026](https://github.com/brokspace/br
 | Cost                       | none                                                                  | 18 to 44 min build, 161 to 235 MB binary                             | a server to run and protect    |
 | Search at 400 000 chunks   | 176 to 311 ms, 1.2 to 1.7 GB (exact), less with the approximate index | 39 to 66 ms                                                          | not measured yet               |
 
-Numbers for the first two are in [benchmarks](https://github.com/brokspace/brok/blob/staging/docs/benchmarks.md#chunk-stores-with-and-without-lancedb). The
+Numbers for the first two are in [benchmarks](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#chunk-stores-with-and-without-lancedb). The
 Qdrant column has not been measured: do that on your own workspace before relying on it.
 
 ## What leaves the machine

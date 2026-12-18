@@ -1,7 +1,7 @@
 ---
 
 title: "Inside `brok`"
-description: "brok is one Rust binary built from a Cargo workspace."
+description: "subgraph LIBS[\"Libraries\"] direction LR corec[\"brok-core<br/>workspace discovery, brok.yml,<br/>partitions, git, memory, knowledge,<br/>ADRs, verify, trust, secrets\"]:::core index[\"brok-index<br/>chunking, Arrow schema, BM25,<br/>embeddings, stores, hybrid search,<br/>Context Packs, timeline, insights\"]:::core bus[\"brok-bus<br/>listener, sessions, router actor,<br/>token auth, topic ACLs\"]:::core shard[\"brok-shard<br/>registry, installer, Hub client,<br/>attestations, supervisor,<br/>sandbox, confinement, telemetry\"]:::core skills[\"brok-skills<br/>embedded skills, import,<br/>check, recommend\"]:::core sync[\"brok-sync<br/>index snapshots to<br/>S3, R2, MinIO\"]:::core end"
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/architecture/02-brok-internals.md by scripts/sync-docs.mjs. Edit it there. -->

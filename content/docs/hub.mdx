@@ -27,8 +27,8 @@ The Hub has two areas: **Shards** and **Integrations**.
 | Shards | **Agent Skills** | Skill packages or bundles that work with Brokspace along a workflow the package defines, for example FDE or SDD. A single skill can be published too, and used from [Quick Skills](/docs/skills) in the Brokspace apps, including the VS Code and VSX extensions. |
 | Shards | **Agent Profile** | The agent's identity, tone and expertise, or a complete package that defines who the agent is and what it can do. |
 | Shards | **Agent Tools** | Tools and programs integrated into Brokspace to work with the agents in the workspace, for example [brok-agent](https://github.com/brokspace/brok-agent) and [brok-api-watch](https://github.com/brokspace/brok-api-watch). |
-| Shards | **Pocket Context** | Coming soon. Small contexts that users create or train, integrated within the workspace scope. Work in progress, not publishable yet. |
-| Integrations | **Connectors (MCP)** | One-click access to official remote MCP servers such as Notion, Linear and Stripe, with no local installation, integrated with the workspace through Brokspace. |
+| Shards | **Pocket Context** | Small, curated contexts (a stack, a domain, a team practice) that join the Context Packs of the workspace they are installed in. Type `context`; the Hub may still label it "coming soon" while the listing is rolled out. [Create your own](/docs/pocket-context). |
+| Integrations | **Connectors (MCP)** | A vetted registry of MCP servers (first entries: `github`, `jira`), added to every coding agent with `brok integration add <name>` after you approve what it asks for. |
 
 Packages are also filed in categories, 18 in all: development, quality,
 security, devops, observability, databases, data and AI, web search and
@@ -38,25 +38,34 @@ files and storage, and other.
 
 ## Install
 
-Search and install from the terminal with the `brok` CLI. It checks the
-artifact's digest and the Hub's verdict first, and shows the permissions the
-package asks for before it asks you to approve them:
-
-```sh
-brok shard search lint --type shard
-brok shard info namespace/name
-brok shard install namespace/name
+```mermaid
+flowchart TB
+  find["Find: Hub site or brok shard search"] --> install["Install: editor link or brok shard install"]
+  install --> verify["brok checks digest, verdict, permissions"]
+  verify --> consent{"You approve?"}
+  consent -- yes --> ws["Installed, pinned in shards.lock"]
+  consent -- no --> stop["Nothing written"]
+  ws -. optional .-> vote["Vote: brok shard vote"]
 ```
 
-`--type` takes `skill`, `agent`, `shard` or `integration`, the values behind the
-names above. See [Brokspace Hub](/docs/shards) in the Shards guide for what
-install does, the trust verdicts and how updates work. You can still install
-from any git repository or folder with `brok shard install <url>`.
+1. **From the editor:** select **Install** on a package page; the link opens the
+   [consent screen](/docs/vscode#install-from-the-hub-and-vote) in VS Code. Or run **Brokspace: Install from the Hub…**.
+2. **From a terminal:**
 
-<Callout title="Planned, not available yet">
-  One-click install from the Hub's pages is planned. Today you install with the
-  CLI command above.
-</Callout>
+   ```sh
+   brok shard search lint --type shard     # skill, agent, shard, context, integration
+   brok shard info namespace/name
+   brok shard install namespace/name       # add --global for skills and tools in every workspace
+   ```
+
+3. **Vote** on the exact version you installed: `brok shard vote namespace/name@1.2.0 up` (`down`, or `none` to take
+   it back). It uses the receipt the Hub returned when brok reported the install.
+4. **Integrations:** `brok integration add github`, then `brok integration list`.
+
+brok reports a verified Hub install (package, exact version and client kind, nothing else) so the Hub can count it.
+Turn that off with `brok hub reports off`, `hub.report_installs: false` in `brok.yml` or
+`BROK_HUB_REPORT_INSTALLS=0`. What install checks, the verdicts and updates: [Shards](/docs/shards). Any git
+repository or folder installs too: `brok shard install <url>`.
 
 ## Publish
 
@@ -64,7 +73,8 @@ Publishing is the only thing that needs an account. On the Hub's website the
 publish wizard (`/publish`) guides you through the type, where the files are,
 the details, the checks and the first version, and `/how-to-publish` explains
 the flow. You can also publish from a terminal with `brok shard publish` and an
-access token (`brok hub login`). While the Hub is in Alpha, publishing accounts
+access token (`brok hub login`). A public GitHub repository can also be listed as a Community package
+without an account: `brok shard submit https://github.com/<owner>/<repo>`. While the Hub is in Alpha, publishing accounts
 can be limited to invited developers.
 
 Build your own with [Shards](/docs/shards) and [Quick Skills](/docs/skills),

@@ -6,7 +6,7 @@ icon: AppWindow
 
 A extensão Brokspace leva seu workspace local do Brokspace para o VS Code.
 Chegou agora? Comece pelo [guia rápido de cinco minutos](/pt-br/docs/quickstarts/editor); esta página descreve tudo
-o que a extensão faz (versão 0.15).
+o que a extensão faz (versão 0.20, com o brok 0.34).
 Ela foi feita para o VS Code e projetada para rodar em editores baseados nele
 (veja [Outros editores](#outros-editores)). A extensão
 usa a CLI `brok`, então seu terminal, agentes de código e editor compartilham
@@ -50,7 +50,7 @@ para github.com uma vez.
 O Visual Studio Code é o editor suportado e testado. A extensão usa apenas a
 API pública de extensões do VS Code e declara o VS Code 1.94 como mínimo,
 então foi projetada para instalar em editores que implementam essa API, como
-Cursor, Windsurf, Devin Desktop e VSCodium. É um objetivo de projeto, não uma
+Cursor, Devin Desktop (antigo Windsurf), Kiro e VSCodium. É um objetivo de projeto, não uma
 garantia:
 
 - **Não testada neles.** Testamos apenas no VS Code. Um fork pode estar atrás
@@ -61,7 +61,7 @@ garantia:
 - **Onde obter.** O Visual Studio Marketplace é para os produtos da própria
   Microsoft, então esses editores não instalam por ele. Editores que usam o
   [Open VSX](https://open-vsx.org/extension/brokspace/brokspace) (Cursor,
-  Windsurf, VSCodium e outros) instalam `brokspace.brokspace` pela própria
+  Devin Desktop, Kiro, VSCodium e outros) instalam `brokspace.brokspace` pela própria
   lista de extensões. Caso contrário, baixe `brokspace-<versão>.vsix` nas
   [releases do GitHub](https://github.com/brokspace/vscode/releases) e use
   **Extensions: Install from VSIX**.
@@ -88,12 +88,17 @@ São cinco abas:
 |---|---|
 | **Assistente** | Pergunta sobre o código e busca nele, na mesma caixa de mensagem. |
 | **Histórico** | Volta a sessões anteriores, com as perguntas, buscas e memórias delas. |
-| **Shard Hub** | Vê os shards instalados neste workspace e o que cada um pode fazer; instala um a partir de uma pasta, desativa ou remove. O catálogo online ainda não está disponível. |
+| **Shard Hub** | Vê os shards instalados neste workspace e o que cada um pode fazer; instala um (**Install from the Hub…**, uma URL git ou uma pasta), desativa ou remove. |
 | **Configurações** | Modelos de IA, memória, workspaces vinculados, agentes de código e Brok Agents. |
 | **Diagnóstico** | Verificações de saúde, atividade local e o formulário de bug. |
 
-Abaixo delas ficam seções recolhidas de **Brok Agents**, **Workspaces Vinculados**, **Skills rápidas** e, em um
-workspace com repositórios membros, **Meta Workspace**.
+Abaixo delas ficam seções recolhidas de **Brok Agents**, **Token Usage**, **Workspaces Vinculados**, **Skills rápidas**,
+**Integrations** e, em um workspace com repositórios membros, **Meta Workspace**.
+
+Novo na 0.19 e 0.20: o **painel Context** mostra o que um Context Pack leva e por quê (fixe ou descarte itens, veja
+os Pocket Contexts ativos e suas fontes); **Install from the Hub…** e os links de instalação do Hub abrem a tela de
+consentimento; depois de uma instalação do Hub, **Vote Up** e **Vote Down** votam na versão. Detalhes na
+[página em inglês](/docs/vscode#context-panel).
 
 ![Buscando em um workspace pelo significado no VS Code com o Brokspace](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
 

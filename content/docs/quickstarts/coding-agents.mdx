@@ -104,6 +104,26 @@ After `brok upgrade`, run `brok skill export` (or **Brokspace: Export Quick
 Skills to Coding Agents**) so your agents get the updated built-in Quick
 Skills.
 
+## Spend fewer tokens (optional)
+
+- `brok setup hooks` (Claude Code, opt-in) denies a whole-file read that `brok context read-policy` redirects, and
+  points the agent to a targeted read, a search or a Context Pack. Anything it cannot judge is let through;
+  `brok setup hooks --remove` undoes it.
+- Agents get `brok_pack` for a task, with `focus` for the code of named files and symbols only.
+
+Measurements and limits: [Token efficiency](/docs/token-efficiency).
+
+## Add MCP servers for every agent
+
+```sh
+brok integration add github     # from the Hub's vetted registry; shows what it asks for first
+brok integration list
+brok integration remove github
+```
+
+Tokens stay in environment variables; nothing secret is written to the agents' files. See
+[Integrations](/docs/integrations).
+
 ## Go further
 
 - [Integrations](/docs/integrations): every integration and its setup.
