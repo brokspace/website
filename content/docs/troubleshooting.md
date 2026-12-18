@@ -2,6 +2,7 @@
 
 title: "Troubleshooting, metrics and bug reports"
 description: "When something is slow, wrong or broken, four commands tell you why, and a fifth reports it with everything a maintainer needs."
+icon: LifeBuoy
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/troubleshooting.md by scripts/sync-docs.mjs. Edit it there. -->

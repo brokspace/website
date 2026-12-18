@@ -2,6 +2,7 @@
 
 title: "Meta Workspace"
 description: "A Meta Workspace coordinates several independent repositories as one engineering environment: a frontend, the APIs it calls, the shared library."
+icon: Map
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/meta-workspace.md by scripts/sync-docs.mjs. Edit it there. -->

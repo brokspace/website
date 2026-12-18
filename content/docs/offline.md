@@ -2,6 +2,7 @@
 
 title: "Installing without internet access"
 description: "For a machine that cannot reach the internet: download on a connected machine, copy the files, and check them on the other side."
+icon: WifiOff
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/offline.md by scripts/sync-docs.mjs. Edit it there. -->

@@ -1,5 +1,6 @@
 {
   "title": "Quickstarts",
   "defaultOpen": false,
-  "pages": ["editor", "coding-agents"]
+  "pages": ["editor", "coding-agents"],
+  "icon": "Rocket"
 }

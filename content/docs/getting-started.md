@@ -2,6 +2,7 @@
 
 title: "Getting started with Brokspace"
 description: "From zero to a productive workspace in about 15 minutes."
+icon: Terminal
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/getting-started.md by scripts/sync-docs.mjs. Edit it there. -->

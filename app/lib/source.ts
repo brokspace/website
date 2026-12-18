@@ -2,7 +2,9 @@ import { remarkMdxMermaid } from 'fumadocs-core/mdx-plugins';
 import { llms, loader } from 'fumadocs-core/source';
 import { applyMdxPreset } from 'fumadocs-mdx/config';
 import { defineDocs } from 'fumadocs-mdx/macro';
+import { createElement } from 'react';
 import { i18n } from './i18n';
+import { docIcons } from './icons';
 import { docsRoute } from './shared';
 
 export const docs = defineDocs({
@@ -21,6 +23,10 @@ export const source = loader({
   source: docs.toFumadocsSource(),
   baseUrl: docsRoute,
   i18n,
+  // `icon:` in frontmatter and `---[Icon]Section---` in meta.json name an icon of app/lib/icons.ts.
+  icon(name) {
+    if (name && name in docIcons) return createElement(docIcons[name as keyof typeof docIcons]);
+  },
 });
 
 export const docsLlms = llms(source, {

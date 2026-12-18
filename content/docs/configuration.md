@@ -2,6 +2,7 @@
 
 title: "Configuration reference"
 description: "Changes take effect on the next command (or after restarting brok run)."
+icon: Settings
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/configuration.md by scripts/sync-docs.mjs. Edit it there. -->

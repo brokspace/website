@@ -1,4 +1,5 @@
 {
   "title": "Architecture",
-  "pages": ["index", "ecosystem", "brok-internals", "flows", "pocket-context-and-graphrag"]
+  "pages": ["index", "ecosystem", "brok-internals", "flows", "pocket-context-and-graphrag"],
+  "icon": "Layers"
 }

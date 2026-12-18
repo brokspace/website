@@ -2,6 +2,7 @@
 
 title: "Local LLM setup"
 description: "Brokspace answers questions (brok ask) and runs skills (brok skill run) with any OpenAI-compatible model."
+icon: Server
 ---
 
 <!-- Generated from https://github.com/brokspace/brok/blob/main/docs/local-llm.md by scripts/sync-docs.mjs. Edit it there. -->
