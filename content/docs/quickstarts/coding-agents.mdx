@@ -1,6 +1,6 @@
 ---
 title: Give your coding agent context
-description: Connect Claude Code, Cursor, VS Code with Copilot or Codex to Brokspace search and memory over MCP, with the built-in Quick Skills.
+description: Connect Claude Code, Cursor, VS Code with Copilot, Codex, OpenCode or Gemini CLI to Brokspace search and memory over MCP, with the built-in Quick Skills.
 ---
 
 Your coding agent greps one repository at a time and forgets everything
@@ -40,6 +40,8 @@ For each agent it registers the Brokspace MCP server and exports the
 | Cursor            | `.cursor/mcp.json`, `.agents/skills/`                               |
 | VS Code / Copilot | `.vscode/mcp.json`, `.agents/skills/`                               |
 | Codex             | `.agents/skills/` (prints the MCP lines for `~/.codex/config.toml`) |
+| OpenCode          | `opencode.json`, `.opencode/skills/` (brok after 0.37)                     |
+| Gemini CLI        | `.gemini/settings.json`, `.gemini/skills/` (brok after 0.37)               |
 
 Existing entries in those files are kept; only `brokspace` is added or
 updated. In VS Code, the extension also registers the MCP server for Copilot
@@ -97,6 +99,12 @@ clones the repository and has brok installed gets the same setup. See
 
 </Step>
 </Steps>
+
+## Teach your agent the whole CLI: the `brokspace` skill
+
+MCP gives an agent search and memory. The built-in `brokspace` skill teaches it the rest of `brok`: Context
+Packs, memory, review, shards and the Hub, integrations and `brok work`, with the safety rules. Step by step for
+each agent: [The brokspace skill](/docs/ecosystem/brokspace-skill).
 
 ## Keep it current
 

@@ -1,0 +1,58 @@
+---
+title: brok-fde
+description: Install the brok-fde skills for Forward Deployed Engineers and run client discovery, contract drift and security review drafts with cited evidence.
+---
+
+[brok-fde](https://github.com/brokspace/brok-fde) ([on the Hub](https://hub.brokspace.org/packages/brokspace/brok-fde))
+is a skill shard for engineers who work inside a client's environment. Every claim its skills produce points at a
+file and line you can check. Markdown only: no process runs, no permissions, nothing sent.
+
+| Skill | What you get |
+|---|---|
+| `/fde` | Checks the workspace is ready and picks the right skill |
+| `/client-discovery` | `DISCOVERY.md`: the environment, how its parts talk, risks, unknowns and who can answer them |
+| `/contract-drift` | Where callers no longer match the API, schema or event they use, citing both sides |
+| `/infosec-readiness` | `SECURITY-REVIEW-DRAFT.md`: findings and questions for a security review. A draft, **not an audit** |
+
+<Steps>
+<Step>
+
+### Make a workspace per client
+
+Needs brok 0.17 or newer. Keep each client apart from your notes and other clients, and register its repositories
+as members (brok writes nothing in them):
+
+```sh
+mkdir client-workspace && cd client-workspace
+brok init --isolated
+brok workspace add ../web --yes
+brok workspace add ../api --yes
+brok workspace relate web consumes_api api
+```
+
+</Step>
+<Step>
+
+### Install the shard
+
+```sh
+brok shard install brokspace/brok-fde      # from the Hub
+brok skill export                          # gives the skills to your coding agents
+```
+
+In VS Code: **Brokspace: Install from the Hub…**, `brokspace/brok-fde`, then **Brokspace: Export Quick Skills to
+Coding Agents**. From git instead: `brok shard install https://github.com/brokspace/brok-fde`.
+
+</Step>
+<Step>
+
+### Run it
+
+Open the workspace in your coding agent and run `/fde`. It checks the setup and suggests the next skill.
+
+</Step>
+</Steps>
+
+**Before you use it on client code:** your coding agent sends what it reads to its model, so check that the
+client allows that model. Read the output before you share it. Try it on a planted example first:
+`examples/setup.sh /tmp/shop` in the repository, compared with its `examples/EXPECTED.md`.

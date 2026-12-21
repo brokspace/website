@@ -36,7 +36,8 @@ const en = {
   },
   hero: {
     badge: 'New',
-    announcement: 'brok 0.34 and extension 0.20: Pocket Context, MCP integrations and one-click Hub installs',
+    announcement:
+      'brok 0.37 and extension 0.21: brok work, lighter adaptive indexing, on-demand embeddings and the live Hub',
     titleTop: 'Your workspace,',
     titleAccent: 'understood.',
     lead: 'Brokspace lives in your editor. Search every repository by meaning, ask questions answered by your own model with the code they come from, review your changes and keep the decisions that matter. Local-first, open source, no account.',
@@ -87,7 +88,7 @@ const en = {
       },
       agents: {
         title: 'Context for your coding agents',
-        body: 'Claude Code, Cursor, Copilot and Codex get Brokspace search and memory over MCP. brok integration add wires them up in one command.',
+        body: 'Claude Code, Cursor, Copilot, Codex, OpenCode and Gemini CLI get Brokspace search and memory over MCP, and the brokspace skill teaches them the whole brok CLI.',
       },
       local: {
         title: 'Your machine, your model',
@@ -334,7 +335,7 @@ const ptBr: Messages = {
   hero: {
     badge: 'Novo',
     announcement:
-      'brok 0.34 e extensão 0.20: Pocket Context, integrações MCP e instalação do Hub em um clique',
+      'brok 0.37 e extensão 0.21: brok work, indexação adaptativa mais leve, embeddings sob demanda e o Hub no ar',
     titleTop: 'Seu workspace,',
     titleAccent: 'compreendido.',
     lead: 'O Brokspace fica no seu editor. Busque em todos os repositórios pelo significado, faça perguntas respondidas pelo seu próprio modelo com o código de onde vieram, revise suas alterações e guarde as decisões que importam. Local-first, código aberto, sem conta.',
@@ -385,7 +386,7 @@ const ptBr: Messages = {
       },
       agents: {
         title: 'Contexto para seus agentes de código',
-        body: 'Claude Code, Cursor, Copilot e Codex ganham a busca e a memória do Brokspace via MCP. brok integration add conecta cada um com um comando.',
+        body: 'Claude Code, Cursor, Copilot, Codex, OpenCode e Gemini CLI ganham a busca e a memória do Brokspace via MCP, e a skill brokspace ensina a eles toda a CLI do brok.',
       },
       local: {
         title: 'Sua máquina, seu modelo',

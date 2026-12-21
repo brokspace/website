@@ -1,0 +1,16 @@
+{
+  "title": "Ecossistema",
+  "defaultOpen": false,
+  "icon": "Puzzle",
+  "pages": [
+    "index",
+    "brok-agent",
+    "vscode-extension",
+    "brokspace-skill",
+    "brok-fde",
+    "brok-dock",
+    "brok-api-watch",
+    "brok-obsidian",
+    "brok-pocket"
+  ]
+}

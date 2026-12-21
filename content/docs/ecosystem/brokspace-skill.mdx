@@ -1,0 +1,85 @@
+---
+title: The brokspace skill
+description: Teach Claude Code, Codex, OpenCode and Gemini CLI to use the whole brok CLI with the brokspace skill.
+---
+
+The `brokspace` skill teaches a coding agent the whole `brok` CLI: checking the install, search, ask, Context
+Packs, memory and ADRs, review, timeline, Quick Skills, shards and the Hub, integrations, `brok work` through
+brok-agent, Pocket Contexts and models, with the safety rules that go with them (approval first, `--allow-writes`
+only on request, never paste secrets). It is Markdown only: no code runs.
+
+It comes two ways: **built into brok** (exported with `brok skill export`), and as the
+[brokspace-skill](https://github.com/brokspace/brokspace-skill) shard, to pin a version or get updates between brok
+releases.
+
+<Callout title="Version">
+  `--skill`, `--dry-run`, the `opencode` and `gemini` agents and `--global` without a workspace come after brok 0.37
+  (in the next release). With brok 0.37, `brok skill export --agent claude` (or `codex`) exports every built-in
+  Quick Skill, the `brokspace` skill among them once your brok ships it.
+</Callout>
+
+<Steps>
+<Step>
+
+### Install brok
+
+`brok --version` must work in the terminal your agent uses. See [Getting started](/docs/getting-started#1-install-brok).
+
+</Step>
+<Step>
+
+### Export the skill for your agent
+
+In a workspace (a folder where `brok init` ran):
+
+```sh
+brok skill export --skill brokspace --agent claude     # .claude/skills/   (Claude Code)
+brok skill export --skill brokspace --agent codex      # .agents/skills/   (Codex)
+brok skill export --skill brokspace --agent opencode   # .opencode/skills/ (OpenCode)
+brok skill export --skill brokspace --agent gemini     # .gemini/skills/   (Gemini CLI)
+```
+
+Add `--dry-run` first to see the folders without writing anything.
+
+</Step>
+<Step>
+
+### Or install it for every project
+
+`--global` writes into your home folder and needs no workspace:
+
+```sh
+brok skill export --global --skill brokspace -a claude -a codex -a opencode -a gemini
+```
+
+The folders are `~/.claude/skills/`, `~/.agents/skills/`, `~/.config/opencode/skills/` and `~/.gemini/skills/`.
+
+</Step>
+<Step>
+
+### Or pin it from the shard
+
+```sh
+brok shard install https://github.com/brokspace/brokspace-skill            # this workspace
+brok shard install https://github.com/brokspace/brokspace-skill --global   # every workspace
+brok skill export --skill brokspace --agent claude
+```
+
+</Step>
+<Step>
+
+### Connect search too (recommended)
+
+The skill drives the CLI; MCP gives the agent `brok_search`, `brok_pack` and memory tools directly:
+
+```sh
+brok setup agents --agent claude      # or codex, opencode, gemini
+```
+
+Restart the agent and ask it, for example, "use brokspace to find where orders are cancelled".
+
+</Step>
+</Steps>
+
+Run the export again after `brok upgrade` to refresh the copy. More: [Quick Skills](/docs/skills#brokspace-from-any-agent-the-brokspace-skill)
+and [Give your coding agent context](/docs/quickstarts/coding-agents).

@@ -1,0 +1,120 @@
+---
+title: brok-agent
+description: Set up brok-agent, the default shard that tracks changes, answers with your model and hands planning tasks to Claude Code, Codex, Gemini CLI or Qwen Code.
+---
+
+[brok-agent](https://github.com/brokspace/brok-agent) is the default system shard of Brokspace. `brok init` installs
+it and `brok run` starts it next to the event bus. It tracks changes in every repository of the workspace, answers
+`brok ask` and `brok chat` with your model and a Context Pack, and, since 0.14, runs coding agents for `brok work`.
+This page covers brok-agent 0.15.
+
+<Steps>
+<Step>
+
+### Install it
+
+The brok install script installs both programs. On its own:
+
+```sh
+brew install brokspace/brok/brok-agent   # Homebrew (macOS and Linux)
+sudo apt install brok-agent              # APT, after adding the Brokspace repository
+cargo install brok-agent                 # Cargo; put it on PATH or next to brok
+```
+
+Then, in your project, `brok init` finds the agent (`brok-agent --manifest`) and installs it as a shard of the
+workspace. Or: `brok shard install https://github.com/brokspace/brok-agent`.
+
+</Step>
+<Step>
+
+### Pick a model
+
+Models come from the `llm` section of `.brokspace/brok.yml`; search works without one.
+
+```yaml
+llm:
+  default: ollama
+  providers:
+    ollama: { base_url: http://localhost:11434/v1, model: qwen2.5-coder:7b }
+```
+
+A hosted API, a chain of local fallbacks and agent CLIs as models (`kind: cli`) are in
+[Local LLM](/docs/local-llm) and [Configuration](/docs/configuration). Check it with `brok ask "what does this
+workspace do?"`.
+
+</Step>
+<Step>
+
+### Turn on coding agents for `brok work` (optional)
+
+`brok work <task>` (brok 0.37 and newer) hands the planning steps of `/work` (understand, inspect, specify, plan)
+to a coding agent. The agent changes nothing. Agents are declared only in **your own** `agent-exec.json`, in the
+Brokspace config folder (`$BROK_CONFIG_DIR`, else `$XDG_CONFIG_HOME/brokspace`, else `~/.config/brokspace`),
+never in a repository's `brok.yml`:
+
+```json
+{
+  "providers": {
+    "claude": { "kind": "claude", "enabled": true },
+    "codex": { "kind": "codex", "enabled": true },
+    "gemini": { "kind": "gemini", "enabled": true },
+    "qwen": { "kind": "qwen", "enabled": true }
+  }
+}
+```
+
+`kind` is `claude`, `codex`, `gemini` (Gemini CLI), `qwen` (Qwen Code) or `command` (a program you declare with an
+absolute `path`). A provider is off unless `enabled` is `true`. The agent runs in an empty folder with a clean
+environment: list the variable names it needs in `env_pass` (names only). Each CLI handles its own login.
+
+Then restart brok and try it:
+
+```sh
+brok restart
+brok work --providers                                  # which agents are available, and why not
+brok work "add a cancel endpoint to orders" --provider claude
+brok work "where is the retry logic?" --read-only      # inspect and answer, no plan
+```
+
+Codex, Gemini CLI and Qwen Code are only told which repositories to use: add `--accept-advisory-scope` for them.
+
+</Step>
+<Step>
+
+### Hand integrations to the agent (optional)
+
+MCP integrations you added with `brok integration add` can be handed to a run, read-only. Switch each one on in
+`agent-exec.json` and list the tools that only read:
+
+```json
+{
+  "providers": { "claude": { "kind": "claude", "enabled": true } },
+  "connectors": { "github": { "enabled": true, "read_only_tools": ["search_issues"] } }
+}
+```
+
+```sh
+brok work "triage the open bug about timeouts" --connector github
+```
+
+Only tools in `read_only_tools` are exposed. A remote token is read from the variable `brok integration list
+--json` names in `token_env`; add that name to the provider's `env_pass`.
+
+</Step>
+<Step>
+
+### Edit mode (optional, approval first)
+
+With `"edit": true` on a `claude`, `codex` or `command` provider, an agent can be asked over the bus to edit. It
+works in an isolated git worktree in your cache folder, never your checkout, and its changes come back as a diff
+for approval; approved changes are committed to a new branch `brok/exec/<task id>`. `brok work` itself stays in
+`plan` or `read-only` mode. Gemini CLI and Qwen Code are read-only and plan only.
+
+</Step>
+</Steps>
+
+## Learn more
+
+- [brok-agent README](https://github.com/brokspace/brok-agent#readme): every setting, events and guardrails.
+- [Decision record for agent execution](https://github.com/brokspace/brok-agent/blob/main/docs/adr/0001-agent-execution-providers.md).
+- [Levels](/docs/levels): how much agents do on their own.

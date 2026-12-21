@@ -1,0 +1,74 @@
+---
+title: VS Code extension
+description: Install the Brokspace extension in VS Code or a compatible editor, set up a folder and connect your coding agents.
+---
+
+The [Brokspace extension](https://github.com/brokspace/vscode) brings your workspace into the editor: search, ask,
+review, remember, run agents, and install shards from the Hub. It uses the `brok` CLI, so the terminal, the editor
+and your coding agents share one workspace. This page covers version 0.21; every screen is described in
+[Brokspace for VS Code](/docs/vscode).
+
+<Steps>
+<Step>
+
+### Install the extension
+
+From the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=brokspace.brokspace), or:
+
+```sh
+code --install-extension brokspace.brokspace
+```
+
+Cursor, Devin Desktop (formerly Windsurf), Kiro and VSCodium install it from
+[Open VSX](https://open-vsx.org/extension/brokspace/brokspace). See [Other editors](/docs/vscode#other-editors).
+
+</Step>
+<Step>
+
+### Let it find or download brok
+
+If `brok` is on your `PATH` (or at `brokspace.brokPath`), the extension uses it. If not, it asks before downloading
+`brok` and `brok-agent` from their GitHub releases into its own folder. Coding agents need `brok` on the `PATH`:
+install the CLI with [the install script, Homebrew or APT](/docs/getting-started#1-install-brok) if you plan to
+connect them.
+
+</Step>
+<Step>
+
+### Set up the folder
+
+Run **Brokspace: Set Up Workspace** from the Command Palette. It creates `.brokspace/`, downloads the search model
+once, looks for a local model and indexes the folder. Then **Brokspace: Search the Workspace**
+(`Ctrl+Alt+F`, `Cmd+Shift+Option+F` on macOS) or **Brokspace: Open the Assistant** to ask a question.
+
+</Step>
+<Step>
+
+### Connect your coding agents
+
+**Brokspace: Connect Coding Agents** registers the Brokspace MCP server for Claude Code, Cursor, Copilot and Codex
+and exports the Quick Skills; **Brokspace: Export Quick Skills to Coding Agents** refreshes the skills after an
+upgrade or a skill shard install.
+
+</Step>
+<Step>
+
+### Install a shard from the Hub
+
+**Brokspace: Install from the Hub…** takes `namespace/name[@version]` (for example `brokspace/brok-fde`). The
+**Install** button on a [Hub](https://hub.brokspace.org) package page opens the same consent screen. Nothing
+installs until you approve.
+
+</Step>
+<Step>
+
+### Review a pull request
+
+On a branch with a pull request, type `/pr` in the Assistant (or run **Brokspace: Review the Pull Request of This
+Branch**): a deterministic review, one finding at a time, with Go to Code, Compare with Diff and Comment on PR.
+
+</Step>
+</Steps>
+
+Next: the [editor quickstart](/docs/quickstarts/editor), [Levels](/docs/levels) and the
+[extension's changelog](https://github.com/brokspace/vscode/blob/main/CHANGELOG.md).
