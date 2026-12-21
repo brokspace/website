@@ -1,0 +1,16 @@
+{
+  "title": "Solução de problemas",
+  "defaultOpen": false,
+  "icon": "LifeBuoy",
+  "pages": [
+    "index",
+    "brok-cli",
+    "installation",
+    "brok-agent",
+    "vscode-extension",
+    "brokspace-skill",
+    "brok-obsidian",
+    "brok-pocket",
+    "shard-hub"
+  ]
+}

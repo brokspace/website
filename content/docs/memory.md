@@ -39,7 +39,7 @@ Kinds: `note` (default), `decision`, `fact`, `session` and `handoff`.
 
 | Scope               | Folder                                                             | Who sees it                                                                                                                |
 | ------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `private` (default) | `memory/` of the workspace state (`~/.brokspace/workspaces/<id>/`) | You, in this workspace. Ignored by git ([private files](/docs/troubleshooting#private-files-were-committed)).              |
+| `private` (default) | `memory/` of the workspace state (`~/.brokspace/workspaces/<id>/`) | You, in this workspace. Ignored by git ([private files](/docs/troubleshooting/brok-cli#private-files-were-committed)).     |
 | `shared`            | `.brokspace-memory/` at the workspace root                         | Everyone who clones the repository: commit the folder.                                                                     |
 | `global`            | `memory/` in your user configuration directory                     | You, in every workspace (personal preferences).                                                                            |
 | `obsidian`          | `<vault>/Brokspace/` in your Obsidian vault (optional)             | You, in Obsidian and in every workspace that points at the vault. See [Obsidian: memory and second brain](/docs/obsidian). |
@@ -123,7 +123,7 @@ file says can only **lower** it:
 Folders of yours are the workspace's private memories in your home, your global
 memories and the memory folder of your vault. Everything under the project
 folder is the repository's whatever its scope (private memories not yet
-[migrated](/docs/troubleshooting#where-did-the-index-memory-and-logs-of-brokspace-go),
+[migrated](/docs/troubleshooting/brok-cli#where-did-the-index-memory-and-logs-of-brokspace-go),
 a vault inside the project), and so is everything from a linked workspace, a
 member, or the rest of a searched vault. A teammate therefore sees a shared
 memory as `repository`, never `confirmed`: reviewing the pull request is what

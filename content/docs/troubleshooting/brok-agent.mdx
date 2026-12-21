@@ -1,0 +1,76 @@
+---
+title: brok-agent
+description: Fixes for brok-agent messages about model keys, unreachable models, missing models and agent CLIs.
+---
+
+Setup: [brok-agent](/docs/ecosystem/brok-agent). In the messages, `{name}` is the provider name in `brok.yml` and
+`{url}` its `base_url`.
+
+## ``the provider `{name}` needs an API key in {variable}, which is not set``
+
+**Cause.** The variable named by `api_key_env` is not set where brok runs. Keys are never stored in `brok.yml`.
+
+**Fix.** Export it, then restart:
+
+```sh
+export OPENAI_API_KEY=...   # the variable the message names
+brok restart
+```
+
+## `brok-agent may not read {variable}, the key variable of the provider ...`
+
+**Cause.** brok-agent only gets variables ending in `_API_KEY` or starting with `OPENAI_`.
+
+**Fix.** Rename the variable in `brok.yml` (`api_key_env`) and in your shell, then `brok restart`.
+
+## ``cannot reach the model `{name}` at {url}``
+
+**Cause.** The model server (Ollama, LM Studio, a remote API) is not running or not reachable.
+
+**Fix.** Start its server, or pick another model with `brok setup llm`. `brok doctor` shows the URL brok tries.
+
+## ``the model `{name}` at {url} sent nothing for {N} s``
+
+**Cause.** The server accepted the request but sent no output.
+
+**Fix.** Check the server, or pick another model with `brok setup llm`. To fall back automatically, set
+`llm.fallback` to a local provider (brok 0.17 or newer; every fallback must be on a loopback address): it takes
+over on HTTP 429, 402, 502, 503, 408 or 504, or after 120 s with no output.
+
+## ``the provider `{name}` refused the request (HTTP 401)`` (or 403)
+
+**Cause.** The key is wrong, expired or lacks access.
+
+**Fix.** Check the key in the variable the message names, then `brok restart`.
+
+## ``the provider `{name}` has no model `{model}` at {url} (HTTP 404)``
+
+**Cause.** The model is not installed on that server.
+
+**Fix.** Install it (Ollama: `ollama pull {model}`), or pick another model with `brok setup llm`.
+
+## ``the agent CLI of `{name}` failed: {message}``
+
+**Cause.** A provider with `kind: cli` (Claude Code, Codex, Gemini CLI, Qwen Code) failed. brok-agent stops the
+CLI after 600 s with no first output or 180 s of silence after that, and refuses a CLI inside the workspace or a
+model name starting with `-`.
+
+**Fix.** Run the CLI by hand in a terminal to see its error; check it is installed outside the workspace.
+
+## Answers ignore your code: `No indexed workspace context matched this question.`
+
+**Cause.** Before the fix for brok-agent#165, when the model window was full the retrieved code was dropped and the
+model was told nothing matched. Now a warning is logged and `context_dropped` is reported in `agent:ask.done`.
+
+**Fix.** Update brok-agent, then raise `context.max_input_tokens` or shorten the system prompt, skill or question.
+
+## `this brok-agent was built without ONNX support (cargo feature `onnx`)`
+
+**Cause.** The task classifier needs a build with the `onnx` feature.
+
+**Fix.** `cargo install brok-agent --features onnx` and set `orchestration.classifier.model_dir`. Without it you
+get `orchestration.classifier.model_dir is not set`.
+
+## ``unknown workflow `{other}` (use single, review or panel)``
+
+**Fix.** Set the workflow to `single`, `review` or `panel`.

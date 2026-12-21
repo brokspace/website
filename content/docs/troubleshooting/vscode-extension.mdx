@@ -1,0 +1,53 @@
+---
+title: VS Code extension
+description: Fixes for the Brokspace extension in VS Code, Cursor, Kiro and VSCodium.
+---
+
+Setup: [VS Code extension](/docs/ecosystem/vscode-extension). First try **Brokspace: Doctor**: it checks
+everything and says how to fix it.
+
+## `brok was not found yet. Install it, then check again.`
+
+**Cause.** The extension cannot find the `brok` program.
+
+**Fix.** Install brok ([Getting started](/docs/getting-started)), or set `brokspace.brokPath` to its full path
+(empty means found automatically).
+
+## `brok cannot start: Windows is missing the Microsoft Visual C++ Redistributable (x64).`
+
+**Fix.** Select **Get the Runtime**, or run `winget install --id Microsoft.VCRedist.2015+.x64`, then restart the
+editor.
+
+## `There is no brok download for this platform. Install it by hand: ...`
+
+**Fix.** Follow the link in the message; Cargo builds on any platform ([Installation](/docs/troubleshooting/installation)).
+
+## `Installing a shard needs brok {0} or newer, and this is brok {1}. Run "brok upgrade" in a terminal, then try again. Nothing was installed.`
+
+**Fix.** Run `brok upgrade` (or your package manager's upgrade), then try again.
+
+## `This folder is not trusted (Restricted Mode), so Brokspace does not install a shard into it.`
+
+**Fix.** Trust the folder (**Manage Workspace Trust**), then try again.
+
+## `Open a folder first: a shard is installed into a workspace, and nothing was installed.` / `Set up this folder with Brokspace first, then try again.`
+
+**Fix.** Open the project folder, then run **Brokspace: Set Up Workspace**.
+
+## `brok does not work in this folder yet: ...`
+
+**Fix.** Run `brok doctor` in a terminal in that folder; it says what is missing.
+
+## **Brokspace: What's New** says `CHANGELOG.md cannot be found`
+
+**Cause.** The packaged file is `changelog.md`, and on Linux the lookup was case sensitive (vscode#246).
+
+**Fix.** Update the extension: it now finds the file in any case and falls back to the release notes.
+
+## No written answers
+
+**Fix.** Add a model in **Settings > AI Models**, then select **Check Connection**.
+
+## Reporting a problem
+
+**Brokspace: Report a Bug** opens a GitHub issue filled in with diagnostics, secrets masked, for you to review.
