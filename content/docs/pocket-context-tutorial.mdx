@@ -85,7 +85,9 @@ so a client can retry after a timeout without creating a second order.
 `kind` is `note`, `decision` or `fact`; `constraint`, `convention`, `discovery` and `risk` are tags. Write it so
 it holds outside one repository: no hostnames, people, internal URLs or secrets.
 
-**Let your coding agent draft them.** The [brok-pocket](https://github.com/brokspace/brok-pocket) shard ships
+**Let your coding agent draft them.** `train-pocket` is a built-in Quick Skill of brok (0.32 and newer):
+`brok skill export` puts it, with the other Quick Skills, in your agents' skills folders. The
+[brok-pocket](https://github.com/brokspace/brok-pocket) shard also ships
 the `train-pocket` skill and seven example pockets (`backend-services`, `frontend-web`, `ai-engineering`,
 `infra-cloud`, `data-engineering`, `design-system`, `fde`). In the workspace you collect from:
 
