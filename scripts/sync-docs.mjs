@@ -47,6 +47,7 @@ const GUIDES = [
 // Guides published under another path: content/docs/<path>.md, at /docs/<path> (`/index` dropped).
 const SITE_PATHS = {
   architecture: 'architecture/index',
+  troubleshooting: 'troubleshooting/brok-cli',
   'architecture/01-ecosystem': 'architecture/ecosystem',
   'architecture/02-brok-internals': 'architecture/brok-internals',
   'architecture/03-flows': 'architecture/flows',

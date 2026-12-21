@@ -1,0 +1,68 @@
+---
+title: Shard Hub
+description: Fixes for signing in to the Shard Hub and for the messages of the publish wizard.
+---
+
+How publishing works: [Shard Hub](/docs/hub).
+
+## Signing in
+
+- **You land on the access-closed page.** Sign-in is open to an allow list for now; other accounts get no session.
+- **`Your session ended. Sign in again.`** Sign in again from the Hub.
+- **From the terminal:** `brok hub login`.
+
+## `The release has no .tar.gz or .tgz asset. Attach exactly one archive that contains shard.json.`
+
+**Fix.** Attach one `.tar.gz` or `.tgz` (at most 64 MB) with `shard.json` at its root or in its single top
+folder. Checksum files and other assets are ignored.
+
+## `The release has more than one .tar.gz or .tgz asset. Attach exactly one.`
+
+**Fix.** Delete the extra archive from the release, then **Check again**.
+
+## `The tag of the release does not point at a commit. Push the tag again, then check again.`
+
+**Fix.** `git push origin <tag>`, then **Check again** (about a minute after the last check).
+
+## A release does not show up as a version
+
+No message names this; the rules are:
+
+- Bare and `v` tags both work: `1.2.0` and `v1.2.0` give version `1.2.0`. The tag must be SemVer.
+- The `version` in `shard.json` must equal the tag (without `v`).
+- The release must be published, not a draft or prerelease.
+- The first ingest takes only the newest release; later runs take up to three newer releases each. Older releases
+  are not backfilled.
+- A rejected release is looked at again after an hour, or at once when its asset changes.
+- A repository gets at most 10 new versions a day.
+
+## `A release did not pass the package checks.`
+
+**Fix.** Run `brok-shard-check` on the archive locally, fix what it reports and tag a new version. Published
+versions never change.
+
+## `A release changed after its version was recorded (a different asset or tag). ...`
+
+**Cause.** The tag was moved or the asset replaced after the Hub recorded the version. The recorded version stays.
+
+**Fix.** Publish a new version.
+
+## Other reasons
+
+| Reason | Fix |
+|---|---|
+| `repository_private` | Make the repository public |
+| `not_opted_in` | Add the topic `brokspace-shard` or `brokspace-skill` to the repository |
+| `no_manifest` | Add `shard.json` at the repository root |
+| `name_taken` | Rename the package |
+| `name_changed` | Publish the renamed package from a new repository |
+| `owner_limit` | Try again tomorrow, or become a verified publisher |
+| `github_unavailable`, `validation_error` | Check again later |
+
+## Provenance is not verified
+
+The Hub accepts SLSA v1 in-toto provenance signed on a GitHub-hosted runner, by a workflow of the same repository,
+at the tagged commit, for the exact asset digest. Reasons it gives otherwise include
+`no attestation for this digest`, `not signed on a GitHub-hosted runner`, `signed by another repository`,
+`signed by a workflow outside the repository` and `signed at another commit`. Fix: create the attestation
+for the release archive in a release workflow of the same repository, run from the tag.

@@ -1,0 +1,87 @@
+---
+title: Installation
+description: Fixes for installing and upgrading brok with Homebrew, APT, Cargo or the release binaries.
+---
+
+How to install: [Getting started](/docs/getting-started).
+
+## `cargo install brok-cli` fails with `undefined symbol: __isoc23_strtol`
+
+**Symptom.** Linking fails with `undefined symbol: __isoc23_strtol`, `__libc_single_threaded` or `std::to_chars`
+(from ONNX Runtime).
+
+**Cause.** The prebuilt ONNX Runtime that the `ort` crate downloads needs glibc 2.38 and the GCC 13 C++ library.
+Ubuntu 22.04 and older and Debian 12 and older ship older ones.
+
+**Fix.** Install the release binary, Homebrew or APT package, which are built for glibc 2.31. Or build without
+local embeddings (text search only):
+
+```sh
+cargo install brok-cli --no-default-features --features ast,wasm
+```
+
+## `cargo install` gets an old version
+
+**Cause.** crates.io can lag behind the GitHub releases: publishing 0.36.0 to 0.38.0 failed, so crates.io stayed
+at 0.31.0 for a while (brok issue #733).
+
+**Fix.** Use the release binary, Homebrew or APT, which are built from every release. Check what you have with
+`brok --version`.
+
+## Homebrew or APT is a version behind
+
+**Cause.** Homebrew and APT are updated after a release, so they can be a version behind.
+
+**Fix.** Update later, the same way you installed:
+
+```sh
+brew update && brew upgrade brok brok-agent
+sudo apt update && sudo apt install --only-upgrade brok brok-agent
+```
+
+## `brok was installed with Homebrew; upgrade it the same way:` (or `APT`)
+
+**Cause.** `brok upgrade` does not replace a binary a package manager owns; doing so left dpkg with the wrong
+version (brok issue #232).
+
+**Fix.** Run the command above for your package manager.
+
+## APT on arm64 does not install
+
+**Cause.** The arm64 packages need glibc 2.39 or newer.
+
+**Fix.** Use the release binary or Cargo on older arm64 systems.
+
+## Windows: `brok` or `brok-agent` ends at once with no output (exit code `-1073741515`)
+
+**Cause.** The Microsoft Visual C++ Redistributable (x64) is missing.
+
+**Fix.**
+
+```powershell
+winget install --id Microsoft.VCRedist.2015+.x64
+```
+
+Then open a new terminal.
+
+## Windows: the install script is blocked
+
+**Fix.** Download `brok-windows-x86_64.exe` and `brok-agent-windows-x86_64.exe` from the
+[releases](https://github.com/brokspace/brok/releases), rename them to `brok.exe` and `brok-agent.exe`, put both in
+one folder and add it to `PATH`.
+
+## Your coding agent does not show the brok tools
+
+**Cause.** `brok` is not on the `PATH` the agent sees, or the agent was not set up.
+
+**Fix.** Make sure `brok --version` works in a new terminal, then run `brok setup agents` and restart the agent.
+
+## Checking a download
+
+Release files of brok after 0.13.2 (and brok-agent after 0.5.3) carry GitHub attestations:
+
+```sh
+gh attestation verify brok-windows-x86_64.exe --repo brokspace/brok
+```
+
+No network on the target machine? See [Offline](/docs/offline).

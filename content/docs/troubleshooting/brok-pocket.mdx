@@ -1,0 +1,26 @@
+---
+title: brok-pocket
+description: Fixes for brok pocket check and build messages and for Pocket Context shards.
+---
+
+Setup: [brok-pocket](/docs/ecosystem/brok-pocket) and [Create your own Pocket Context](/docs/pocket-context-tutorial).
+`brok pocket check` lists every problem; it ends with `{N} problem(s): fix them and run the command again`.
+
+| Message | Fix |
+|---|---|
+| `no POCKET.md: create one` | Add `POCKET.md` to the pocket folder |
+| ``no `topics`: list what the pocket is about`` | Add `topics:` to `POCKET.md` |
+| ``no `kind`: use note, decision or fact`` | Set `kind: note`, `decision` or `fact` on the item |
+| `the item has no body: write the note` | Write text under the item's front matter |
+| ``no `<key>`: add it`` / `keys must be text` | Add the key, or quote its value as text |
+| `cannot read: ...` / `cannot read this contexts folder` | Check the path exists and is readable |
+
+## ``the pocket contexts do not pass `brok pocket check`: fix them before publishing``
+
+**Fix.** Run `brok pocket check`, fix what it lists, then publish again.
+
+## ``pocket.json cannot be read, run `brok shard verify` ``
+
+**Cause.** An installed context shard is damaged.
+
+**Fix.** `brok shard verify`, then reinstall the shard if it reports a problem.
