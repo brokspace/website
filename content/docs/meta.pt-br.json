@@ -22,7 +22,6 @@
     "offline",
     "cookbooks",
     "configuration",
-    "troubleshooting",
     "storage",
     "vector-server",
     "architecture",
@@ -34,6 +33,8 @@
     "http-endpoint",
     "desktop",
     "---[Puzzle]Ecossistema---",
-    "ecosystem"
+    "ecosystem",
+    "---[LifeBuoy]Solução de problemas---",
+    "troubleshooting"
   ]
 }

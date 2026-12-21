@@ -1,0 +1,77 @@
+---
+title: brok-obsidian
+description: Fixes for the Brokspace Obsidian plugin (0.2.0) and the brok-obsidian vault sync shard.
+---
+
+Setup: [brok-obsidian](/docs/ecosystem/brok-obsidian) and [Obsidian](/docs/obsidian). The plugin talks to the
+[HTTP endpoint](/docs/http-endpoint) of brok 0.38.0 or newer.
+
+## `brok does not answer on 127.0.0.1:{port}. In your workspace run `brok config set runtime.http.enabled true`, then `brok start` ...`
+
+**Cause.** The HTTP endpoint is off, brok is not running, or the plugin's **Port** differs from
+`runtime.http.port` (7710 by default).
+
+**Fix.** In the workspace:
+
+```sh
+brok config set runtime.http.enabled true
+brok restart
+```
+
+Then check that **Port** in the plugin settings matches.
+
+## `Brokspace needs the token of your brok workspace: run `brok daemon token` there and paste it in the Brokspace settings.`
+
+**Fix.** Run `brok daemon token` in the workspace and paste the result in **Token**.
+
+## `brok refused the token. Run `brok daemon token` in your workspace and paste it in the Brokspace settings.`
+
+**Cause.** The token is mistyped, or it changed with `brok daemon token --rotate`.
+
+**Fix.** Run `brok daemon token` again and paste the new value.
+
+## `This brok has no HTTP endpoint. Update brok to {version} or newer.` / `brok did not answer with the expected JSON. Is it {version} or newer?`
+
+**Cause.** brok is older than 0.38.0.
+
+**Fix.** Upgrade brok ([Installation](/docs/troubleshooting/installation)), then `brok restart`.
+
+## `brok did not answer within {secs} seconds.`
+
+**Fix.** Raise **Time limit (seconds)** (5 to 300), or run `brok index` once so the first search is not an
+indexing run.
+
+## `origin not allowed` / `host not allowed` (HTTP 403)
+
+**Cause.** The endpoint only accepts the Origin `app://obsidian.md` (or no Origin), and a `Host` of
+`127.0.0.1:<port>` or `localhost:<port>`, against DNS rebinding. Every request also needs
+`Authorization: Bearer <token>`.
+
+**Fix.** Call it from Obsidian, or from a client that sends no Origin (curl), at `127.0.0.1` or `localhost`.
+
+## `brok runs, but {path} is not a Brokspace workspace. Run `brok init` there.`
+
+**Fix.** Run `brok init` in the folder the **Check** button names, or point the plugin at the right workspace.
+
+## "No results"
+
+**Fix.** Run `brok search "<same words>"` in the workspace. Same answer: brok has nothing. Different: the running
+brok serves another workspace, and **Check** names it.
+
+## Search finds code but no notes
+
+**Fix.** Turn on vault search again (`memory.obsidian` in [Obsidian](/docs/obsidian), section 2), then `brok trust`.
+
+## The plugin's command is missing
+
+**Cause.** The plugin is off, or its three files are not directly inside `.obsidian/plugins/brokspace/`.
+
+## `This vault is not on a local folder, so Brokspace cannot open results here.`
+
+**Cause.** Results open as files; the vault must be a local folder.
+
+## Shard sync: notes from the remote vault never appear
+
+**Cause.** Usually a wrong `ca_file` or API key, or the Local REST API plugin is not running on the other machine.
+
+**Fix.** `brok bus tail 'obsidian:*'` shows why.

@@ -1,0 +1,47 @@
+---
+title: brokspace skill
+description: Fixes for exporting the brokspace skill to Claude Code, Codex, OpenCode and Gemini CLI.
+---
+
+Setup: [brokspace skill](/docs/ecosystem/brokspace-skill).
+
+## The agent does not find the skill
+
+**Cause.** Each agent loads skills only from its own folder: Claude Code `.claude/skills/`, Codex
+`.agents/skills/`, OpenCode `.opencode/skills/` (global `~/.config/opencode/skills/`), Gemini CLI
+`.gemini/skills/` (global `~/.gemini/skills/`).
+
+**Fix.** Export it for that agent, and look first with `--dry-run`:
+
+```sh
+brok skill export --skill brokspace --agent claude --dry-run
+brok skill export --skill brokspace --agent claude   # or codex, opencode, gemini; add --global for every project
+```
+
+Restart the agent afterwards.
+
+## `brok skill export --global` fails outside a workspace
+
+**Cause.** Before the fix for brok#724, export needed a workspace even with `--global`.
+
+**Fix.** Upgrade brok. Without `--global` a workspace is still needed: run `brok init` first.
+
+## No built-in skill, or you want a pinned version
+
+**Cause.** The skill is built into brok 0.37 and newer.
+
+**Fix.** Install it as a shard, then export:
+
+```sh
+brok shard install brokspace/brokspace-skill
+brok skill export --skill brokspace --agent claude
+```
+
+## Export messages
+
+| Message | Fix |
+|---|---|
+| `` `<name>` is not among the skills found `` | Check the name given to `--skill` |
+| `choose what to import with --skill <name> or --all` | Pass `--skill <name>` or `--all` |
+| `confirm with --yes` | Run again with `--yes` |
+| `cannot run git: ...` / `git clone failed: ...` | Install git, check the source URL |

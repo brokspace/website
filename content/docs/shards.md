@@ -831,7 +831,7 @@ debugging aid, not tamper-evident proof: anything running as you can change it.
 
 ## What a shard uses (`brok shard metrics`)
 
-While `brok run` supervises a shard it records one `shard-run` event per run in the local [metrics](/docs/troubleshooting):
+While `brok run` supervises a shard it records one `shard-run` event per run in the local [metrics](/docs/troubleshooting/brok-cli):
 the shard's name and version, how the run ended (`exited`, `crashed`, `stopped`, `killed`), the exit code, which restart it
 was, the run time and, **on Linux**, its peak resident memory, CPU time and threads, read from `/proc` every 5 seconds (so
 they are a lower bound). On macOS and Windows those numbers are absent, shown as `not measured`, never as zero. An event

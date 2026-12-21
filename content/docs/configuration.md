@@ -210,7 +210,7 @@ See [Memory and linked workspaces](/docs/memory) for where memories live and how
 | `enabled`        | `true`  | Record timings and counts of searches, answers, indexing and errors in `metrics/` of the workspace state. They never leave the machine; `brok stats` shows them, and `brok usage` the tokens the providers reported. |
 | `retention_days` | `90`    | Older months are deleted when brok starts (1 to 3650).                                                                                                                                                               |
 
-See [Troubleshooting, metrics and bug reports](/docs/troubleshooting#metrics) for what is recorded.
+See [Troubleshooting, metrics and bug reports](/docs/troubleshooting/brok-cli#metrics) for what is recorded.
 
 [Insights](/docs/memory#insights) are not a key of `brok.yml`: each user turns them on with `brok insights enable`. `metrics.enabled: false` also stops their retrieval counts.
 
@@ -229,7 +229,7 @@ storage:
   warn_reclaimable_mb: 0 # never warn about leftovers
 ```
 
-See [Troubleshooting, metrics and bug reports](/docs/troubleshooting#a-workspace-takes-too-much-space) for what counts and what `brok gc` removes.
+See [Troubleshooting, metrics and bug reports](/docs/troubleshooting/brok-cli#a-workspace-takes-too-much-space) for what counts and what `brok gc` removes.
 
 ## `validation`
 
