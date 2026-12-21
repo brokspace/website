@@ -1,0 +1,46 @@
+---
+title: brok-pocket
+description: Install the starter Pocket Contexts of brok-pocket into a workspace and see them join your Context Packs.
+---
+
+[brok-pocket](https://github.com/brokspace/brok-pocket) is a contexts shard with seven starter
+[Pocket Contexts](/docs/pocket-context) (`fde`, `frontend-web`, `backend-services`, `ai-engineering`,
+`infra-cloud`, `data-engineering`, `design-system`) and the `train-pocket` skill. A pocket joins your Context Packs
+and search only when its `applies_to` matches the workspace. It runs no process and asks for no permission.
+
+<Steps>
+<Step>
+
+### Install it into one workspace
+
+Needs brok 0.32 or newer. Pocket Contexts install per workspace (not with `--global`):
+
+```sh
+cd ~/code/orders-api
+brok shard install https://github.com/brokspace/brok-pocket
+```
+
+</Step>
+<Step>
+
+### See which pockets apply
+
+```sh
+brok shard info brok-pocket                       # each pocket, active or not, and why
+brok pack "add an endpoint to cancel an order"    # matching items land in "Pocket contexts"
+```
+
+In VS Code, the [Context panel](/docs/vscode#context-panel) shows the same. Turn one off with
+`pack.pockets.disabled` in `brok.yml`.
+
+</Step>
+<Step>
+
+### Make your own
+
+Follow [Create your own Pocket Context](/docs/pocket-context-tutorial): `brok shard new <name> --contexts-only`,
+curate items (by hand or with `/train-pocket`), `brok pocket check`, `build` and `preview`, then publish to the Hub
+as type `context`.
+
+</Step>
+</Steps>

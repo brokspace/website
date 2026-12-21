@@ -1,0 +1,64 @@
+---
+title: brok-api-watch
+description: Install brok-api-watch to learn which repositories an API change in a Meta Workspace may affect, with the lines that rely on it.
+---
+
+[brok-api-watch](https://github.com/brokspace/brok-api-watch) ([on the Hub](https://hub.brokspace.org/packages/brokspace/brok-api-watch))
+is a shard that runs next to brok. When a contract file of one member changes (OpenAPI or Swagger, protobuf,
+GraphQL, route files), it searches the members that consume it for the places that use what was removed or
+changed, and writes a report. It writes only `.brokspace/reports/` and uses no network.
+
+<Steps>
+<Step>
+
+### Relate the repositories
+
+Needs brok 0.19 and brok-agent 0.6 or newer. In the folder that coordinates the repositories:
+
+```sh
+brok workspace add ../api
+brok workspace add ../web
+brok workspace relate web consumes_api api   # web calls the API of api
+```
+
+</Step>
+<Step>
+
+### Install the shard
+
+```sh
+brok shard install brokspace/brok-api-watch    # shows the permissions and asks first
+```
+
+Or in VS Code: **Brokspace: Install from the Hub…**, `brokspace/brok-api-watch`.
+
+</Step>
+<Step>
+
+### Turn on the member watcher
+
+brok-agent's watcher of member repositories is off by default. In `.brokspace/brok.yml`:
+
+```yaml
+shards:
+  brok-agent:
+    settings:
+      watch_members: true
+```
+
+Then `brok restart` (or `brok start`).
+
+</Step>
+<Step>
+
+### Change an API and read the report
+
+Remove an operation from `../api/openapi.yaml`. Within a moment `.brokspace/reports/api-watch-api.md` lists the
+lines of `web` that may be affected, and an `api:affected` event is published (`brok bus tail 'api:*'`).
+
+</Step>
+</Steps>
+
+It is a text search: it finds leads, not proof, and says "possibly" on purpose. Limits, settings
+(`max_citations`) and the measured false positives are in the
+[README](https://github.com/brokspace/brok-api-watch#readme).

@@ -6,7 +6,7 @@ icon: AppWindow
 
 The Brokspace extension brings your local Brokspace workspace into VS Code.
 New here? Start with the [five minute quickstart](/docs/quickstarts/editor); this page describes everything
-the extension does (version 0.20, with brok 0.34).
+the extension does (version 0.21, with brok 0.37).
 It is built for VS Code and designed to run in editors based on it (see
 [Other editors](#other-editors)). The extension
 uses the `brok` CLI, so your terminal, coding agents and editor share the
@@ -179,6 +179,16 @@ Agents run in the background on the questions you give them. Start one from the 
 ordered list of Quick Skills, each one a step. Follow its state, steps, durations, model and result, and pause,
 resume or stop it. Two agents work at once by default (**Settings > Brok Agents**); the others wait in the queue.
 They ask your model and report what it answers: they do not edit your files. Needs brok-agent 0.10 or newer.
+
+## Review a pull request step by step
+
+Since 0.21, `/pr` in the Assistant (or `/pr 123`, or **Brokspace: Review the Pull Request of This Branch**) finds
+the pull request of the checked-out branch with `gh pr view` (GitHub's API for a public repository when `gh` is
+missing) and runs `brok review --report --base=origin/<base>`: deterministic, no model and no network. The
+Assistant shows a summary, then one finding at a time with **Go to Code**, **Compare with Diff**, **Ask for a
+Fix**, **Dismiss** and **Comment on PR** (asks first; only when `gh` is signed in). Findings are highlighted on
+their lines with a hover that explains them. **Brokspace: Show Review Findings in the Editor** does the same for
+your uncommitted changes. See [Review](/docs/review).
 
 ## Engineering knowledge
 

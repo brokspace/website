@@ -1,0 +1,118 @@
+---
+title: brok-obsidian
+description: Search an Obsidian vault with Brokspace, set up the brok-obsidian shard from the VS Code extension or the CLI, and search from inside Obsidian with the plugin.
+---
+
+[brok-obsidian](https://github.com/brokspace/brok-obsidian) holds two separate pieces:
+
+| Piece | What it does | You need it when |
+|---|---|---|
+| **brok-obsidian shard** ([on the Hub](https://hub.brokspace.org/packages/brokspace/brok-obsidian)) | Mirrors a vault on **another machine** into a read-only copy here, through Obsidian's Local REST API plugin | The vault is not synced to this computer |
+| **Brokspace plugin for Obsidian** | Adds **Brokspace: Search** to Obsidian; it runs `brok search` on this computer | You want to search from inside Obsidian |
+
+**Vault already on this machine** (Obsidian Sync, Syncthing, git, iCloud)? You need no shard: point
+`memory.obsidian.vault` at the folder ([Obsidian guide](/docs/obsidian)), or use the **Obsidian vault** form in the
+extension's Integrations view.
+
+## Prepare the remote vault (both paths)
+
+1. On the machine with the vault, install the **Local REST API** community plugin in Obsidian and copy its API key.
+2. Save its certificate from `<url>/obsidian-local-rest-api.crt` into your workspace as
+   `.brokspace/obsidian-ca.crt`. Take it from your own Obsidian: whoever you trust here receives your key.
+3. Prefer a private tunnel to opening the plugin to a network: `ssh -L 27124:127.0.0.1:27124 you@desktop`, and keep
+   the address `https://127.0.0.1:27124`.
+4. Put the key in the environment where brok runs, never in `brok.yml`: `export OBSIDIAN_API_KEY=...`. When the
+   editor starts brok, set it before you start the editor.
+
+## With the VS Code extension
+
+<Steps>
+<Step>
+
+### Install the shard
+
+Run **Brokspace: Install from the Hub…**, enter `brokspace/brok-obsidian`, read the consent screen (network access
+to the plugin, a folder it writes) and approve. Or select **Install** on its
+[Hub page](https://hub.brokspace.org/packages/brokspace/brok-obsidian).
+
+</Step>
+<Step>
+
+### Fill in the form
+
+Open **Brokspace: Show Integrations** and choose **Obsidian on another machine**. Enter the plugin's address, pick
+the certificate (`.brokspace/obsidian-ca.crt`) and add exclusions. The form shows the `brok.yml` change before
+writing; the API key field only names `OBSIDIAN_API_KEY` and says whether it is set.
+
+</Step>
+<Step>
+
+### Approve and restart
+
+The change to the vault settings needs `brok trust`: the extension shows brok's text and offers a terminal. Then
+restart brok. Search for a word from one of your notes in the Assistant.
+
+</Step>
+</Steps>
+
+## With the CLI
+
+<Steps>
+<Step>
+
+### Install the shard
+
+```sh
+brok shard install brokspace/brok-obsidian
+```
+
+From source instead: `brok shard install https://github.com/brokspace/brok-obsidian` (needs Rust).
+
+</Step>
+<Step>
+
+### Configure it
+
+In `.brokspace/brok.yml`:
+
+```yaml
+shards:
+  brok-obsidian:
+    enabled: true
+    settings:
+      url: https://127.0.0.1:27124
+      ca_file: .brokspace/obsidian-ca.crt
+      exclude: [Private, "*.excalidraw.md"]
+memory:
+  obsidian:
+    vault: .brokspace/shards-data/brok-obsidian/vault
+    search: vault
+    read_only: true
+```
+
+</Step>
+<Step>
+
+### Approve, restart and search
+
+```sh
+brok trust
+brok restart
+brok bus tail 'obsidian:*'        # follow the first sync
+brok search "a word from one of your notes"
+```
+
+The vault is mirrored at start, every 15 minutes (`interval_secs`), and on `brok bus emit obsidian:sync '{}'`.
+The shard only sends `GET` requests and never writes to your vault.
+
+</Step>
+</Steps>
+
+## Search from inside Obsidian (the plugin)
+
+Desktop only. Install it with BRAT (**BRAT: Add a beta plugin for testing**, `brokspace/brok-obsidian`) or by
+copying the release files `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/brokspace/`.
+In Settings > Brokspace, set the brok program and the workspace folder and press **Check**, then run
+**Brokspace: Search**. Full steps and troubleshooting:
+[the brok-obsidian guide](https://github.com/brokspace/brok-obsidian/blob/staging/docs/obsidian-guide.md) and the
+[README](https://github.com/brokspace/brok-obsidian#readme).

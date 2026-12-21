@@ -1,0 +1,59 @@
+---
+title: brok-dock
+description: Install the brok-dock skills to map, and start, the local infrastructure of the repositories in a workspace with dock-local.
+---
+
+[brok-dock](https://github.com/brokspace/brok-dock) ([on the Hub](https://hub.brokspace.org/packages/brokspace/brok-dock))
+is a skill shard that uses [dock-local](https://github.com/paulowdev/dock-local) (`dock`) to detect the databases,
+brokers, caches, emulated cloud services and stubbed APIs your repositories need, and to start them with Docker
+Compose. Markdown only: the agent runs `dock`, and `dock` never calls a model.
+
+| Skill | What you get |
+|---|---|
+| `/dock-detect` | Per workspace member, the infrastructure it needs, with evidence, and what members share. **Read only.** |
+| `/dock-up` | Generates and starts the stack of **one** repository after you agree. Writes `.dock/` in that repository. |
+
+<Steps>
+<Step>
+
+### Install dock
+
+brok-dock does not install it. `dock` needs Node 26 or newer, and Docker to run stacks (`dock detect` needs only
+Node). Follow [dock-local's README](https://github.com/paulowdev/dock-local), then check `dock --help` works.
+
+</Step>
+<Step>
+
+### Add your repositories to a Meta Workspace
+
+Needs brok 0.17 or newer.
+
+```sh
+brok workspace add ../api --yes
+brok workspace add ../web --yes
+```
+
+See [Meta Workspace](/docs/meta-workspace).
+
+</Step>
+<Step>
+
+### Install the shard
+
+```sh
+brok shard install brokspace/brok-dock
+brok skill export
+```
+
+Or in VS Code: **Brokspace: Install from the Hub…**, `brokspace/brok-dock`.
+
+</Step>
+<Step>
+
+### Detect, then start
+
+Ask your coding agent to run `/dock-detect`: one table per member and the services they share. Then `/dock-up`
+for the member you want to run. It shows the plan and asks before writing and again before starting containers.
+
+</Step>
+</Steps>

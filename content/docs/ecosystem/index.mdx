@@ -1,0 +1,31 @@
+---
+title: Shards, plugins and apps
+description: Setup tutorials for every official Brokspace shard, plugin and app, with where each one lives.
+---
+
+Everything here is official: published by the Brokspace team, open source (MIT), and set up on top of a
+workspace where `brok init` already ran ([Getting started](/docs/getting-started) or the
+[editor quickstart](/docs/quickstarts/editor)).
+
+| Item | What it is | Where | Tutorial |
+|---|---|---|---|
+| **brok-agent** | The default shard: change tracking, answers from your model, and coding agents for `brok work` | [GitHub](https://github.com/brokspace/brok-agent) | [Set up brok-agent](/docs/ecosystem/brok-agent) |
+| **VS Code extension** | Brokspace in VS Code, Cursor, Devin Desktop, Kiro and VSCodium | [Marketplace](https://marketplace.visualstudio.com/items?itemName=brokspace.brokspace), [GitHub](https://github.com/brokspace/vscode) | [Set up the extension](/docs/ecosystem/vscode-extension) |
+| **brokspace skill** | Teaches Claude Code, Codex, OpenCode and Gemini CLI the whole `brok` CLI | Built into brok, [brokspace-skill](https://github.com/brokspace/brokspace-skill) | [Set up the skill](/docs/ecosystem/brokspace-skill) |
+| **brok-fde** | Skills for Forward Deployed Engineers | [Hub](https://hub.brokspace.org/packages/brokspace/brok-fde), [GitHub](https://github.com/brokspace/brok-fde) | [Set up brok-fde](/docs/ecosystem/brok-fde) |
+| **brok-dock** | Skills that map and start your local infrastructure | [Hub](https://hub.brokspace.org/packages/brokspace/brok-dock), [GitHub](https://github.com/brokspace/brok-dock) | [Set up brok-dock](/docs/ecosystem/brok-dock) |
+| **brok-api-watch** | Warns which repositories an API change may affect | [Hub](https://hub.brokspace.org/packages/brokspace/brok-api-watch), [GitHub](https://github.com/brokspace/brok-api-watch) | [Set up brok-api-watch](/docs/ecosystem/brok-api-watch) |
+| **brok-obsidian** | Mirrors an Obsidian vault on another machine, plus an Obsidian plugin | [Hub](https://hub.brokspace.org/packages/brokspace/brok-obsidian), [GitHub](https://github.com/brokspace/brok-obsidian) | [Set up brok-obsidian](/docs/ecosystem/brok-obsidian) |
+| **brok-pocket** | Starter Pocket Contexts and the `train-pocket` skill | [GitHub](https://github.com/brokspace/brok-pocket) | [Set up brok-pocket](/docs/ecosystem/brok-pocket) |
+
+## Before you start
+
+- Every shard install shows what the shard asks for (permissions, digests, for a Hub package its verdict) and
+  waits for your approval. Skill shards are Markdown only: no process runs.
+- Installing from the Hub needs no account. In a terminal it is `brok shard install brokspace/<name>`; in the
+  editor, **Brokspace: Install from the Hub…** or the **Install** button on the package page.
+- After installing a skill shard, run `brok skill export` (or **Brokspace: Export Quick Skills to Coding
+  Agents**) so your coding agents get its skills.
+
+Building your own? [Write your first shard](/docs/shard-tutorial), [Create your own Pocket
+Context](/docs/pocket-context-tutorial) and [Quick Skills](/docs/skills).
