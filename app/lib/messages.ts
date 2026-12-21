@@ -37,7 +37,7 @@ const en = {
   hero: {
     badge: 'New',
     announcement:
-      'brok 0.37 and extension 0.21: brok work, lighter adaptive indexing, on-demand embeddings and the live Hub',
+      'brok 0.38: the built-in brokspace skill, skill export for OpenCode and Gemini CLI, and an opt-in HTTP endpoint for the Obsidian plugin',
     titleTop: 'Your workspace,',
     titleAccent: 'understood.',
     lead: 'Brokspace lives in your editor. Search every repository by meaning, ask questions answered by your own model with the code they come from, review your changes and keep the decisions that matter. Local-first, open source, no account.',
@@ -335,7 +335,7 @@ const ptBr: Messages = {
   hero: {
     badge: 'Novo',
     announcement:
-      'brok 0.37 e extensão 0.21: brok work, indexação adaptativa mais leve, embeddings sob demanda e o Hub no ar',
+      'brok 0.38: a skill brokspace embutida, skill export para OpenCode e Gemini CLI e um endpoint HTTP opcional para o plugin do Obsidian',
     titleTop: 'Seu workspace,',
     titleAccent: 'compreendido.',
     lead: 'O Brokspace fica no seu editor. Busque em todos os repositórios pelo significado, faça perguntas respondidas pelo seu próprio modelo com o código de onde vieram, revise suas alterações e guarde as decisões que importam. Local-first, código aberto, sem conta.',
