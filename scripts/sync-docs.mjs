@@ -31,6 +31,7 @@ const GUIDES = [
   'integrations',
   'memory',
   'obsidian',
+  'http-endpoint',
   'troubleshooting',
   'vector-server',
   'configuration',
