@@ -1,0 +1,23 @@
+---
+title: 存储与清理
+description: 查看工作区占用了多少空间，并释放 brok 可以重建的数据，不会动到你的记忆或配置。
+icon: HardDrive
+---
+
+索引、嵌入模型和旧项目的状态会逐渐累积。brok 会展示它保存了什么，并且只删除它能重新生成的内容。
+
+`brok storage` 和 `brok gc` 需要 brok 0.21 或更高版本。
+
+```sh
+brok storage            # size of each kind of data, per index partition, shared models, leftovers
+brok gc                 # what removing the leftovers would free; removes nothing
+brok gc --apply         # remove them, after asking
+brok gc --yes           # remove them without asking (scripts); --json for a machine-readable plan
+brok index --rebuild    # rebuild an index from scratch
+```
+
+**残留数据**包括：已不在工作区中的子模块或嵌套仓库的索引、已被替换的 chunk store 世代、超过一小时的临时文件和中断的下载、配置未使用的模型，以及项目文件夹已不存在的工作区的状态。
+
+**永不删除：** 记忆（私有、共享、全局）、`brok.yml` 及项目 `.brokspace/` 中的其他内容、源代码、shard 数据、成员克隆和 Obsidian 仓库。`brok gc` 在 brok 运行时也可安全使用：它会获取索引锁，在删除前重新测量，并跳过 brok 正在运行的工作区。
+
+**警告。** `brok doctor` 会显示工作区大小以及 `brok gc` 可释放的空间，并在超过 `brok.yml` 中 `storage:` 的阈值时发出警告，例如 `warn_reclaimable_mb`（默认 1024）。参见[配置](/zh-cn/docs/configuration#storage)和[工作区占用空间过多](/zh-cn/docs/troubleshooting/brok-cli#a-workspace-takes-too-much-space)。

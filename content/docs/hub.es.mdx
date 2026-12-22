@@ -1,0 +1,154 @@
+---
+title: Brokspace Hub (Beta)
+description: "El catálogo de Shards e Integraciones para Brokspace. Una versión Beta: explora e instala sin iniciar sesión; inicia sesión solo para publicar."
+icon: Store
+---
+
+<Callout title="Beta">
+  Brokspace Hub es una versión **Beta**. Espera cambios: listados, categorías,
+  etiquetas y señales de confianza pueden cambiar, los paquetes pueden
+  recategorizarse o eliminarse, y todavía no hay promesa de estabilidad. El catálogo
+  aún se está llenando, así que por ahora espera pocos paquetes.
+</Callout>
+
+[Brokspace Hub](https://hub.brokspace.org) está disponible y es el catálogo de lo que extiende
+Brokspace. Muestra lo que se sabe de cada paquete, y lo que no, antes de
+que lo instales. Una señal muestra evidencia, no una garantía de que un paquete sea seguro.
+
+**No necesitas iniciar sesión** para explorar, buscar, instalar o usar nada del
+Hub. El inicio de sesión es solo para desarrolladores que publican.
+
+## Dos áreas
+
+El Hub tiene dos áreas: **Shards** e **Integraciones**.
+
+| Área | Tipo | Qué es |
+|---|---|---|
+| Shards | **Agent Skills** | Paquetes o conjuntos de skills que trabajan con Brokspace siguiendo un flujo de trabajo que define el paquete, por ejemplo FDE o SDD. También se puede publicar una sola skill y usarla desde [Quick Skills](/es/docs/skills) en las apps de Brokspace, incluidas las extensiones de VS Code y VSX. |
+| Shards | **Agent Profile** | La identidad, el tono y la experiencia del agente, o un paquete completo que define quién es el agente y qué puede hacer. |
+| Shards | **Agent Tools** | Herramientas y programas integrados en Brokspace para trabajar con los agentes en el workspace, por ejemplo [brok-agent](https://github.com/brokspace/brok-agent) y [brok-api-watch](https://github.com/brokspace/brok-api-watch). |
+| Shards | **Pocket Context** | Contextos pequeños y curados (un stack, un dominio, una práctica del equipo) que se suman a los Context Packs del workspace donde se instalan. Tipo `context`; la publicación está disponible. [Crea el tuyo](/es/docs/pocket-context-tutorial). |
+| Integraciones | **Conectores (MCP)** | Un registro verificado de servidores MCP (primeras entradas: `github`, `jira`), que se agregan a cada agente de código con `brok integration add <name>` después de que apruebes lo que piden. |
+
+Los paquetes también se clasifican en categorías, 18 en total: desarrollo, calidad,
+seguridad, devops, observabilidad, bases de datos, datos e IA, búsqueda web e
+investigación, automatización de navegador, web scraping, conocimiento y docs, memoria y RAG,
+productividad, issues y planificación, chat y comunicación, control de versiones,
+archivos y almacenamiento, y otros.
+
+## Paquetes oficiales
+
+Publicados por el namespace `brokspace`, marcados como Official: [brok-fde](https://hub.brokspace.org/packages/brokspace/brok-fde),
+[brok-dock](https://hub.brokspace.org/packages/brokspace/brok-dock),
+[brok-api-watch](https://hub.brokspace.org/packages/brokspace/brok-api-watch) y
+[brok-obsidian](https://hub.brokspace.org/packages/brokspace/brok-obsidian). Configuración paso a paso de cada uno, y de
+las demás piezas oficiales: [Ecosistema](/es/docs/ecosystem).
+
+### Perfiles de agente
+
+Solo Markdown: no se ejecuta código, no hay permisos. Cada uno tiene el perfil (`agents/<name>/AGENT.md`), el mismo perfil como
+skill, para que los agentes que cargan skills obtengan el rol hoy, y dos skills de trabajo.
+
+| Shard | Quién es el agente | Skills |
+|---|---|---|
+| [`brokspace/agent-fullstack-engineer`](https://github.com/brokspace/agent-fullstack-engineer) | Un ingeniero full-stack sénior que entrega cambios pequeños, probados y de punta a punta en base de datos, API e interfaz | `fullstack-engineer`, `feature-slice`, `api-contract` |
+| [`brokspace/agent-code-reviewer`](https://github.com/brokspace/agent-code-reviewer) | Un revisor de código riguroso que encuentra defectos reales en diffs y pull requests y los reporta con evidencia y severidad | `code-reviewer`, `review-diff`, `test-gap-analysis` |
+| [`brokspace/agent-ui-ux-designer`](https://github.com/brokspace/agent-ui-ux-designer) | Un diseñador UI/UX de producto que diseña flujos claros y accesibles y escribe specs y críticas implementables | `ui-ux-designer`, `ux-flow-critique`, `ui-spec-handoff` |
+
+```sh
+brok shard install brokspace/agent-code-reviewer            # this workspace (--global for every workspace)
+brok skill export --skill code-reviewer --agent claude
+```
+
+### Shards de skills
+
+Importaciones comunitarias de repositorios públicos de skills, sin modificar y bajo sus licencias originales. No están
+afiliadas ni respaldadas por los autores originales. brok no ejecuta nada al instalar, no pide permisos y no envía
+nada. Requieren brok 0.37 o posterior.
+
+| Shard | Skills | Origen y licencia |
+|---|---|---|
+| [`skills-anthropic-documents`](https://github.com/brokspace/skills-anthropic-documents) | `docx`, `pdf`, `pptx`, `xlsx`: crear, leer y editar archivos de Word, PDF, PowerPoint y Excel | anthropics/skills, Apache-2.0 |
+| [`skills-anthropic-dev`](https://github.com/brokspace/skills-anthropic-dev) | `claude-api`, `frontend-design`, `mcp-builder`, `skill-creator`, `webapp-testing`, `web-artifacts-builder` | anthropics/skills, Apache-2.0 |
+| [`skills-openai-curated`](https://github.com/brokspace/skills-openai-curated) | 13 skills de seguridad, CI, revisión y despliegue, por ejemplo `security-threat-model`, `gh-fix-ci`, `gh-address-comments`, `playwright`, `vercel-deploy` | openai/skills (curated), Apache-2.0 y MIT |
+| [`skills-gemini`](https://github.com/brokspace/skills-gemini) | `gemini-api-dev`, `gemini-api-cli`, `gemini-embeddings-rag`, `gemini-live-api-dev` y más, para construir con la API de Gemini | google-gemini/gemini-skills, Apache-2.0 |
+
+```sh
+brok shard install https://github.com/brokspace/skills-anthropic-documents
+brok skill export          # makes the skills available to your coding agent
+```
+
+### Pocket Contexts
+
+[`brok-pocket-engineering`](https://github.com/brokspace/brok-pocket-engineering): siete Pocket Contexts oficiales de
+seguridad, revisión y diseño: `secure-coding`, `threat-modeling`, `supply-chain-security`, `code-review`,
+`security-review`, `api-design` y `system-design`. Texto original, MIT; cada uno enumera sus fuentes. Requiere brok 0.32 o
+posterior: `brok shard install https://github.com/brokspace/brok-pocket-engineering`.
+
+## Instalar
+
+```mermaid
+flowchart TB
+  find["Buscar: sitio del Hub o brok shard search"] --> install["Instalar: enlace del editor o brok shard install"]
+  install --> verify["brok verifica digest, veredicto, permisos"]
+  verify --> consent{"¿Apruebas?"}
+  consent -- sí --> ws["Instalado, fijado en shards.lock"]
+  consent -- no --> stop["No se escribe nada"]
+  ws -. opcional .-> vote["Votar: brok shard vote"]
+```
+
+1. **Desde el editor:** selecciona **Install** en la página de un paquete; el enlace abre la
+   [pantalla de consentimiento](/es/docs/vscode#instalar-desde-el-hub-y-votar) en VS Code. O ejecuta **Brokspace: Install from the Hub…**.
+2. **Desde una terminal:**
+
+   ```sh
+   brok shard search lint --type shard     # skill, agent, shard, context, integration
+   brok shard info namespace/name
+   brok shard install namespace/name       # add --global for skills and tools in every workspace
+   ```
+
+3. **Vota** por la versión exacta que instalaste: `brok shard vote namespace/name@1.2.0 up` (`down`, o `none` para
+   retirarlo). Usa el comprobante que el Hub devolvió cuando brok reportó la instalación.
+4. **Integraciones:** `brok integration add github`, luego `brok integration list`.
+
+brok reporta una instalación verificada del Hub (paquete, versión exacta y tipo de cliente, nada más) para que el Hub pueda contarla.
+Desactívalo con `brok hub reports off`, `hub.report_installs: false` en `brok.yml` o
+`BROK_HUB_REPORT_INSTALLS=0`. Qué verifica la instalación, los veredictos y las actualizaciones: [Shards](/es/docs/shards). Cualquier
+repositorio git o carpeta también se instala: `brok shard install <url>`.
+
+## Servidor MCP remoto (Beta)
+
+El Hub también ejecuta un **servidor MCP remoto**, en **Beta**. Los agentes que hablan MCP (Claude, Claude Code, ChatGPT y
+otros clientes de OpenAI, Cursor y otros) pueden conectarse a él y usar shards e integraciones del Hub directamente, sin
+instalar la extensión de Brokspace ni `brok`.
+
+Solo llega a los **shards e integraciones del Hub**. No trae el resto de Brokspace: ni índice local ni
+búsqueda semántica en tus repositorios, ni Pocket Context, ni memoria, ni el runtime de `brok`, niveles o ejecuciones. Para eso,
+usa la [extensión](/es/docs/ecosystem/vscode-extension) o el [CLI](/es/docs/getting-started).
+
+Configuración para Claude, Claude Code, OpenAI, Cursor y otros clientes: [Conecta tu IA al Hub (MCP)](/es/docs/mcp), o
+la guía paso a paso del Hub en [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
+
+## Publicar
+
+Publicar es lo único que requiere una cuenta. En el sitio del Hub, el
+asistente de publicación (`/publish`) te guía por el tipo, dónde están los archivos,
+los detalles, las verificaciones y la primera versión, y `/how-to-publish` explica
+el flujo. También puedes publicar desde una terminal con `brok shard publish` y un
+token de acceso (`brok hub login`). Un repositorio público de GitHub también se puede listar como paquete Community
+sin cuenta: `brok shard submit https://github.com/<owner>/<repo>`. Mientras el Hub esté en Beta, las cuentas que publican
+pueden limitarse a desarrolladores invitados.
+
+## Acceso a la Beta
+
+- **Explorar e instalar es abierto**: no hace falta cuenta.
+- **El inicio de sesión y la publicación están limitados** a cuentas de GitHub invitadas durante la Beta.
+- **Para pedir acceso**, abre una discusión en
+  [brokspace/brok Discussions](https://github.com/brokspace/brok/discussions) con tu nombre de usuario de GitHub
+  y lo que quieres publicar.
+
+Construye los tuyos con [Shards](/es/docs/shards) y [Quick Skills](/es/docs/skills),
+y empieza desde la
+[plantilla de shard](https://github.com/brokspace/brok-shard-template). Los shards
+que mantiene el equipo están en
+[Shards made by Brokspace](/es/docs/shards#shards-made-by-brokspace).

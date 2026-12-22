@@ -38,6 +38,55 @@ busca na web, automação de navegador, coleta de dados da web, conhecimento e
 documentação, memória e RAG, produtividade, tarefas e planejamento, chat e
 comunicação, controle de versão, arquivos e armazenamento, e outros.
 
+## Pacotes oficiais
+
+Publicados pelo namespace `brokspace`, marcados como Official: [brok-fde](https://hub.brokspace.org/packages/brokspace/brok-fde),
+[brok-dock](https://hub.brokspace.org/packages/brokspace/brok-dock),
+[brok-api-watch](https://hub.brokspace.org/packages/brokspace/brok-api-watch) e
+[brok-obsidian](https://hub.brokspace.org/packages/brokspace/brok-obsidian). A configuração passo a passo de cada um, e
+das outras peças oficiais: [Ecossistema](/docs/ecosystem).
+
+### Perfis de agente (Agent Profiles)
+
+Só Markdown: nenhum código roda, nenhuma permissão. Cada um traz o perfil (`agents/<name>/AGENT.md`), o mesmo perfil
+como skill, para que agentes que carregam skills já recebam o papel hoje, e duas skills de trabalho.
+
+| Shard | Quem é o agente | Skills |
+|---|---|---|
+| [`brokspace/agent-fullstack-engineer`](https://github.com/brokspace/agent-fullstack-engineer) | Um engenheiro full-stack sênior que entrega mudanças pequenas, testadas e de ponta a ponta no banco de dados, na API e na UI | `fullstack-engineer`, `feature-slice`, `api-contract` |
+| [`brokspace/agent-code-reviewer`](https://github.com/brokspace/agent-code-reviewer) | Um revisor de código rigoroso que encontra defeitos reais em diffs e pull requests e os relata com evidência e severidade | `code-reviewer`, `review-diff`, `test-gap-analysis` |
+| [`brokspace/agent-ui-ux-designer`](https://github.com/brokspace/agent-ui-ux-designer) | Um designer de UI/UX de produto que desenha fluxos claros e acessíveis e escreve especificações e críticas implementáveis | `ui-ux-designer`, `ux-flow-critique`, `ui-spec-handoff` |
+
+```sh
+brok shard install brokspace/agent-code-reviewer            # this workspace (--global for every workspace)
+brok skill export --skill code-reviewer --agent claude
+```
+
+### Shards de skills
+
+Importações da comunidade de repositórios públicos de skills, sem modificações e sob as licenças originais. Não têm
+vínculo nem aval dos autores originais. O brok não roda nada na instalação, não pede permissões e não envia nada.
+Precisam do brok 0.37 ou mais recente.
+
+| Shard | Skills | Origem e licença |
+|---|---|---|
+| [`skills-anthropic-documents`](https://github.com/brokspace/skills-anthropic-documents) | `docx`, `pdf`, `pptx`, `xlsx`: criar, ler e editar arquivos Word, PDF, PowerPoint e Excel | anthropics/skills, Apache-2.0 |
+| [`skills-anthropic-dev`](https://github.com/brokspace/skills-anthropic-dev) | `claude-api`, `frontend-design`, `mcp-builder`, `skill-creator`, `webapp-testing`, `web-artifacts-builder` | anthropics/skills, Apache-2.0 |
+| [`skills-openai-curated`](https://github.com/brokspace/skills-openai-curated) | 13 skills de segurança, CI, revisão e deploy, por exemplo `security-threat-model`, `gh-fix-ci`, `gh-address-comments`, `playwright`, `vercel-deploy` | openai/skills (curated), Apache-2.0 e MIT |
+| [`skills-gemini`](https://github.com/brokspace/skills-gemini) | `gemini-api-dev`, `gemini-api-cli`, `gemini-embeddings-rag`, `gemini-live-api-dev` e outras, para construir com a API do Gemini | google-gemini/gemini-skills, Apache-2.0 |
+
+```sh
+brok shard install https://github.com/brokspace/skills-anthropic-documents
+brok skill export          # makes the skills available to your coding agent
+```
+
+### Contextos de bolso (Pocket Contexts)
+
+[`brok-pocket-engineering`](https://github.com/brokspace/brok-pocket-engineering): sete Pocket Contexts oficiais de
+segurança, revisão e design: `secure-coding`, `threat-modeling`, `supply-chain-security`, `code-review`,
+`security-review`, `api-design` e `system-design`. Texto original, MIT; cada um lista as suas fontes. Precisa do brok
+0.32 ou mais recente: `brok shard install https://github.com/brokspace/brok-pocket-engineering`.
+
 ## Instalar
 
 Busque e instale pelo terminal com a CLI `brok`. Ela confere o digest do
@@ -71,7 +120,8 @@ Ele só alcança **shards e integrações do Hub**. Não traz o resto do Brokspa
 semântica nos seus repositórios, Pocket Context, memória, runtime do `brok`, níveis ou runs. Para isso, use a
 [extensão](/docs/ecosystem/vscode-extension) ou a [CLI](/docs/getting-started).
 
-Configuração para cada cliente: [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
+Configuração para Claude, Claude Code, OpenAI, Cursor e outros clientes: [Conecte sua IA ao Hub (MCP)](/pt-br/docs/mcp), ou
+o guia passo a passo do Hub em [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
 
 ## Publicar
 

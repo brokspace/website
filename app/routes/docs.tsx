@@ -11,10 +11,10 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import { use } from 'react';
 import { useMDXComponents } from '@/components/mdx';
-import { i18n, type Lang, langFromPath } from '@/lib/i18n';
+import { alternates, i18n, type Lang, langFromPath, localize, unlocalize } from '@/lib/i18n';
 import { baseOptions } from '@/lib/layout.shared';
 import { t } from '@/lib/messages';
-import { editUrl, getPageImageUrl, getPageMarkdownUrl, isSyncedGuide } from '@/lib/shared';
+import { editUrl, getPageImageUrl, getPageMarkdownUrl, isSyncedGuide, siteUrl } from '@/lib/shared';
 import { docs, source } from '@/lib/source';
 import type { Route } from './+types/docs';
 
@@ -26,6 +26,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   return {
     lang,
+    // The page in English: canonical and hreflang links name every language.
+    url: unlocalize(new URL(request.url).pathname).replace(/\/$/, '') || '/docs',
     path: page.path,
     // Pages without a translation are served in English.
     untranslated: lang !== i18n.defaultLanguage && !page.path.includes(`.${lang}.`),
@@ -37,12 +39,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 function Content({
   lang,
+  url,
   path,
   untranslated,
   markdownUrl,
   imagePath,
 }: {
   lang: Lang;
+  url: string;
   path: string;
   untranslated: boolean;
   markdownUrl: string;
@@ -60,6 +64,10 @@ function Content({
       <title>{`${page.title} | Brokspace`}</title>
       <meta name="description" content={page.description} />
       <meta property="og:image" content={imagePath} />
+      <link rel="canonical" href={`${siteUrl}${localize(lang, url)}`} />
+      {alternates(siteUrl, url).map((link) => (
+        <link key={link.hrefLang} rel="alternate" hrefLang={link.hrefLang} href={link.href} />
+      ))}
       <DocsTitle>{page.title}</DocsTitle>
       {/* Synced guides open with their description as the first sentence. */}
       {!isSyncedGuide(path) && <DocsDescription>{page.description}</DocsDescription>}
@@ -76,12 +84,13 @@ function Content({
 }
 
 export default function Page({ loaderData }: Route.ComponentProps) {
-  const { lang, path, untranslated, pageTree, imagePath, markdownUrl } = useFumadocsLoader(loaderData);
+  const { lang, url, path, untranslated, pageTree, imagePath, markdownUrl } = useFumadocsLoader(loaderData);
 
   return (
     <DocsLayout {...baseOptions(lang)} tree={pageTree}>
       <Content
         lang={lang}
+        url={url}
         path={path}
         untranslated={untranslated}
         markdownUrl={markdownUrl}

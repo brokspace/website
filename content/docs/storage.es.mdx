@@ -1,0 +1,31 @@
+---
+title: Almacenamiento y limpieza
+description: Mira cuánto espacio ocupa un workspace y libera lo que brok puede reconstruir, sin tocar tus memorias ni tu configuración.
+icon: HardDrive
+---
+
+Un índice, los modelos de embeddings y el estado de proyectos viejos se acumulan. brok muestra lo que guarda y elimina solo
+lo que puede volver a generar.
+
+`brok storage` y `brok gc` requieren brok 0.21 o posterior.
+
+```sh
+brok storage            # size of each kind of data, per index partition, shared models, leftovers
+brok gc                 # what removing the leftovers would free; removes nothing
+brok gc --apply         # remove them, after asking
+brok gc --yes           # remove them without asking (scripts); --json for a machine-readable plan
+brok index --rebuild    # rebuild an index from scratch
+```
+
+**Los restos** son: el índice de un submódulo o repositorio anidado que ya no está en el workspace, generaciones
+reemplazadas del almacén de chunks, archivos temporales y descargas detenidas de más de una hora, modelos que la
+configuración no usa y el estado de workspaces cuya carpeta de proyecto ya no existe.
+
+**Nunca se eliminan:** memorias (privadas, compartidas, globales), `brok.yml` y el resto del `.brokspace/` del
+proyecto, fuentes, datos de shards, clones de miembros y vaults de Obsidian. `brok gc` es seguro mientras brok se ejecuta:
+toma el lock del índice, vuelve a medir antes de eliminar y omite un workspace cuyo brok está en ejecución.
+
+**Advertencias.** `brok doctor` muestra el tamaño del workspace y lo que `brok gc` puede liberar, y advierte por encima de
+los límites en `storage:` de `brok.yml`, por ejemplo `warn_reclaimable_mb` (predeterminado 1024). Consulta
+[configuración](/es/docs/configuration#storage) y
+[A workspace takes too much space](/es/docs/troubleshooting/brok-cli#a-workspace-takes-too-much-space).

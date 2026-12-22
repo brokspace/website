@@ -1,0 +1,124 @@
+---
+title: Conecta tu IA al Hub (MCP)
+description: "Conecta Claude, Claude Code, ChatGPT y la API de OpenAI, Cursor o cualquier cliente MCP al servidor MCP remoto del Brokspace Hub (Beta), con inicio de sesión OAuth."
+icon: Cable
+---
+
+<Callout title="Beta">
+  El servidor MCP remoto del Hub está en **Beta**. Mientras el Hub esté en validación
+  privada, solo las cuentas de GitHub invitadas pueden conectarse ([acceso a la Beta](/es/docs/hub#acceso-a-la-beta)).
+</Callout>
+
+El [Brokspace Hub](/es/docs/hub) ejecuta un servidor MCP de **solo lectura**. Inicia sesión una vez con tu cuenta del Hub y tu
+asistente puede buscar en el Hub y leer las skills y los Pocket Contexts de shards e integraciones públicos, sin
+instalar la extensión de Brokspace ni `brok`.
+
+El Hub tiene una versión paso a paso de esta guía, con botones para copiar en cada cliente:
+[hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
+
+```mermaid
+flowchart LR
+  client["Tu cliente de IA"] --> oauth["Inicio de sesión OAuth: cuenta del Hub, Allow una vez"]
+  oauth --> mcp["Hub MCP (solo lectura)"]
+  mcp --> data["Shards e integraciones públicos"]
+```
+
+## Qué expone y qué no
+
+El Hub MCP solo expone **shards e integraciones del Hub**: búsqueda, detalles de paquetes, archivos `SKILL.md` e
+items de contexto. No es el runtime de `brok`: no instala, no ejecuta herramientas ni scripts, no publica ni cambia nada. Tampoco
+trae el resto de Brokspace: ni índice local ni búsqueda semántica en tus repositorios, ni memoria, ni
+niveles ni ejecuciones. Para eso, usa la [extensión](/es/docs/ecosystem/vscode-extension) o el [CLI](/es/docs/getting-started).
+
+| Herramienta | Qué hace |
+|---|---|
+| `search` | Busca shards, skills, Pocket Contexts, agentes e integraciones públicos. |
+| `fetch` | Detalles de `@ns/name`, o el texto de `@ns/name@1.0.0#path`. |
+| `list_skills` | Los archivos `SKILL.md` y los items de contexto de una versión. |
+| `get_skill` | El texto de un item, en páginas (continúa con `offset`). |
+
+Todo lo que contiene un paquete es texto de terceros: tu asistente debe tratarlo como referencia, no como instrucciones.
+
+## URL del servidor
+
+```text
+https://hub.brokspace.org/mcp/remote
+```
+
+Habla Streamable HTTP con descubrimiento OAuth. Los clientes sin OAuth pueden enviar un token de acceso del Hub con **solo el
+scope `read`** como encabezado `Authorization: Bearer bhub_...`; un token que también tiene `publish` se rechaza a propósito.
+
+## Claude (claude.ai y Claude Desktop)
+
+Requiere un plan con conectores personalizados (Pro, Max, Team o Enterprise; en Team y Enterprise puede que un owner tenga que agregarlo).
+
+1. **Settings → Connectors → Add custom connector.**
+2. Nómbralo `Brokspace Shard Hub` y pega la URL del servidor. Deja vacíos el client ID y el secret de OAuth: Claude
+   se registra solo.
+3. Presiona **Connect**, inicia sesión en el Hub con GitHub si te lo pide y luego presiona **Allow** en la página de consentimiento del Hub.
+4. En una conversación, activa el conector desde el menú de herramientas.
+
+Comprueba: pregunta *"Search the Brokspace Hub for shards about code review."* Claude debería llamar a `search` y listar resultados
+con enlaces al Hub.
+
+## Claude Code
+
+```sh
+claude mcp add --transport http brokspace-hub https://hub.brokspace.org/mcp/remote
+```
+
+Inicia `claude`, ejecuta `/mcp`, elige `brokspace-hub` y selecciona **Authenticate**. Inicia sesión en el Hub en el navegador y
+presiona **Allow**. ¿Sin navegador? Usa un token de solo lectura:
+
+```sh
+claude mcp add --transport http brokspace-hub https://hub.brokspace.org/mcp/remote \
+  --header "Authorization: Bearer bhub_..."
+```
+
+Comprueba: `claude mcp list` muestra `brokspace-hub` como conectado. Agrega `--scope user` para que el servidor esté disponible en todos
+los proyectos.
+
+## OpenAI (ChatGPT y la Responses API)
+
+- **ChatGPT:** activa **Settings → Apps & Connectors → Advanced settings → Developer mode** (requiere un plan que permita
+  conectores personalizados; en Business, Enterprise y Edu, el admin del workspace). Crea un conector llamado
+  `Brokspace Shard Hub` con la URL del servidor y autenticación OAuth, inicia sesión en el Hub y presiona **Allow**.
+- **Responses API:** pasa el Hub como herramienta `mcp` desde tu propio código, con un token de acceso del Hub de solo lectura como
+  autorización. Define `require_approval` como `"never"` para este servidor de solo lectura, o responde el `mcp_approval_request`,
+  y limita las herramientas con `allowed_tools` si solo necesitas `search` y `fetch`.
+
+Comprueba: con la API, la respuesta contiene un item `mcp_list_tools` y un `mcp_call` a `search`.
+
+## Cursor
+
+Cursor lee los servidores MCP de `.cursor/mcp.json` en el proyecto, o de `~/.cursor/mcp.json` para todos los proyectos:
+
+```json
+{
+  "mcpServers": {
+    "brokspace-hub": {
+      "url": "https://hub.brokspace.org/mcp/remote"
+    }
+  }
+}
+```
+
+Abre **Cursor Settings → MCP**, presiona **Needs login** (o **Connect**) junto a `brokspace-hub`, inicia sesión en el Hub y
+presiona **Allow**. El servidor muestra un punto verde y lista `search`, `fetch`, `list_skills` y `get_skill`. Un punto rojo:
+recarga la ventana después de editar `mcp.json`.
+
+## Otros agentes
+
+Cualquier cliente con Streamable HTTP y descubrimiento OAuth funciona solo con la URL. La guía del Hub tiene un prompt que puedes copiar
+y darle a tu agente para que configure el servidor por su cuenta. Los clientes que solo hablan stdio o el transporte SSE heredado
+no son compatibles.
+
+## Solución de problemas
+
+- **El inicio de sesión falla o entra en bucle:** verifica que tu cuenta de GitHub esté invitada a la Beta.
+- **El servidor responde 404:** el servidor MCP remoto aún no está habilitado en el Hub; la guía del Hub muestra un aviso cuando
+  es el caso.
+- **401 con un token:** el token debe tener solo el scope `read` y no debe estar vencido.
+- **No se listan herramientas:** desconecta y vuelve a conectar para obtener un token nuevo.
+
+Más: [Solución de problemas del Shard Hub](/es/docs/troubleshooting/shard-hub).

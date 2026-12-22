@@ -1,0 +1,135 @@
+---
+title: 在编辑器中使用 Brokspace
+description: 在 VS Code、Cursor、Devin Desktop 或 Kiro 中安装扩展，设置一个文件夹并提出第一个问题，大约只需五分钟。
+---
+
+Brokspace 扩展是使用 Brokspace 的主要方式。它可在 Visual Studio Code 中运行，并设计为可在基于它的编辑器中运行，例如 Cursor、Devin Desktop（原 Windsurf）、Kiro 和 VSCodium。读完本页后，你将拥有一个已建立索引的文件夹、一个搜索快捷键，以及一个会附上所用代码来回答问题的助手。
+
+**你需要：** VS Code 1.94 或更高版本（或基于它的编辑器）以及一个项目文件夹。本地模型是可选的。在 Windows 上，brok 需要 [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)（x64）；大多数机器已经安装，缺失时设置清单会提示。
+
+手头没有项目？克隆示例项目 [example-nestjs](https://github.com/brokspace/example-nestjs)。
+
+<Steps>
+<Step>
+
+### 安装扩展
+
+<Tabs items={['VS Code', 'Cursor, Devin Desktop, Kiro, VSCodium', '从文件安装']}>
+<Tab value="VS Code">
+
+从 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=brokspace.brokspace) 安装 **Brokspace**，或在扩展视图中搜索它，或运行：
+
+```sh
+code --install-extension brokspace.brokspace
+```
+
+</Tab>
+<Tab value="Cursor, Devin Desktop, Kiro, VSCodium">
+
+这些编辑器从 [Open VSX](https://open-vsx.org/extension/brokspace/brokspace) 安装扩展。打开扩展视图，搜索 **Brokspace** 并安装 `brokspace.brokspace`。
+
+我们只在 VS Code 中测试。扩展使用公开的扩展 API，若某项功能需要你的编辑器缺少的 API，该功能会被关闭，其余功能照常工作。参见[其他编辑器](/zh-cn/docs/vscode#其他编辑器)。
+
+</Tab>
+<Tab value="从文件安装">
+
+从 [GitHub releases](https://github.com/brokspace/vscode/releases) 下载 `brokspace-<version>.vsix`，然后在命令面板中运行 **Extensions: Install from VSIX**。对于无法访问互联网的机器，请参见[离线安装](/zh-cn/docs/offline)。
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### 打开助手
+
+打开你的项目文件夹。在 VS Code 1.106 或更高版本中，Brokspace 位于右侧的**辅助侧边栏**；用 **Brokspace: Open the Assistant**（`Ctrl+Shift+Alt+B`，macOS 上为 `Cmd+Shift+Option+B`）显示它。在 VS Code 1.94 到 1.105 中，它在活动栏中有一个图标。
+
+一份简短的入门清单会引导你完成后续步骤。关掉了？**Brokspace: Get Started** 可以重新打开它。
+
+</Step>
+<Step>
+
+### 获取 brok
+
+扩展运行在 Brokspace 引擎 `brok` 之上。如果尚未安装，扩展会先征求你的同意。选择 **Download** 后，它会：
+
+- 从 [brok](https://github.com/brokspace/brok/releases) 和 [brok-agent](https://github.com/brokspace/brok-agent/releases) 的 GitHub releases 下载适用于你平台的 `brok` 和 `brok-agent`；
+- 用已发布的 SHA-256 校验每个文件，任何一个不匹配则不安装任何内容；
+- 将它们保存在扩展自己的存储文件夹中：无需管理员权限，也不修改你的 `PATH`。
+
+更喜欢包管理器？用 [Homebrew、APT 或安装脚本](/zh-cn/docs/getting-started#1-install-brok)安装 brok，然后选择 **Check again**。你自行安装的 brok 总是优先于下载的副本。
+
+</Step>
+<Step>
+
+### 设置文件夹
+
+按照清单操作，或在命令面板中运行 **Brokspace: Set Up Workspace**。它会创建 `.brokspace/brok.yml`，为文件夹建立索引并启动 brok。索引在后台运行，此时状态栏会显示旋转图标；首轮快速处理后即可使用关键词搜索，语义搜索随后可用。
+
+</Step>
+<Step>
+
+### 选择模型（可选）
+
+搜索无需任何模型。回答、审查和提交信息需要一个模型：
+
+- **本地、免费且私密：** 安装 [Ollama](https://ollama.com) 并拉取适合你机器的模型，例如在没有 GPU 的 16 GB 笔记本上运行 `ollama pull qwen2.5-coder:3b`。[本地 LLM](/zh-cn/docs/local-llm) 指南中有完整的表格。
+- **托管服务：** 运行 **Brokspace: Add Model Provider…**。密钥保存在环境变量中，绝不写入文件。
+
+- **你已在用的 CLI：** Claude Code、Codex、Gemini CLI 或 Qwen Code 可以使用它们自己的登录来回答。在 **Settings > AI Models** 中添加。你的问题和检索到的代码会发送给该 CLI 的提供商。
+
+在助手中的 **Send** 旁边选择模型。
+
+</Step>
+<Step>
+
+### 搜索与提问
+
+- **搜索：** `Ctrl+Alt+F`（macOS 上为 `Cmd+Shift+Option+F`）。描述代码的作用：`where do we validate tokens`。
+- **提问：** 在助手中输入问题，例如 `How does the refresh flow work?`。回答会列出来源；点击即可打开对应的代码行。
+- **一个输入框两种用途：** 在消息框上方，**Auto** 自动决定搜索还是回答，**Ask** 和 **Search** 则强制使用其中一种。
+- **命令：** 在消息框中输入 `/` 可使用 `/review`、`/skill`、`/search`、`/remember`、`/level` 和 `/agent`；输入 `@` 或点击 **+** 可附加当前文件、选中内容、你的更改或文件中的错误。
+
+</Step>
+<Step>
+
+### 让它成为日常习惯
+
+1. 用 **Brokspace: Build Context for a Task…** 开始一项任务，并查看**上下文面板**：固定重要的内容，移除无关的内容。
+2. 附上该上下文包提问；打开来源查看。
+3. 保存你确定下来的结论：选中代码，按 `Ctrl+Alt+M`。
+4. 提交之前：运行 `/review staged`，然后在源代码管理中使用 **Write Commit Message**。
+
+包含 shard 和 Hub 的完整流程：[在 VS Code 中使用 Brokspace 的一天](/zh-cn/docs/cookbooks/daily-workflow)。
+
+</Step>
+</Steps>
+
+## 哪些内容留在你的机器上
+
+索引、记忆、会话历史和搜索都保留在本地。当你提问时，brok 会将你的问题、检索到的片段、最近几轮对话以及你附加的上下文发送给你配置的模型；使用 Ollama 或 LM Studio 时，这些内容同样留在你的机器上。包含凭据的文件和 Git 忽略的文件永远不会被附加。详情请参见[哪些内容留在本地、哪些会被发送](/zh-cn/docs/vscode#哪些内容留在本地哪些会被发送)。
+
+## 如果出现问题
+
+- 将鼠标悬停在状态栏中的 Brokspace 项上：它会显示哪些已就绪，并给出下一步建议。
+- **Brokspace: Doctor** 会检查可执行文件、工作区和服务。
+- **Brokspace: Report a Bug…** 会打开一个预填诊断信息的 issue，其中的密钥已被遮盖。
+- 更多内容见[故障排除](/zh-cn/docs/troubleshooting)。
+
+## 下一步
+
+<Cards>
+  <Card title="为编码智能体提供上下文" href="/zh-cn/docs/quickstarts/coding-agents">
+    在 Claude Code、Cursor、Copilot 和 Codex 中使用相同的搜索和记忆。
+  </Card>
+  <Card title="同时搜索前端及其 API" href="/zh-cn/docs/cookbooks/search-across-repositories">
+    关联你同时处理的多个仓库。
+  </Card>
+  <Card title="用你自己的模型审查和提交" href="/zh-cn/docs/cookbooks/review-and-commit">
+    基于 diff 进行初步审查并生成提交信息。
+  </Card>
+  <Card title="扩展的全部功能" href="/zh-cn/docs/vscode">
+    每个界面、命令和设置。
+  </Card>
+</Cards>

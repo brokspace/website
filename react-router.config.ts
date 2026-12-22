@@ -30,8 +30,9 @@ export default {
 
     // Every page exists in every language: a missing translation shows the English page.
     const pages = new Set<string>();
+    const suffix = new RegExp(`\\.(?:${i18n.languages.join('|')})(\\.mdx?)$`);
     for await (const entry of glob(['**/*.mdx', '**/*.md'], { cwd: 'content/docs' })) {
-      pages.add(getSlugs(entry.replace(/\.pt-br(\.mdx?)$/, '$1')).join('/'));
+      pages.add(getSlugs(entry.replace(suffix, '$1')).join('/'));
     }
     for (const page of pages) {
       const slugs = page ? page.split('/') : [];
