@@ -75,6 +75,18 @@ Turn that off with `brok hub reports off`, `hub.report_installs: false` in `brok
 `BROK_HUB_REPORT_INSTALLS=0`. What install checks, the verdicts and updates: [Shards](/docs/shards). Any git
 repository or folder installs too: `brok shard install <url>`.
 
+## Remote MCP server (Beta)
+
+The Hub also runs a **remote MCP server**, in **Beta**. Agents that speak MCP (Claude, Claude Code, ChatGPT and
+other OpenAI clients, Cursor and others) can connect to it and use Hub shards and integrations directly, without
+installing the Brokspace extension or `brok`.
+
+It only reaches **Hub shards and integrations**. It does not bring the rest of Brokspace: no local index or
+semantic search over your repositories, no Pocket Context, no memory, no `brok` runtime, levels or runs. For those,
+use the [extension](/docs/ecosystem/vscode-extension) or the [CLI](/docs/getting-started).
+
+Setup for each client: [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
+
 ## Publish
 
 Publishing is the only thing that needs an account. On the Hub's website the

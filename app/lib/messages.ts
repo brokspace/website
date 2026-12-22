@@ -119,7 +119,7 @@ const en = {
     soon: {
       hub: {
         title: 'Brokspace Hub',
-        body: 'The catalog of shards, skills and integrations, at hub.brokspace.org. Install in one click from the extension or with global shards; see permissions, install reports and votes first.',
+        body: 'The catalog of shards, skills and integrations, at hub.brokspace.org. Install in one click from the extension or with global shards; see permissions, install reports and votes first. A remote MCP server (Beta) also lets Claude, ChatGPT, Cursor and other agents use Hub shards and integrations without the extension.',
       },
       desktop: {
         title: 'Brokspace Desktop',
@@ -417,7 +417,7 @@ const ptBr: Messages = {
     soon: {
       hub: {
         title: 'Brokspace Hub',
-        body: 'O catálogo de shards, skills e integrações, em hub.brokspace.org. Instale em um clique pela extensão ou como shard global; veja antes permissões, relatórios de instalação e votos.',
+        body: 'O catálogo de shards, skills e integrações, em hub.brokspace.org. Instale em um clique pela extensão ou como shard global; veja antes permissões, relatórios de instalação e votos. Um servidor MCP remoto (Beta) também deixa Claude, ChatGPT, Cursor e outros agentes usarem shards e integrações do Hub sem a extensão.',
       },
       desktop: {
         title: 'Brokspace Desktop',

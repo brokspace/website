@@ -61,6 +61,18 @@ No editor, o botão **Install** da página do pacote abre a
 exata: `brok shard vote namespace/name@1.2.0 up` (`down`, ou `none` para desfazer). O brok informa ao Hub as
 instalações verificadas (pacote, versão e tipo de cliente); desligue com `brok hub reports off`.
 
+## Servidor MCP remoto (Beta)
+
+O Hub também oferece um **servidor MCP remoto**, em **Beta**. Agentes que falam MCP (Claude, Claude Code, ChatGPT e
+outros clientes da OpenAI, Cursor e outros) podem se conectar a ele e usar shards e integrações do Hub
+diretamente, sem instalar a extensão do Brokspace nem o `brok`.
+
+Ele só alcança **shards e integrações do Hub**. Não traz o resto do Brokspace: nada de índice local ou busca
+semântica nos seus repositórios, Pocket Context, memória, runtime do `brok`, níveis ou runs. Para isso, use a
+[extensão](/docs/ecosystem/vscode-extension) ou a [CLI](/docs/getting-started).
+
+Configuração para cada cliente: [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
+
 ## Publicar
 
 Publicar é a única coisa que exige uma conta. No site do Hub, o assistente de
