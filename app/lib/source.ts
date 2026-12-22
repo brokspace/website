@@ -5,14 +5,15 @@ import { defineDocs } from 'fumadocs-mdx/macro';
 import { createElement } from 'react';
 import { i18n } from './i18n';
 import { docIcons } from './icons';
+import { remarkC4 } from './remark-c4';
 import { docsRoute } from './shared';
 
 export const docs = defineDocs({
   dir: 'content/docs',
   docs: {
     async: true,
-    // Mermaid code blocks become <Mermaid /> (app/components/mermaid.tsx).
-    mdxOptions: applyMdxPreset({ remarkPlugins: (plugins) => [remarkMdxMermaid, ...plugins] }),
+    // Mermaid code blocks become <Mermaid /> (app/components/mermaid.tsx), c4 blocks <C4Diagram /> (app/components/c4).
+    mdxOptions: applyMdxPreset({ remarkPlugins: (plugins) => [remarkMdxMermaid, remarkC4, ...plugins] }),
     postprocess: {
       includeProcessedMarkdown: true,
     },
