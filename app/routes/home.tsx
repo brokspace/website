@@ -304,12 +304,12 @@ function Hero() {
             {m.lead}
           </p>
           <div className="mt-8 flex animate-rise flex-col items-stretch justify-center gap-3 [animation-delay:240ms] sm:flex-row sm:items-center">
-            <a href={links.marketplace} className={primaryButton}>
+            <a href={links.openVsx} className={primaryButton}>
               <Download className="size-4" aria-hidden="true" />
-              {m.primary}
-            </a>
-            <a href={links.openVsx} className={secondaryButton}>
               {m.secondary}
+            </a>
+            <a href={links.marketplace} className={secondaryButton}>
+              {m.primary}
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           </div>
@@ -754,12 +754,12 @@ function GetStarted() {
           <StepCard n={1} title={m.steps.install.title}>
             <p>{m.steps.install.body}</p>
             <div className="mt-5 flex flex-col gap-2">
-              <a href={links.marketplace} className={cn(primaryButton, 'h-10 px-4 text-sm')}>
+              <a href={links.openVsx} className={cn(primaryButton, 'h-10 px-4 text-sm')}>
                 <Download className="size-4" aria-hidden="true" />
-                {m.marketplace}
-              </a>
-              <a href={links.openVsx} className={cn(secondaryButton, 'h-10 px-4 text-sm')}>
                 {m.openVsx}
+              </a>
+              <a href={links.marketplace} className={cn(secondaryButton, 'h-10 px-4 text-sm')}>
+                {m.marketplace}
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
             </div>
