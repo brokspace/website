@@ -1,10 +1,10 @@
 import { Languages } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { cn } from '@/lib/cn';
-import { langFromPath, locales, switchLang } from '@/lib/i18n';
+import { htmlLang, langFromPath, locales, shortLabel, switchLang } from '@/lib/i18n';
 import { useMessages } from '@/lib/use-lang';
 
-/** EN / PT links to the same page in the other language. */
+/** EN / PT / ES / 中文 links to the same page in each language. */
 export function LanguageSwitch({ className }: { className?: string }) {
   const { pathname } = useLocation();
   const current = langFromPath(pathname);
@@ -23,8 +23,8 @@ export function LanguageSwitch({ className }: { className?: string }) {
         <Link
           key={locale}
           to={switchLang(pathname, locale)}
-          hrefLang={locale === 'pt-br' ? 'pt-BR' : locale}
-          lang={locale === 'pt-br' ? 'pt-BR' : locale}
+          hrefLang={htmlLang[locale]}
+          lang={htmlLang[locale]}
           title={name}
           aria-current={locale === current ? 'true' : undefined}
           className={cn(
@@ -32,7 +32,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
             locale === current ? 'bg-white/10 text-snow' : 'text-mist hover:text-snow',
           )}
         >
-          {locale === 'pt-br' ? 'PT' : 'EN'}
+          {shortLabel[locale]}
         </Link>
       ))}
     </nav>

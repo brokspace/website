@@ -38,7 +38,7 @@ import { UseCases } from '@/components/landing/use-cases';
 import { Logo, Mark } from '@/components/logo';
 import { cn } from '@/lib/cn';
 import { fetchStars, formatStars, useStars } from '@/lib/github';
-import { i18n, langFromPath, localize, ogLocale } from '@/lib/i18n';
+import { alternates, langFromPath, localize, ogLocale } from '@/lib/i18n';
 import { type Messages, t } from '@/lib/messages';
 import { appName, links, siteUrl } from '@/lib/shared';
 import { useLang, useMessages } from '@/lib/use-lang';
@@ -60,13 +60,7 @@ export function meta({ location }: Route.MetaArgs) {
     { property: 'og:locale', content: ogLocale[lang] },
     { name: 'twitter:card', content: 'summary_large_image' },
     { tagName: 'link', rel: 'canonical', href: url },
-    ...i18n.languages.map((other) => ({
-      tagName: 'link',
-      rel: 'alternate',
-      hrefLang: other === 'pt-br' ? 'pt-BR' : other,
-      href: `${siteUrl}${localize(other, '/')}`.replace(/\/$/, ''),
-    })),
-    { tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: siteUrl },
+    ...alternates(siteUrl, '/').map((link) => ({ tagName: 'link', rel: 'alternate', ...link })),
   ];
 }
 

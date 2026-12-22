@@ -1,0 +1,12 @@
+{
+  "title": "实战手册",
+  "defaultOpen": false,
+  "pages": [
+    "daily-workflow",
+    "search-across-repositories",
+    "review-and-commit",
+    "memory-and-handover",
+    "team-setup"
+  ],
+  "icon": "ChefHat"
+}

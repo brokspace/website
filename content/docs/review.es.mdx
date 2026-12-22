@@ -1,0 +1,80 @@
+---
+title: Revisar cambios
+description: Revisa un cambio en el editor o en la terminal, con un reporte determinista que no envía nada a ningún lado, y tu propio modelo solo cuando lo pidas.
+icon: GitPullRequest
+---
+
+Brokspace revisa un cambio de dos formas, y tú eliges hasta dónde llega tu código.
+
+- **El reporte de revisión** (`brok review --report`) ejecuta analizadores deterministas sobre el diff: qué archivos
+  cambiaron y por qué algunos se omiten, qué definiciones toca el cambio, valores que parecen secretos,
+  código fuente modificado sin un test cerca y, opcionalmente, los checks de tu proyecto. Sin modelo, sin red, sin
+  credenciales: nada sale de tu máquina. Escribe JSON, Markdown o SARIF, para personas, scripts y CI.
+- **Una revisión con modelo** agrega la opinión de tu modelo. En el editor es `/review`; en una terminal,
+  `brok review` o `brok review --report --with-model`.
+
+`brok review --report` requiere brok 0.21 o posterior, y `--with-model` brok 0.22 o posterior. El formato completo está en
+[el reporte de revisión](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/report.md).
+
+## En el editor
+
+Pon en stage lo que quieres revisar y escribe `/review staged` en el Brokspace Assistant, o ejecuta **Brokspace: Review
+Staged Changes**. **Review Uncommitted Changes** lee todo lo que aún no tiene commit. Esta es una revisión con modelo:
+requiere un modelo y el shard `brok-agent`. Consulta [Revisar y hacer commit](/es/docs/cookbooks/review-and-commit).
+
+## En una terminal
+
+```sh
+brok review --report                              # the uncommitted changes, JSON on stdout
+brok review --report review.md --format markdown  # to a file, for people
+brok review --staged --report --format sarif      # the staged changes, SARIF 2.1.0
+brok review --base main --head feature --report   # main...feature, read from git objects
+brok review --report --verify default --yes       # also run a validation profile (CI)
+brok review --report --with-model                 # also ask your model, through brok-agent
+```
+
+| Flag | Significado |
+|---|---|
+| `--report [FILE]` | Escribe el reporte en `FILE`, o en stdout. |
+| `--format json\|markdown\|sarif` | `json` (predeterminado), o una conversión de él. |
+| `--staged` / `--base <rev>` / `--head <rev>` | Qué revisar. Con `--head`, los archivos se leen de los objetos de git; no se hace checkout de nada. |
+| `--fail-on note\|warning\|error` | La severidad más baja que hace fallar la ejecución (predeterminado `error`). |
+| `--verify <profile>` | También ejecuta un perfil de [validación](/es/docs/configuration#validation), con las reglas de aprobación de `brok verify`. |
+| `--with-model` | También le pide hallazgos a un modelo ([abajo](#qué-se-envía-y-a-dónde)). |
+| `--fail-on-hypotheses` | Con `--with-model`: los hallazgos del modelo también pueden hacer fallar la ejecución. |
+
+Los códigos de salida son los de `brok verify`: `0` nada alcanza `--fail-on`, `1` un hallazgo o un check
+obligatorio falló, `2` un error de uso, `3` un analizador obligatorio no pudo ejecutarse.
+
+Cuando la carpeta tiene un índice de Brokspace, el reporte también incluye el código alrededor del cambio: definiciones de
+los símbolos modificados, lugares que los mencionan y tests, limitados por `review.context` en la
+[configuración](/es/docs/configuration#review). Ejecuta `brok index` primero, o mantén `brok run` en marcha.
+
+## Qué se envía y a dónde
+
+| Ejecutas | Qué sale del proceso | A dónde va |
+|---|---|---|
+| `brok review --report` | Nada. | A ningún lado. |
+| `--report --with-model`, proveedor local (Ollama, LM Studio) | Un prompt: el diff enmascarado y hasta 3.000 caracteres de contexto. | brok-agent, luego el servidor local. Nada sale de la máquina. |
+| `--report --with-model`, proveedor alojado | El mismo prompt. | Ese proveedor, solo cuando lo nombras con `--provider` o `llm.roles.reviewer`. `llm.default` por sí solo nunca envía un diff fuera de la máquina. |
+| `brok review` (sin `--report`), o `/review` en el editor | El diff (hasta 14.000 caracteres) y cuatro extractos del índice. | Tu proveedor configurado. |
+
+Un [CLI de agente](/es/docs/local-llm#agent-clis-as-models) usado como modelo cuenta como alojado: envía el prompt a su
+propio proveedor.
+
+Los archivos que contienen credenciales nunca se envían, y los valores que parecen secretos se reemplazan por `[secret]`.
+brok imprime en stderr a qué proveedor envía y qué dejó fuera.
+
+## En pull requests de GitHub
+
+brok incluye dos workflows que revisan cada pull request, incluidos los de forks, y publican un check y un comentario sin
+darle ningún secreto al código del pull request. Consulta
+[el workflow de revisión de GitHub](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/github-workflow.md) para
+copiarlos a tu repositorio.
+
+## Cómo leer los hallazgos
+
+Cada hallazgo tiene una **severidad** (cuánto importa si es cierto) y una **confianza** (qué tan probable es que sea
+cierto). Los hallazgos de los analizadores son **observados**; los de un modelo son siempre **hipótesis**, verificadas contra el
+diff (un hallazgo cuya evidencia no está en el cambio se descarta) y nunca hacen fallar una ejecución a menos que pases
+`--fail-on-hypotheses`. Un patrón no es una prueba: un hallazgo de secreto dice que un valor parece un secreto.

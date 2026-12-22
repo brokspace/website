@@ -14,7 +14,7 @@ import './app.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import { isMarkdownPreferred, rewritePath } from 'fumadocs-core/negotiation';
 import { htmlLang, i18n, isLang, langFromPath, locales, switchLang } from '@/lib/i18n';
-import { uiPtBr } from '@/lib/messages';
+import { uiTranslations } from '@/lib/messages';
 import { appName, docsContentRoute, docsRoute } from '@/lib/shared';
 import NotFound from './routes/not-found';
 
@@ -57,7 +57,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             locales,
             defaultLanguage: i18n.defaultLanguage,
             hideLocale: i18n.hideLocale,
-            translations: lang === 'pt-br' ? uiPtBr : undefined,
+            translations: uiTranslations[lang],
             onLocaleChange: (next) => {
               if (isLang(next)) navigate(switchLang(pathname, next));
             },

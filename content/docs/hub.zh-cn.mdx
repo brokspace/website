@@ -1,0 +1,140 @@
+---
+title: Brokspace Hub（Beta）
+description: "Brokspace 的 Shards 与 Integrations 目录。Beta 版本：无需登录即可浏览和安装，只有发布时才需要登录。"
+icon: Store
+---
+
+<Callout title="Beta">
+  Brokspace Hub 目前是 **Beta** 版本。请预期会有变化：列表、分类、标签和信任信号都可能调整，
+  包可能被重新分类或移除，目前还没有稳定性承诺。目录仍在填充中，所以暂时包的数量不多。
+</Callout>
+
+[Brokspace Hub](https://hub.brokspace.org) 已经上线，它是扩展 Brokspace 的内容目录。在你安装之前，
+它会展示关于每个包已知的信息，以及未知的信息。信号代表的是证据，而不是包安全的保证。
+
+浏览、搜索、安装或使用 Hub 上的任何内容都**无需登录**。只有发布内容的开发者才需要登录。
+
+## 两个区域
+
+Hub 分为两个区域：**Shards** 和 **Integrations**。
+
+| 区域 | 类型 | 说明 |
+|---|---|---|
+| Shards | **Agent Skills** | 技能包或技能集合，按照包所定义的工作流（例如 FDE 或 SDD）与 Brokspace 协同工作。也可以发布单个技能，并在 Brokspace 应用（包括 VS Code 和 VSX 扩展）中通过 [Quick Skills](/zh-cn/docs/skills) 使用。 |
+| Shards | **Agent Profile** | 智能体的身份、语气和专业领域，或者一个完整定义智能体是谁、能做什么的包。 |
+| Shards | **Agent Tools** | 集成到 Brokspace 中、与工作区内智能体协作的工具和程序，例如 [brok-agent](https://github.com/brokspace/brok-agent) 和 [brok-api-watch](https://github.com/brokspace/brok-api-watch)。 |
+| Shards | **Pocket Context** | 小而精的上下文（一个技术栈、一个领域、一种团队实践），会加入所安装工作区的 Context Packs。类型为 `context`；已开放发布。[创建你自己的](/zh-cn/docs/pocket-context-tutorial)。 |
+| Integrations | **Connectors (MCP)** | 经过审核的 MCP 服务器注册表（首批条目：`github`、`jira`），在你批准其请求的权限后，通过 `brok integration add <name>` 添加到每个编码智能体。 |
+
+包还按分类归档，共 18 类：开发、质量、安全、DevOps、可观测性、数据库、数据与 AI、网络搜索与研究、
+浏览器自动化、网页抓取、知识与文档、记忆与 RAG、生产力、议题与规划、聊天与沟通、版本控制、
+文件与存储，以及其他。
+
+## 官方包
+
+由 `brokspace` 命名空间发布并标记为 Official：[brok-fde](https://hub.brokspace.org/packages/brokspace/brok-fde)、
+[brok-dock](https://hub.brokspace.org/packages/brokspace/brok-dock)、
+[brok-api-watch](https://hub.brokspace.org/packages/brokspace/brok-api-watch) 和
+[brok-obsidian](https://hub.brokspace.org/packages/brokspace/brok-obsidian)。每个包以及其他官方组件的分步配置见：
+[生态系统](/zh-cn/docs/ecosystem)。
+
+### 智能体配置（Agent profiles）
+
+仅包含 Markdown：不运行任何代码，不需要任何权限。每个都包含配置文件（`agents/<name>/AGENT.md`）、
+作为技能的同一份配置（这样加载技能的智能体现在就能获得该角色），以及两个实用技能。
+
+| Shard | 智能体是谁 | 技能 |
+|---|---|---|
+| [`brokspace/agent-fullstack-engineer`](https://github.com/brokspace/agent-fullstack-engineer) | 资深全栈工程师，跨数据库、API 和 UI 交付小而经过测试的端到端改动 | `fullstack-engineer`、`feature-slice`、`api-contract` |
+| [`brokspace/agent-code-reviewer`](https://github.com/brokspace/agent-code-reviewer) | 严谨的代码审查者，在 diff 和拉取请求中找出真实缺陷，并附上证据和严重程度 | `code-reviewer`、`review-diff`、`test-gap-analysis` |
+| [`brokspace/agent-ui-ux-designer`](https://github.com/brokspace/agent-ui-ux-designer) | 产品 UI/UX 设计师，设计清晰、无障碍的流程，并编写可落地的规格说明和评审意见 | `ui-ux-designer`、`ux-flow-critique`、`ui-spec-handoff` |
+
+```sh
+brok shard install brokspace/agent-code-reviewer            # this workspace (--global for every workspace)
+brok skill export --skill code-reviewer --agent claude
+```
+
+### 技能 Shards
+
+对公开技能仓库的社区导入，未做修改，并沿用原始许可证。它们与上游作者没有关联，也未获其背书。
+安装时 brok 不运行任何东西、不请求任何权限、也不发送任何数据。需要 brok 0.37 或更高版本。
+
+| Shard | 技能 | 来源与许可证 |
+|---|---|---|
+| [`skills-anthropic-documents`](https://github.com/brokspace/skills-anthropic-documents) | `docx`、`pdf`、`pptx`、`xlsx`：创建、读取和编辑 Word、PDF、PowerPoint 和 Excel 文件 | anthropics/skills，Apache-2.0 |
+| [`skills-anthropic-dev`](https://github.com/brokspace/skills-anthropic-dev) | `claude-api`、`frontend-design`、`mcp-builder`、`skill-creator`、`webapp-testing`、`web-artifacts-builder` | anthropics/skills，Apache-2.0 |
+| [`skills-openai-curated`](https://github.com/brokspace/skills-openai-curated) | 13 个安全、CI、审查和部署技能，例如 `security-threat-model`、`gh-fix-ci`、`gh-address-comments`、`playwright`、`vercel-deploy` | openai/skills（精选），Apache-2.0 和 MIT |
+| [`skills-gemini`](https://github.com/brokspace/skills-gemini) | `gemini-api-dev`、`gemini-api-cli`、`gemini-embeddings-rag`、`gemini-live-api-dev` 等，用于基于 Gemini API 构建 | google-gemini/gemini-skills，Apache-2.0 |
+
+```sh
+brok shard install https://github.com/brokspace/skills-anthropic-documents
+brok skill export          # makes the skills available to your coding agent
+```
+
+### Pocket Contexts
+
+[`brok-pocket-engineering`](https://github.com/brokspace/brok-pocket-engineering)：七个面向安全、审查和设计的官方
+Pocket Context：`secure-coding`、`threat-modeling`、`supply-chain-security`、`code-review`、
+`security-review`、`api-design` 和 `system-design`。原创内容，MIT 许可；每个都列出了参考来源。需要 brok 0.32 或更高版本：
+`brok shard install https://github.com/brokspace/brok-pocket-engineering`。
+
+## 安装
+
+```mermaid
+flowchart TB
+  find["查找：Hub 网站或 brok shard search"] --> install["安装：编辑器链接或 brok shard install"]
+  install --> verify["brok 校验摘要、结论和权限"]
+  verify --> consent{"你是否批准？"}
+  consent -- "是" --> ws["已安装，固定在 shards.lock 中"]
+  consent -- "否" --> stop["不写入任何内容"]
+  ws -. "可选" .-> vote["投票：brok shard vote"]
+```
+
+1. **在编辑器中：** 在包页面上选择 **Install**；该链接会在 VS Code 中打开
+   [同意界面](/zh-cn/docs/vscode#install-from-the-hub-and-vote)。也可以运行 **Brokspace: Install from the Hub…**。
+2. **在终端中：**
+
+   ```sh
+   brok shard search lint --type shard     # skill, agent, shard, context, integration
+   brok shard info namespace/name
+   brok shard install namespace/name       # add --global for skills and tools in every workspace
+   ```
+
+3. **投票**：针对你安装的确切版本投票：`brok shard vote namespace/name@1.2.0 up`（`down`，或用 `none` 撤回）。
+   它使用 brok 上报安装时 Hub 返回的回执。
+4. **Integrations：** `brok integration add github`，然后 `brok integration list`。
+
+brok 会上报经过验证的 Hub 安装（仅包含包、确切版本和客户端类型），以便 Hub 统计。
+可以通过 `brok hub reports off`、`brok.yml` 中的 `hub.report_installs: false` 或
+`BROK_HUB_REPORT_INSTALLS=0` 关闭。安装时检查什么、结论和更新：参见 [Shards](/zh-cn/docs/shards)。任何 git
+仓库或文件夹也都可以安装：`brok shard install <url>`。
+
+## 远程 MCP 服务器（Beta）
+
+Hub 还运行一个**远程 MCP 服务器**，目前为 **Beta**。支持 MCP 的智能体（Claude、Claude Code、ChatGPT 及其他
+OpenAI 客户端、Cursor 等）可以连接它，直接使用 Hub 的 shards 和 integrations，无需安装 Brokspace 扩展或 `brok`。
+
+它只能访问 **Hub 的 shards 和 integrations**，不包含 Brokspace 的其他部分：没有本地索引或对你仓库的语义搜索，
+没有 Pocket Context，没有记忆，没有 `brok` 运行时、级别或运行。如需这些功能，请使用
+[扩展](/zh-cn/docs/ecosystem/vscode-extension) 或 [CLI](/zh-cn/docs/getting-started)。
+
+Claude、Claude Code、OpenAI、Cursor 及其他客户端的配置方法：[将你的 AI 连接到 Hub（MCP）](/zh-cn/docs/mcp)，或
+Hub 上的分步指南 [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp)。
+
+## 发布
+
+发布是唯一需要账号的操作。在 Hub 网站上，发布向导（`/publish`）会引导你完成类型、文件位置、详细信息、
+检查和第一个版本，`/how-to-publish` 页面介绍了整个流程。你也可以在终端中使用 `brok shard publish` 和
+访问令牌（`brok hub login`）发布。公开的 GitHub 仓库也可以无需账号作为 Community 包上架：
+`brok shard submit https://github.com/<owner>/<repo>`。Hub 处于 Beta 期间，发布账号可能仅限受邀开发者。
+
+## Beta 访问
+
+- **浏览和安装是开放的**：无需账号。
+- **登录和发布**在 Beta 期间仅限受邀的 GitHub 账号。
+- **申请访问**：在 [brokspace/brok Discussions](https://github.com/brokspace/brok/discussions) 中发起讨论，
+  附上你的 GitHub 用户名以及你想发布的内容。
+
+使用 [Shards](/zh-cn/docs/shards) 和 [Quick Skills](/zh-cn/docs/skills) 构建你自己的包，
+并从 [shard 模板](https://github.com/brokspace/brok-shard-template) 开始。团队维护的 shards 列在
+[Brokspace 制作的 Shards](/zh-cn/docs/shards#shards-made-by-brokspace) 中。

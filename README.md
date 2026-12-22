@@ -65,17 +65,21 @@ Every page is also served as Markdown for LLMs: `/llms.txt`,
 
 ## Languages
 
-English lives at `/` and `/docs/...`, Brazilian Portuguese under `/pt-br`
-(`/pt-br/docs/...`). The header and the docs sidebar switch between them on
-the same page.
+English lives at `/` and `/docs/...`; Brazilian Portuguese, Spanish and
+Simplified Chinese under `/pt-br`, `/es` and `/zh-cn` (`/es/docs/...`). The
+header and the docs sidebar switch between them on the same page. To add a
+language, add it to `app/lib/i18n.ts` and `app/routes.ts`.
 
-- **Landing and site chrome:** `app/lib/messages.ts`. The Portuguese object
-  has the type of the English one, so `pnpm types:check` fails when a string
-  is missing.
-- **Docs:** a translation sits next to its page with a `.pt-br` suffix
-  (`vscode.pt-br.mdx`, `meta.pt-br.json`); link to other pages with `/pt-br/docs/...`.
-  A page without a translation (the synced CLI guides today) shows the
-  English page under `/pt-br`, with a note saying so.
+- **Landing and site chrome:** `app/lib/messages.ts` (English and Portuguese),
+  `messages.es.ts` and `messages.zh-cn.ts`. Each translation has the type of the
+  English object, so `pnpm types:check` fails when a string is missing.
+- **Docs:** a translation sits next to its page with the language suffix
+  (`vscode.pt-br.mdx`, `meta.es.json`, `hub.zh-cn.mdx`); link to other pages with
+  `/<lang>/docs/...`. A page without a translation (the synced CLI guides today)
+  shows the English page under the language prefix, with a note saying so.
+  Product names, commands and code stay in English.
+- **SEO:** home and docs pages carry `hreflang` alternates for every language,
+  and `/sitemap.xml` lists every page in every language.
 - **Search** returns results in the language of the page.
 
 ## Deploy to Hostinger

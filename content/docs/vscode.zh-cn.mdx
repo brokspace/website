@@ -1,0 +1,246 @@
+---
+title: 适用于 VS Code 的 Brokspace
+description: 在 VS Code 及兼容编辑器中，对你的工作区进行搜索、提问、审查、记忆并运行智能体。
+icon: AppWindow
+---
+
+Brokspace 扩展将你本地的 Brokspace 工作区带入 VS Code。
+初次使用？请从[五分钟快速入门](/zh-cn/docs/quickstarts/editor)开始；本页介绍扩展的全部功能（版本 0.21，配合 brok 0.37）。
+它为 VS Code 构建，并设计为可在基于 VS Code 的编辑器中运行（参见[其他编辑器](#其他编辑器)）。扩展使用 `brok` CLI，因此你的终端、编码智能体和编辑器共享同一个工作区：它的配置、索引、模型设置和记忆。
+
+## 安装
+
+从 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=brokspace.brokspace) 安装扩展，或运行：
+
+```sh
+code --install-extension brokspace.brokspace
+```
+
+扩展需要 `brok` 命令行工具（0.4.0 或更高版本）。如果你已经通过 [Homebrew、APT 或发布的二进制文件](/zh-cn/docs/getting-started)安装了它，扩展会在你的 `PATH` 或 `brokspace.brokPath` 中找到并使用它。
+
+### 首次使用时下载
+
+如果未安装 `brok`，扩展会先征求你的同意。如果你同意，它会：
+
+- 从 [brokspace/brok](https://github.com/brokspace/brok/releases) 和 [brokspace/brok-agent](https://github.com/brokspace/brok-agent/releases) 的 GitHub releases 下载适用于你平台的 `brok` 和 `brok-agent` 可执行文件（约 160 到 235 MB，不访问其他主机）；
+- 用旁边发布的 SHA-256 校验每个文件，任何一个不匹配则不安装任何内容；
+- 将它们保存在扩展自己的存储文件夹中：无需管理员权限，也不修改你的 `PATH`。
+
+你已有的 `brok` 总是优先于下载的副本。之后可以运行 **Brokspace: Download and Install brok** 来完成下载；卸载扩展会删除该副本。下载只是一种便利：如果你用包管理器管理工具，请用那种方式安装 `brok`，扩展会使用它（并且不会更新下载的副本）。下载需要访问一次 github.com。
+
+### 其他编辑器
+
+Visual Studio Code 是受支持且经过测试的编辑器。扩展只使用公开的 VS Code 扩展 API，并声明最低支持 VS Code 1.94，因此它被设计为可安装在实现了该 API 的编辑器中，例如 Cursor、Devin Desktop（原 Windsurf）、Kiro 和 VSCodium。这是设计目标，而不是保证：
+
+- **未在这些编辑器中测试。** 我们只在 VS Code 中测试。分支编辑器的 API 可能落后于 VS Code 或缺少部分 API（`@brokspace` 聊天参与者和 MCP 注册依赖较新的 API，缺失时会被跳过）。需要缺失 API 的功能会被关闭，其余功能照常工作。
+- **从哪里获取。** Visual Studio Marketplace 仅供 Microsoft 自家产品使用，因此这些编辑器不从那里安装。使用 [Open VSX](https://open-vsx.org/extension/brokspace/brokspace) 的编辑器（Cursor、Devin Desktop、Kiro、VSCodium 等）可以在扩展视图中安装 `brokspace.brokspace`。否则，请从 [GitHub releases](https://github.com/brokspace/vscode/releases) 下载 `brokspace-<version>.vsix`，然后使用 **Extensions: Install from VSIX**。
+- **报告问题。** 如果在你的编辑器中有功能无法正常工作，请[提交 issue](https://github.com/brokspace/vscode/issues)，并注明编辑器及其版本。我们会尽力修复。
+
+`brok` CLI，以及随之提供给编码智能体的 MCP 和 Quick Skills，不依赖任何编辑器。
+
+打开一个项目文件夹，然后从 Brokspace 侧边栏或命令面板运行 **Brokspace: Set Up Workspace**。它会创建 `.brokspace/brok.yml`，为文件夹建立索引并启动 Brokspace。
+
+## 侧边栏
+
+在 VS Code 1.106 或更高版本中，Brokspace 位于**辅助侧边栏**，默认在右侧；在 VS Code 1.94 到 1.105 中，它在活动栏中有一个图标。可以通过任意文件右上角的 Brokspace 图标、状态栏项或 **Brokspace: Open Brokspace** 打开它。
+
+它有五个标签页：
+
+| 标签页 | 用途 |
+|---|---|
+| **Assistant** | 在同一个消息框中询问代码并搜索代码。 |
+| **History** | 回到之前的会话，包括其中的问题、搜索和记忆。 |
+| **Shard Hub** | 查看此工作区中安装的 shard 及各自被允许做什么；安装 shard（**Install from the Hub…**、git URL 或文件夹），或禁用、移除它。 |
+| **Settings** | AI 模型、记忆、关联工作区、编码智能体和 Brok Agents。 |
+| **Diagnostics** | 健康检查、本地活动和错误报告表单。 |
+
+它们下方是折叠的分区：**Brok Agents**、**Token Usage**、**Linked Workspaces**、**Quick Skills**、**Integrations**，以及在包含成员仓库的工作区中显示的 **Meta Workspace**。
+
+![在 VS Code 中使用 Brokspace 按语义搜索工作区](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/search.gif)
+
+## 助手
+
+消息框有三种路由：
+
+- **Auto** 替你决定：问题由你的模型基于索引回答，几个词或 `check_session` 这样的标识符则会被搜索。没有模型时，一律搜索。
+- **Ask** 总是回答。
+- **Search** 只列出索引找到的内容，不使用模型。
+
+回答会引用其所依据的代码。每个回答下方的 **Activity** 列出所执行的步骤，以及每一步是只读取、将你的问题发送给你的模型，还是做了更改；保存记忆前会先询问你。
+
+- **上下文：** 输入 `@` 或点击 **+** 可附加当前文件、选中内容、未提交的更改、文件夹、打开的标签页、你选择的文件、文件中的错误、智能体的状态（`@agents`）或一个 [Context Pack](#工程知识)（`@pack`）。发送前它们会以标签形式显示。
+- **命令：** 输入 `/` 可使用 `/review`、`/skill`、`/search`、`/remember`、`/level`、`/agent` 和 `/agents`。
+- **Shard：** 输入 `#` 加已安装 shard 的名称，例如 `#brok-fde/`，即可列出它的 Quick Skills，并像 `/skill` 一样针对你的任务运行其中一个。**Run with** 只为这次运行选择模型；它会说明你的问题发往何处，且该模型只负责回答：不编辑文件，也不运行命令。其他以 `#` 开头的消息按原样发送。
+- **级别和模型：** 级别选择器在 **+** 旁边，始终显示当前生效的级别；模型在 **Send** 旁边。
+
+一份简短的 **Getting started** 清单会带你从了解数据如何处理，到 brok 和文件夹设置，再到提出第一个问题。**Brokspace: Get Started** 可以再次显示它。
+
+## 上下文面板
+
+当附加了 [Context Pack](/zh-cn/docs/memory#context-packs)（`@pack`，或 **Brokspace: Build Context for a Task…**）时，上下文面板会在发送任何内容之前显示其中包含的内容：
+
+1. 每个条目及其理由（`why`），标记为 `pocket shard/name@version`、`stale` 或 `dropped`。
+2. **Pin** 将条目置顶，或 **drop** 移除它；提示词随后按此顺序携带保留的条目。
+3. 已安装的 [Pocket Contexts](/zh-cn/docs/pocket-context)：每个显示为 `active` 或 `inactive` 并附 brok 给出的理由，**Sources** 可打开其 `POCKET.md` 或某个条目。
+4. **Copy the pack** 将文本复制到剪贴板。
+
+`brokspace.pack.compareEngines`（默认关闭）还会构建图引擎的上下文包，并标记只有它找到的内容。
+
+## 从 Hub 安装并投票
+
+**Brokspace: Install from the Hub…**（`namespace/name[@version]`）、来自 [hub.brokspace.org](https://hub.brokspace.org) 的安装链接以及 **Shard Hub** 标签页中的安装按钮，都会打开同一个确认界面，其内容来自 brok 的验证结果：发布者、结论、权限、摘要，以及（对于 Pocket Context）其中的 pocket。默认选项是 **Do Not Install**；不点击就不会安装任何东西。被隔离的版本会说明原因，且永远不会从编辑器中安装。
+
+在 brok 报告了一次 Hub 安装之后，通知会提供 **Vote Up** 和 **Vote Down**（`brok shard vote`），之后还可以 **Take Vote Back**。不点击就不会发送任何内容。
+
+如果要在没有此扩展的智能体（Claude、Claude Code、ChatGPT、Cursor 等）中使用 Hub 的 shard 和集成，请将其连接到 Hub 的远程 MCP 服务器（Beta）：[设置说明](https://hub.brokspace.org/docs/mcp)。它只能访问 shard 和集成，无法访问本地索引、Pocket Context、记忆或 `brok` 运行时。
+
+## 集成和 Token 用量
+
+- **Integrations**（**Brokspace: Show Integrations**）：用于 Obsidian 仓库和索引同步（S3、R2、MinIO）的表单。每个表单在写入前显示 `brok.yml` 的 diff 和要执行的命令，保留你的注释，并提供 **Undo**。密钥从不存储，只存储环境变量的名称。编码智能体的 MCP 服务器通过 [`brok integration add`](/zh-cn/docs/integrations) 添加。
+- **Token Usage**（**Brokspace: Show Token Usage**）：来自 `brok usage` 的数据，显示你的模型今天及每天、按模型统计使用的 token。只有在 `brokspace.usage.prices` 中设置了价格时才会显示费用。
+
+## 级别
+
+[级别](/zh-cn/docs/levels)决定智能体解释多少、询问多少以及自主做多少：**Default**、**Guided**、**Copilot** 或 **Autonomous**，并可选设置一个关注点。**+** 旁边的选择器显示当前生效的级别，其菜单说明每个级别如何工作；选择一个级别会为此工作区保存它；**Brokspace: Choose Level…** 还可以设置你的默认级别，而 `/level <level> [focus]` 只改变当前对话。级别改变的是智能体与你协作的方式，从不改变它被允许做什么。需要 brok 0.22 或更高版本。
+
+## 模型
+
+**Settings > AI Models** 中有两类模型：
+
+- **基于 API：** 本地服务器（Ollama、LM Studio）或任何兼容 OpenAI 的 API。密钥保存在环境变量中，从不写入文件。
+- **基于 CLI：** 你已有的智能体 CLI，例如 Claude Code、Codex、Gemini CLI 或 Qwen Code。它使用自己的登录，brok 和扩展都不会读取。你的问题和检索到的代码会发送给该 CLI 的提供商，因此 CLI 从来不是本地的。brok 在一个空文件夹中运行它，并关闭其工具。
+
+**Check Connection** 检查已配置的模型，**Fallback** 列出当你请求的模型配额用尽、无法访问或未及时响应时可改用的本地模型（[回退机制说明](/zh-cn/docs/local-llm#switching-to-a-local-model-when-a-hosted-one-runs-out)）。
+
+## Brok Agents
+
+智能体在后台处理你交给它们的问题。可以从 **Brok Agents** 页面（**Brokspace: Open Brok Agents**）或在助手中用 `/agent <task>` 启动一个智能体，指定名称、问题，以及可选的有序 Quick Skills 列表（每个即一个步骤）。你可以跟踪它的状态、步骤、耗时、模型和结果，并暂停、恢复或停止它。默认同时运行两个智能体（**Settings > Brok Agents**）；其余的在队列中等待。它们向你的模型提问并报告模型的回答：不会编辑你的文件。需要 brok-agent 0.10 或更高版本。
+
+## 逐步审查拉取请求
+
+从 0.21 起，在助手中输入 `/pr`（或 `/pr 123`，或 **Brokspace: Review the Pull Request of This Branch**）会用 `gh pr view` 找到当前检出分支的拉取请求（缺少 `gh` 时，对公开仓库使用 GitHub 的 API），并运行 `brok review --report --base=origin/<base>`：结果确定，不使用模型，也不联网。助手先显示摘要，然后逐条显示发现的问题，并提供 **Go to Code**、**Compare with Diff**、**Ask for a Fix**、**Dismiss** 和 **Comment on PR**（会先询问；仅在 `gh` 已登录时可用）。发现的问题会在对应代码行上高亮显示，悬停时有说明。**Brokspace: Show Review Findings in the Editor** 对你未提交的更改执行同样的操作。参见[审查](/zh-cn/docs/review)。
+
+## 工程知识
+
+使用 brok 0.24 或更高版本时，记忆会记录其依据以及是否仍然成立（[指南](/zh-cn/docs/memory#engineering-knowledge)）：
+
+- **Settings > Memory** 显示每条记忆的状态（过时、需要审查、已被取代）及其证据。
+- **Decisions** 列出并搜索来自记忆和项目 ADR 文件的决策。
+- **Review** 列出可能已过时的内容以及智能体写下的建议，供你确认或驳回。
+- **Context Pack**（`@pack`，或 **Brokspace: Build Context for a Task…**）将与某项任务相关的代码、决策和风险附加到你的问题中。
+
+可通过 `brokspace.engineeringKnowledge.enabled` 关闭此功能。
+
+## 编辑器中的更多功能
+
+- **Quick Skills：** 用 `/skill` 运行，用 **Brokspace: Import Quick Skill…** 导入你自己的（文件夹、`.zip`、`SKILL.md` 或 git URL；需要 brok 0.20 或更高版本），并导出给你的编码智能体。参见 [Quick Skills](/zh-cn/docs/skills)。
+- **编码智能体：** **Settings > Coding agents** 显示智能体能否在此处启动 `brok mcp`，可连接或断开每个智能体，设置 Quick Skills 的导出位置，并为每个 shard 选择模型。
+- **Meta Workspace：** 有成员仓库时，一个视图会列出它们、各自是否被搜索以及它们之间的关系，**Brokspace: Export Handover Document** 会打开共享知识，供下一位工程师使用。
+- **隔离工作区：** 用 [`brok isolate`](/zh-cn/docs/memory#isolated-workspaces) 隔离的工作区会如实显示，不提供全局记忆，并在关联其他文件夹之前询问你。
+- **`brok.yml`：** 编辑时，扩展会补全提供商、模型、角色和 shard，并为不存在的提供商名称加下划线。安装 YAML 扩展后，整个文件会按 brok 的 schema 进行检查。
+- **状态栏：** 其提示显示关键词搜索、语义搜索、智能体和模型是否就绪，并给出一个下一步建议。
+- **更新：** 从 Marketplace 和 Open VSX 安装的版本通过编辑器更新。对于 `.vsix` 安装，`brokspace.updates.check`（默认关闭）每天向 GitHub 查询一次是否有更新的版本。
+
+### 各个界面一览
+
+<Tabs items={['入门', '助手', '上下文', '级别', 'Shard', '历史', '设置', '诊断']}>
+<Tab value="入门">
+<div className="mx-auto max-w-sm">
+
+![入门清单，显示设置文件夹的步骤](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/first-run-dark.png)
+
+</div>
+</Tab>
+<Tab value="助手">
+<div className="mx-auto max-w-sm">
+
+![一个回答，附带其上下文、活动、来源和模型](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/conversation-dark.png)
+
+</div>
+</Tab>
+<Tab value="上下文">
+<div className="mx-auto max-w-sm">
+
+![向问题附加文件、选中内容或更改的菜单](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/context-menu-dark.png)
+
+</div>
+</Tab>
+<Tab value="级别">
+<div className="mx-auto max-w-sm">
+
+![加号按钮旁的级别菜单：Default、Guided、Copilot 和 Autonomous，以及级别永远不会改变的内容](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/level-dark.png)
+
+</div>
+</Tab>
+<Tab value="Shard">
+<div className="mx-auto max-w-sm">
+
+![在消息框中井号后输入 shard 名称，列出该 shard 的 Quick Skills](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/shards-dark.png)
+
+</div>
+</Tab>
+<Tab value="历史">
+<div className="mx-auto max-w-sm">
+
+![已保存的会话，支持搜索、重命名和删除](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/history-dark.png)
+
+</div>
+</Tab>
+<Tab value="设置">
+<div className="mx-auto max-w-sm">
+
+![设置概览：服务、AI 模型、索引、记忆、关联工作区和 shard](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/settings-dark.png)
+
+</div>
+</Tab>
+<Tab value="诊断">
+<div className="mx-auto max-w-sm">
+
+![诊断页面，显示最近七天的本地活动和健康检查](https://raw.githubusercontent.com/brokspace/vscode/main/docs/images/diagnostics-dark.png)
+
+</div>
+</Tab>
+</Tabs>
+
+_根据扩展自身界面和示例数据渲染。_
+
+### 助手与 Copilot Chat 中的 `@brokspace`
+
+两者使用相同的 brok、索引和记忆。助手提供完整体验（上下文标签、历史、活动、级别、入门引导），可在任何运行此扩展的编辑器中使用。`@brokspace` 是同一个智能体，作为编辑器自带聊天中的参与者出现（前提是该编辑器提供 Chat API）：如果你已在使用 Copilot Chat，这是一个便捷入口，但没有助手自己的控件。
+
+### 哪些内容留在本地、哪些会被发送
+
+- 本地：索引、记忆、会话历史和搜索。扩展本身只会在你同意后为可选的 brok 下载、以及在你开启的更新检查时访问网络。
+- 发送给你的模型：当你提问时，brok 会将你的问题、检索到的片段、最近几轮对话以及你附加的上下文发送给你配置的 LLM。使用本地模型（Ollama、LM Studio）时，这些内容留在你的机器上；托管 API 会接收它们，智能体 CLI 也会接收并转发给它自己的提供商。
+- 附加的上下文从不包含存有凭据的文件或 Git 忽略的文件，文本中的密钥会被遮盖，大小也有上限。未配置 LLM 时，不会发送任何内容。
+
+### 需要批准的仓库
+
+克隆的仓库可能会请求运行某个 shard、将密钥或你的问题发送到某个服务器，或读取其自身以外的文件夹。在你批准之前，brok 不会做其中任何一件事。扩展目前还不显示这些请求：如果某些功能缺失，请在工作区的终端中运行 [`brok trust`](/zh-cn/docs/configuration#where-your-keys-questions-and-files-may-go)，然后重启 brok。
+
+## 常用命令
+
+| 命令 | 作用 |
+|---|---|
+| **Brokspace: Set Up Workspace** | 创建 Brokspace 工作区并建立索引。 |
+| **Brokspace: Search the Workspace** | 以搜索模式打开助手：`Ctrl+Alt+F`（macOS 上为 `Cmd+Shift+Option+F`）。 |
+| **Brokspace: Open the Assistant** | 提问：`Ctrl+Shift+Alt+B`（macOS 上为 `Cmd+Shift+Option+B`）。 |
+| **Brokspace: Remember Selection…** | 将选中的代码保存为记忆：`Ctrl+Alt+M`（macOS 上为 `Cmd+Alt+M`）。 |
+| **Brokspace: Settings** | `Ctrl+Alt+,`（macOS 上为 `Cmd+Alt+,`）。 |
+| **Brokspace: Review Staged Changes** | 由模型审查你即将提交的内容。 |
+| **Brokspace: Write Commit Message** | 也可通过源代码管理标题栏中的闪光图标使用。 |
+| **Brokspace: Choose Level…** | 为此工作区或你的默认设置选择级别。 |
+| **Brokspace: Open Brok Agents** | 启动并跟踪后台智能体。 |
+| **Brokspace: Build Context for a Task…** | 为你的问题附加 Context Pack，并在上下文面板中打开它。 |
+| **Brokspace: Install from the Hub…** | 通过确认界面安装 Hub 包。 |
+| **Brokspace: Show Integrations** | Obsidian 和索引同步表单。 |
+| **Brokspace: Show Token Usage** | 按天和按模型统计的 token。 |
+| **Brokspace: Import Quick Skill…** | 将你自己的 Quick Skills 导入工作区。 |
+| **Brokspace: Doctor** | 检查可执行文件、工作区和服务。 |
+| **Brokspace: Report a Bug…** | 打开一个附带诊断信息的 issue，其中的密钥已被遮盖。 |
+
+回答、审查和提交信息需要模型和 `brok-agent` shard。搜索无需模型。
+
+在无法访问互联网的机器上，请参见[离线安装](/zh-cn/docs/offline)。
+
+有关配置和开发的详细信息，请参见[扩展仓库](https://github.com/brokspace/vscode)。

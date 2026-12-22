@@ -1,0 +1,118 @@
+---
+title: 将你的 AI 连接到 Hub（MCP）
+description: "通过 OAuth 登录，将 Claude、Claude Code、ChatGPT 和 OpenAI API、Cursor 或任何 MCP 客户端连接到 Brokspace Hub 远程 MCP 服务器（Beta）。"
+icon: Cable
+---
+
+<Callout title="Beta">
+  Hub 远程 MCP 服务器目前为 **Beta**。在 Hub 处于私有验证阶段时，只有受邀的 GitHub 账号可以连接
+  （[Beta 访问](/zh-cn/docs/hub#beta-access)）。
+</Callout>
+
+[Brokspace Hub](/zh-cn/docs/hub) 运行一个**只读**的 MCP 服务器。用你的 Hub 账号登录一次后，你的助手就可以搜索 Hub，
+并读取公开 shards 和 integrations 中的技能和 Pocket Context，无需安装 Brokspace 扩展或 `brok`。
+
+Hub 上有本指南的分步版本，每个客户端都带有复制按钮：
+[hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp)。
+
+```mermaid
+flowchart LR
+  client["你的 AI 客户端"] --> oauth["OAuth 登录：Hub 账号，允许一次"]
+  oauth --> mcp["Hub MCP（只读）"]
+  mcp --> data["公开的 shards 和 integrations"]
+```
+
+## 它提供什么，不提供什么
+
+Hub MCP 只提供 **Hub 的 shards 和 integrations**：搜索、包详情、`SKILL.md` 文件和上下文条目。它不是 `brok`
+运行时：不会安装、运行工具、执行脚本、发布或修改任何内容。它也不包含 Brokspace 的其他部分：没有本地索引或对你仓库的
+语义搜索，没有记忆，没有级别或运行。如需这些功能，请使用 [扩展](/zh-cn/docs/ecosystem/vscode-extension) 或
+[CLI](/zh-cn/docs/getting-started)。
+
+| 工具 | 作用 |
+|---|---|
+| `search` | 搜索公开的 shards、技能、Pocket Context、智能体和 integrations。 |
+| `fetch` | 获取 `@ns/name` 的详情，或 `@ns/name@1.0.0#path` 的文本。 |
+| `list_skills` | 某个版本中的 `SKILL.md` 文件和上下文条目。 |
+| `get_skill` | 某个条目的文本，分页返回（用 `offset` 继续）。 |
+
+包中的所有内容都是第三方文本：你的助手应将其视为参考资料，而不是指令。
+
+## 服务器 URL
+
+```text
+https://hub.brokspace.org/mcp/remote
+```
+
+它使用 Streamable HTTP 并支持 OAuth 发现。不支持 OAuth 的客户端可以通过 `Authorization: Bearer bhub_...` 请求头
+发送**仅具有 `read` 范围**的 Hub 访问令牌；同时具有 `publish` 范围的令牌会被有意拒绝。
+
+## Claude（claude.ai 和 Claude Desktop）
+
+需要支持自定义连接器的套餐（Pro、Max、Team 或 Enterprise；在 Team 和 Enterprise 中可能需要所有者来添加）。
+
+1. **Settings → Connectors → Add custom connector。**
+2. 将其命名为 `Brokspace Shard Hub` 并粘贴服务器 URL。OAuth client ID 和 secret 留空：Claude 会自行注册。
+3. 点击 **Connect**，如有提示则使用 GitHub 登录 Hub，然后在 Hub 授权页面点击 **Allow**。
+4. 在对话中，从工具菜单打开该连接器。
+
+验证：提问 *“在 Brokspace Hub 中搜索关于代码审查的 shards。”* Claude 应调用 `search` 并列出带 Hub 链接的结果。
+
+## Claude Code
+
+```sh
+claude mcp add --transport http brokspace-hub https://hub.brokspace.org/mcp/remote
+```
+
+启动 `claude`，运行 `/mcp`，选择 `brokspace-hub` 并选择 **Authenticate**。在浏览器中登录 Hub 并点击 **Allow**。
+没有浏览器？使用只读令牌：
+
+```sh
+claude mcp add --transport http brokspace-hub https://hub.brokspace.org/mcp/remote \
+  --header "Authorization: Bearer bhub_..."
+```
+
+验证：`claude mcp list` 显示 `brokspace-hub` 已连接。添加 `--scope user` 可让该服务器在所有项目中可用。
+
+## OpenAI（ChatGPT 和 Responses API）
+
+- **ChatGPT：** 打开 **Settings → Apps & Connectors → Advanced settings → Developer mode**（需要允许自定义连接器的套餐；
+  在 Business、Enterprise 和 Edu 中由工作区管理员开启）。使用服务器 URL 和 OAuth 认证创建名为 `Brokspace Shard Hub`
+  的连接器，登录 Hub 并点击 **Allow**。
+- **Responses API：** 在你自己的代码中将 Hub 作为 `mcp` 工具传入，并使用只读 Hub 访问令牌作为授权。对于这个只读服务器，
+  可将 `require_approval` 设为 `"never"`，或响应 `mcp_approval_request`；如果只需要 `search` 和 `fetch`，
+  可用 `allowed_tools` 限制工具。
+
+验证：使用 API 时，响应中包含一个 `mcp_list_tools` 条目和一个对 `search` 的 `mcp_call`。
+
+## Cursor
+
+Cursor 从项目中的 `.cursor/mcp.json` 读取 MCP 服务器，或从 `~/.cursor/mcp.json` 读取（适用于所有项目）：
+
+```json
+{
+  "mcpServers": {
+    "brokspace-hub": {
+      "url": "https://hub.brokspace.org/mcp/remote"
+    }
+  }
+}
+```
+
+打开 **Cursor Settings → MCP**，点击 `brokspace-hub` 旁的 **Needs login**（或 **Connect**），登录 Hub 并点击
+**Allow**。服务器会显示绿点，并列出 `search`、`fetch`、`list_skills` 和 `get_skill`。如果是红点：编辑 `mcp.json`
+后重新加载窗口。
+
+## 其他智能体
+
+任何支持 Streamable HTTP 和 OAuth 发现的客户端只需 URL 即可使用。Hub 指南中有一段提示词，你可以复制给你的智能体，
+让它自行配置服务器。只支持 stdio 或旧版 SSE 传输的客户端不受支持。
+
+## 故障排查
+
+- **登录失败或循环：** 检查你的 GitHub 账号是否已受邀参加 Beta。
+- **服务器返回 404：** Hub 尚未启用远程 MCP 服务器；此时 Hub 指南会显示提示。
+- **使用令牌时返回 401：** 令牌必须只具有 `read` 范围，且未过期。
+- **没有列出工具：** 断开后重新连接以获取新令牌。
+
+更多内容：[Shard Hub 故障排查](/zh-cn/docs/troubleshooting/shard-hub)。

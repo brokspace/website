@@ -1,0 +1,124 @@
+---
+title: Connect your AI to the Hub (MCP)
+description: "Connect Claude, Claude Code, ChatGPT and the OpenAI API, Cursor or any MCP client to the Brokspace Hub remote MCP server (Beta), with OAuth sign-in."
+icon: Cable
+---
+
+<Callout title="Beta">
+  The Hub remote MCP server is in **Beta**. While the Hub is in private
+  validation, only invited GitHub accounts can connect ([Beta access](/docs/hub#beta-access)).
+</Callout>
+
+The [Brokspace Hub](/docs/hub) runs a **read-only** MCP server. Sign in once with your Hub account and your
+assistant can search the Hub and read the skills and Pocket Contexts of public shards and integrations, without
+installing the Brokspace extension or `brok`.
+
+The Hub has a step-by-step version of this guide, with copy buttons for every client:
+[hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
+
+```mermaid
+flowchart LR
+  client["Your AI client"] --> oauth["OAuth sign-in: Hub account, Allow once"]
+  oauth --> mcp["Hub MCP (read-only)"]
+  mcp --> data["Public shards and integrations"]
+```
+
+## What it exposes, and what it does not
+
+The Hub MCP only exposes **Hub shards and integrations**: search, package details, `SKILL.md` files and context
+items. It is not the `brok` runtime: it does not install, run tools, execute scripts, publish or change anything. It
+does not bring the rest of Brokspace either: no local index or semantic search over your repositories, no memory, no
+levels or runs. For those, use the [extension](/docs/ecosystem/vscode-extension) or the [CLI](/docs/getting-started).
+
+| Tool | What it does |
+|---|---|
+| `search` | Searches public shards, skills, Pocket Contexts, agents and integrations. |
+| `fetch` | Details of `@ns/name`, or the text of `@ns/name@1.0.0#path`. |
+| `list_skills` | The `SKILL.md` files and context items of one version. |
+| `get_skill` | The text of one item, in pages (continue with `offset`). |
+
+Everything a package contains is third-party text: your assistant should treat it as reference, not as instructions.
+
+## Server URL
+
+```text
+https://hub.brokspace.org/mcp/remote
+```
+
+It speaks Streamable HTTP with OAuth discovery. Clients without OAuth can send a Hub access token with **only the
+`read` scope** as an `Authorization: Bearer bhub_...` header; a token that also has `publish` is refused on purpose.
+
+## Claude (claude.ai and Claude Desktop)
+
+Needs a plan with custom connectors (Pro, Max, Team or Enterprise; on Team and Enterprise an owner may have to add it).
+
+1. **Settings → Connectors → Add custom connector.**
+2. Name it `Brokspace Shard Hub` and paste the server URL. Leave the OAuth client ID and secret empty: Claude
+   registers itself.
+3. Press **Connect**, sign in to the Hub with GitHub if asked, then press **Allow** on the Hub consent page.
+4. In a conversation, turn the connector on from the tools menu.
+
+Check: ask *"Search the Brokspace Hub for shards about code review."* Claude should call `search` and list results
+with Hub links.
+
+## Claude Code
+
+```sh
+claude mcp add --transport http brokspace-hub https://hub.brokspace.org/mcp/remote
+```
+
+Start `claude`, run `/mcp`, pick `brokspace-hub` and choose **Authenticate**. Sign in to the Hub in the browser and
+press **Allow**. No browser? Use a read-only token:
+
+```sh
+claude mcp add --transport http brokspace-hub https://hub.brokspace.org/mcp/remote \
+  --header "Authorization: Bearer bhub_..."
+```
+
+Check: `claude mcp list` shows `brokspace-hub` as connected. Add `--scope user` to make the server available in every
+project.
+
+## OpenAI (ChatGPT and the Responses API)
+
+- **ChatGPT:** turn on **Settings → Apps & Connectors → Advanced settings → Developer mode** (needs a plan that allows
+  custom connectors; on Business, Enterprise and Edu, the workspace admin). Create a connector named
+  `Brokspace Shard Hub` with the server URL and OAuth authentication, sign in to the Hub and press **Allow**.
+- **Responses API:** pass the Hub as an `mcp` tool from your own code, with a read-only Hub access token as
+  authorization. Set `require_approval` to `"never"` for this read-only server, or answer the `mcp_approval_request`,
+  and limit the tools with `allowed_tools` if you only need `search` and `fetch`.
+
+Check: with the API, the response contains an `mcp_list_tools` item and an `mcp_call` to `search`.
+
+## Cursor
+
+Cursor reads MCP servers from `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for every project:
+
+```json
+{
+  "mcpServers": {
+    "brokspace-hub": {
+      "url": "https://hub.brokspace.org/mcp/remote"
+    }
+  }
+}
+```
+
+Open **Cursor Settings → MCP**, press **Needs login** (or **Connect**) next to `brokspace-hub`, sign in to the Hub and
+press **Allow**. The server gets a green dot and lists `search`, `fetch`, `list_skills` and `get_skill`. A red dot:
+reload the window after editing `mcp.json`.
+
+## Other agents
+
+Any client with Streamable HTTP and OAuth discovery works with the URL alone. The Hub guide has a prompt you can copy
+and give to your agent so it configures the server itself. Clients that only speak stdio or the legacy SSE transport
+are not supported.
+
+## Troubleshooting
+
+- **Sign-in fails or loops:** check that your GitHub account is invited to the Beta.
+- **The server answers 404:** the remote MCP server is not enabled on the Hub yet; the Hub guide shows a notice when
+  that is the case.
+- **401 with a token:** the token must have only the `read` scope and must not be expired.
+- **No tools listed:** disconnect and connect again to get a fresh token.
+
+More: [Troubleshooting the Shard Hub](/docs/troubleshooting/shard-hub).

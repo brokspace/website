@@ -1,0 +1,113 @@
+---
+title: Introducción
+description: Brokspace hace que cualquier workspace de desarrollo se pueda buscar y esté listo para agentes, en tu máquina.
+icon: BookOpen
+---
+
+Brokspace indexa tu código (un repositorio, sus submódulos o una carpeta
+entera de repositorios) en un motor de búsqueda híbrido local, lo conecta al
+LLM que elijas y lo integra con los agentes de código que ya usas. Nada sale
+de tu máquina a menos que elijas un modelo alojado.
+
+## Empieza en tu editor
+
+La extensión de Brokspace es la forma principal de usar Brokspace. Funciona en VS Code
+y se instala en Cursor, Devin Desktop (antes Windsurf), Kiro y VSCodium desde Open VSX, y configura
+todo lo demás por ti.
+
+<Cards>
+  <Card title="Guía rápida: Brokspace en tu editor" href="/es/docs/quickstarts/editor">
+    Instala la extensión, configura una carpeta y haz tu primera pregunta, en
+    unos cinco minutos.
+  </Card>
+  <Card title="La extensión de VS Code" href="/es/docs/vscode">
+    Busca, pregunta, revisa, recuerda, ejecuta agentes y administra Quick Skills y
+    shards en el editor: cada pantalla y cada comando.
+  </Card>
+</Cards>
+
+## O usa el CLI
+
+El CLI `brok` es opcional. Úsalo cuando prefieras trabajar solo en la terminal,
+en scripts y CI con salida JSON, o para construir integraciones. Usa el mismo
+workspace que la extensión (su `.brokspace/brok.yml`, índice y memorias), así
+tu terminal, tu editor y tus agentes de código se mantienen sincronizados.
+
+<Cards>
+  <Card title="Primeros pasos con el CLI" href="/es/docs/getting-started">
+    `brok search`, `ask`, `chat`, `review`, `commit`, Quick Skills y shards, en
+    unos 15 minutos.
+  </Card>
+  <Card title="Dale contexto a tu agente de código" href="/es/docs/quickstarts/coding-agents">
+    Búsqueda y memoria de Brokspace en Claude Code, Cursor, Copilot y Codex
+    por MCP.
+  </Card>
+</Cards>
+
+Disponible en Beta en [hub.brokspace.org](https://hub.brokspace.org): [Brokspace Hub](/es/docs/hub), el catálogo de Shards,
+Pocket Contexts e Integraciones. Tutoriales de configuración para cada shard, plugin y app oficial:
+[Ecosistema](/es/docs/ecosystem).
+Planeado: [apps de escritorio](/es/docs/desktop).
+
+## Cómo está organizada la documentación
+
+- **CLI**: el [recorrido guiado](/es/docs/cli-tutorial), guías rápidas, guías, recetas y la referencia de
+  `brok`. Las páginas de referencia se mantienen en [brokspace/brok `docs/`](https://github.com/brokspace/brok/tree/main/docs).
+- **Interfaces**: lo que usas encima de brok: la [extensión de VS Code](/es/docs/vscode), el [Shard Hub](/es/docs/hub),
+  [agentes de código por MCP](/es/docs/integrations), [Obsidian](/es/docs/obsidian) y las [apps de escritorio](/es/docs/desktop) planeadas.
+- **Ecosistema**: un tutorial de configuración por cada elemento oficial: brok-agent, la extensión de VS Code, la skill `brokspace`,
+  brok-fde, brok-dock, brok-api-watch, brok-obsidian y brok-pocket ([empieza aquí](/es/docs/ecosystem)).
+- **Solución de problemas**: una página por producto con el mensaje exacto, su causa y la solución
+  ([empieza aquí](/es/docs/troubleshooting)).
+
+## Las piezas
+
+<C4Diagram id="system-context" />
+
+| Pieza | Qué es |
+|---|---|
+| **Extensión** | El panel de Brokspace en tu editor. |
+| **brok** | El motor y la herramienta de línea de comandos: índice, búsqueda, memoria. |
+| **brok-agent** | El shard que envía las preguntas a tu modelo. Se configura con brok. |
+| **Tu modelo** | Ollama, LM Studio, una API alojada o un CLI de agente. Opcional: la búsqueda funciona sin él. |
+
+## Qué obtienes
+
+- **Búsqueda que entiende código.** Funciones, clases y secciones se
+  indexan completas y se encuentran por significado o por nombre, en todos los repositorios.
+- **Respuestas con fuentes.** Pregúntale a tu propio modelo (Ollama, LM Studio, una API
+  alojada o un CLI de agente) sobre el workspace; cada respuesta enumera el código que usó.
+- **Revisiones y mensajes de commit** a partir de tus cambios en stage o sin commit.
+- **Pocket Contexts:** conocimiento instalable y versionado (un stack, un dominio, una práctica del equipo) que se suma a tus
+  Context Packs ([Pocket Context](/es/docs/pocket-context)).
+- **Memoria con evidencia.** Las decisiones y los hechos son Markdown simple, vinculados
+  al código en que se basan, y se marcan cuando ese código cambia. Un
+  [Context Pack](/es/docs/memory#context-packs) reúne lo relevante para una tarea.
+- **Quick Skills:** más de 20 flujos de trabajo integrados para IA (TDD, revisión de código,
+  specs...), y los tuyos en un `SKILL.md`.
+- **Niveles:** define [cuánto hacen los agentes por su cuenta](/es/docs/levels): Default,
+  Guided, Copilot o Autonomous.
+- **Brok Agents:** ejecuta preguntas en segundo plano desde el editor y sigue
+  sus pasos.
+- **Shards:** programas pequeños que reaccionan a tu workspace mediante un bus de eventos
+  local y con permisos.
+
+## Aprende más
+
+<Cards>
+  <Card title="Recetas" href="/es/docs/cookbooks">
+    Recetas para tareas reales: varios repositorios, revisiones, memoria, configuración del equipo.
+  </Card>
+  <Card title="LLM local" href="/es/docs/local-llm">
+    Elige un modelo que se ajuste a tu máquina y ejecútalo con Ollama o LM Studio.
+  </Card>
+  <Card title="Quick Skills" href="/es/docs/skills">
+    Los flujos de trabajo integrados, y cómo escribir y compartir los tuyos.
+  </Card>
+  <Card title="Shards" href="/es/docs/shards">
+    Construye integraciones que reaccionan a tu workspace.
+  </Card>
+</Cards>
+
+Brokspace es código abierto (MIT). Las preguntas e ideas van a
+[GitHub Discussions](https://github.com/brokspace/brok/discussions).

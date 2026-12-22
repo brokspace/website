@@ -1,0 +1,109 @@
+---
+title: 级别
+description: "级别告诉智能体你给予它们多少自主权：解释多少、多久停下来等你批准，以及自行推进到什么程度。"
+icon: Workflow
+---
+
+{/* 站内维护的译文。英文原文来自 brokspace/brok docs/levels.md。 */}
+
+级别告诉智能体你给予它们多少自主权：解释多少、多久停下来等你批准，以及自行推进到什么程度。
+共有三个级别，外加一个不设级别的默认状态。
+
+| 级别    | 名称                               | 智能体                                                                 |
+| ------- | ---------------------------------- | ---------------------------------------------------------------------- |
+| default | 未设置                             | 按通常方式工作；请求不附带任何策略                                     |
+| 1       | `guided`（入门）                   | 小步推进，多做解释，经常提问，每次改动前都等你批准                     |
+| 2       | `copilot`（检查点）                | 先与你商定计划，然后在检查点暂停：计划之后、有风险或大范围改动之前、完成之前 |
+| 3       | `autonomous`（全面创建）           | 在商定范围内端到端完成任务，并在最后汇报                               |
+
+可选的 **focus** 指定一个需要重点关注的领域，适用于任何级别：
+`security`、`performance`、`distributed-systems`、`databases`、`cloud`、
+`observability` 或 `architecture`。
+
+**级别改变的是协作策略，而不是模型或其权限。** 每个级别以及默认状态都遵循相同的规则：
+
+- 安全规则从不放宽；
+- 级别从不授予更多权限，无论是对 shard 还是其他任何东西；
+- 项目要求的检查通过 `brok verify` 运行，并如实报告其结果；
+- 破坏性或不可逆的操作仍需你的同意；
+- 智能体使用你书写的语言回答。
+
+## 选择级别
+
+```sh
+brok level list                              # the levels; * marks the one in effect
+brok level current                           # the level in effect here and where it was set
+brok level current --policy                  # ... and the policy agents receive
+brok level set copilot                       # this workspace, on this machine
+brok level set autonomous --focus security   # with a focus
+brok level set guided --user                 # your default for every workspace
+brok level clear [--user]                    # back to the default
+```
+
+`1`、`2` 和 `3` 也可以作为名称使用，葡萄牙语的 `guiado`、`copiloto` 和 `autônomo`（或 `autonomo`）同样可以。
+
+生效的级别按以下顺序确定，先匹配者优先：
+
+1. 为单个请求指定的级别（见下文）；
+2. 此工作区在本机上的级别，保存在 `.brokspace/local.yml` 的 `level` 下，该文件被 git 忽略：级别属于你，
+   而不属于仓库，因此同一项目的队友各自保留自己的级别；
+3. 你的默认级别（`brok level set <level> --user`），保存在
+   [用户配置](/zh-cn/docs/configuration#user-defaults) 的 `level` 下。
+
+## 针对单个请求
+
+```sh
+brok ask --level guided "how does the retry policy work?"
+brok skill run code-review --level copilot --focus security "the auth changes"
+brok chat --level autonomous     # or, inside the chat: /level 3, /level default
+```
+
+在编码智能体中，直接在请求里说明（“以 guided 级别……”、“nível copiloto, ...”）：`level` 技能会告诉智能体，
+你点名的级别会在该任务中覆盖已保存的级别。
+
+## 级别作用于哪里
+
+- **`brok ask`、`brok chat` 和 `brok skill run`** 会把级别策略添加到 brok-agent 所回答的请求中，位于所运行技能
+  （如果有）的指令之后。`brok review` 和 `brok commit` 产生固定格式的输出，不包含级别策略。
+- **编码智能体**（Claude Code、Cursor、Copilot、Codex）从 `brok skill export` 获得 `level` 技能，从 `brok mcp`
+  获得 `brok_level` 工具，该工具返回生效的级别及其策略。其他技能（`tdd`、`code-review`、`implement`、`work`）
+  仍决定必须做什么；级别决定智能体在做的过程中如何解释、提问和暂停。在 `/work` 和 `/implement` 中，
+  `autonomous` 可以直接执行不超出请求范围的计划；默认、`guided` 和 `copilot` 会等你批准计划。
+- 调用 `brok ask` 和 `brok skill run` 的**编辑器**以同样方式获得级别；`brok level current --json` 输出
+  `{"level", "number", "focus", "source"}`（未设置时全部为 `null`），`brok level list --json` 输出
+  `levels[]`（`name`、`number`、`summary`、`current`）和 `focuses[]`。
+
+## 为团队调整策略
+
+这些策略就是内置
+[`level`](https://github.com/brokspace/brok/blob/main/skills/engineering/level/SKILL.md) 技能中的文件：`rules.md`
+（所有级别）以及 `guided.md`、`copilot.md`、`autonomous.md`。同名的工作区技能会像其他技能一样覆盖它们：
+
+```sh
+brok skill new level     # then write copilot.md, rules.md, ...
+```
+
+你的版本中省略的文件会取自内置技能，因此你可以只重写一个级别而保留其他级别。
+
+## 从协作模式迁移（brok 0.21.0）
+
+brok 0.21.0 引入了协作模式（`junior`、`pleno`、`senior`、`specialist`）。0.22.0 中由级别取代。
+旧写法已弃用：目前仍可使用并映射到级别，后续版本将移除。
+
+| 0.21.0 模式                 | 级别                            |
+| --------------------------- | ------------------------------- |
+| `junior`                    | `guided`（1）                   |
+| `pleno`                     | `copilot`（2）                  |
+| `senior`                    | `autonomous`（3）               |
+| `specialist`（带 focus）    | `autonomous`，保留 focus        |
+
+- `brok mode list | current | set | clear` 是 `brok level ...` 的隐藏别名，会在 stderr 上输出一行弃用提示。
+  凡是接受级别的地方都接受旧的模式名称。
+- `--mode` 是 `--level` 的隐藏别名（附带同样的提示）；`brok chat` 中的 `/mode` 是 `/level` 的别名。
+- `brok_mode` MCP 工具的回答与 `brok_level` 相同，附带 `deprecation` 字段，并在文本顶部显示提示。
+- 0.21.0 保存的模式（`.brokspace/local.yml` 或用户 `config.yml` 中的 `collaboration:` 键及其内部的 `mode:` 和
+  `focus:`）会被读取为对应的级别。brok 只写入 `level` 键：下一次 `brok level set` 或 `clear`，或对同一文件的任何
+  其他写入（例如 `brok isolate`），都会替换旧键并保留其他设置。
+- `collaboration-mode` 技能是一个已弃用的精简技能，指向 `level`，因此为 0.21.0 编写的智能体和提示词仍能找到它。
+
+无需手动操作。如需立即迁移，运行 `brok level set <level>`（添加 `--user` 设置你的默认级别）。

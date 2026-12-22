@@ -1,0 +1,100 @@
+---
+title: 面向超大型工作区的向量服务器（可选）
+description: "大多数工作区永远不需要它。"
+icon: Database
+---
+
+{/* 站内维护的译文。英文原文来自 brokspace/brok docs/vector-server.md。 */}
+
+大多数工作区永远不需要它。内置存储在你的机器上进行精确搜索，
+[ADR 0029](https://github.com/brokspace/brok/blob/main/docs/adr/0029-ann-vector-index-for-the-built-in-store.md) 在超过 100 000
+个分块时增加近似索引。如果你已经在运行 [Qdrant](https://qdrant.tech) 服务器，并希望 brok 在那里搜索向量而不是在每台机器上搜索，
+请阅读本页。它**默认关闭**，除非你设置 `index.store: qdrant` **并且**连接服务器，否则对你没有任何变化。
+
+## 它是什么
+
+内置存储保持完整，并且是唯一可信来源。服务器只保存**向量的搜索副本**，别无其他。这遵循
+[ADR 0026](https://github.com/brokspace/brok/blob/main/docs/adr/0026-optional-qdrant-backend.md)：
+
+- 在 `auto` 或 `arrow` 与 `qdrant` 之间切换不会重建、不会重新嵌入，也不会删除任何内容。
+- 服务器不可达只会损失速度，不会损失结果：brok 会搜索本地存储，并在 stderr 上说明。
+- 丢失数据的服务器会被重新填充，无需重新嵌入。
+- 关键词（BM25）搜索、分块文本和结果格式都不变。`brok search --json` 和 MCP 工具返回相同的结构。
+
+|                    | 内置存储                                                  | LanceDB 构建                                                         | Qdrant 服务器              |
+| ------------------ | --------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------- |
+| 可用性             | 现已可用                                                  | 现已可用，需从源码构建（`cargo install brok-cli --features lancedb`） | 需主动启用，见本页         |
+| 向量在哪里搜索     | 本机                                                      | 本机                                                                 | 服务器                     |
+| 什么会离开本机     | 无                                                        | 无                                                                   | 向量和不透明 id（见下文）  |
+| 成本               | 无                                                        | 构建 18 到 44 分钟，二进制 161 到 235 MB                             | 需要运行和保护一台服务器   |
+| 400 000 个分块时的搜索 | 176 到 311 ms，1.2 到 1.7 GB（精确），使用近似索引时更少 | 39 到 66 ms                                                          | 尚未测量                   |
+
+前两列的数据见 [基准测试](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#chunk-stores-with-and-without-lancedb)。
+Qdrant 一列尚未测量：在依赖它之前，请先在你自己的工作区上测量。
+
+## 什么会离开本机
+
+仅当 `index.store` 为 `qdrant` **并且**已连接服务器时，对每个带向量的分块发送：向量、一个点 id 和一个分区标签。
+每次语义搜索发送：查询的向量。绝不发送分块文本、路径、符号、行号、文件哈希、分支或分块 id。点 id 由只保存在你机器上的
+随机密钥和分块 id 生成，因此读取服务器的人无法用猜测去验证它。
+
+**这并不是匿名的。** 嵌入模型是公开的，研究表明可以从嵌入中还原出文本的大部分内容。请把服务器当作保存你源代码的服务器对待：
+使用 HTTPS、仅限此集合的访问令牌，以及你愿意托付代码的服务器。服务器还能看到分块何时变化以及你何时搜索。
+
+## 配置
+
+```sh
+# A local server to try it (the default Qdrant has no authentication or TLS: keep it on localhost)
+docker run -d -p 127.0.0.1:6333:6333 qdrant/qdrant
+
+brok store connect http://localhost:6333            # nothing is sent yet
+brok config set index.store qdrant
+brok index                                          # sends the vectors after each save
+brok store test                                     # reachable? key accepted? collection?
+```
+
+对于需要密钥的服务器，请告诉 brok 保存密钥的环境变量的**名称**，而不是密钥本身：
+
+```sh
+export BROK_QDRANT_API_KEY=...                       # in your shell profile, not in brok.yml
+brok store connect https://qdrant.example.com --api-key-env BROK_QDRANT_API_KEY
+```
+
+- 连接信息（地址和变量名）保存在你的用户配置目录中，按工作区和机器区分，**不**保存在 `brok.yml` 中。仓库可以要求
+  `index.store: qdrant`，但不能决定向量发往何处，也不能决定把你的哪个变量作为密钥发送。在 CI 中，设置 `BROK_CONFIG_DIR`
+  并在那里运行 `brok store connect`。
+- 除本机外，所有主机都必须使用 HTTPS。没有跳过证书检查的选项，brok 也从不跟随重定向（否则密钥会被一并带走）。
+  包含用户名或密码的地址会被拒绝。
+- 每台机器上的每个工作区都有自己的集合，以随机字符命名（`brok_<32 hex>`）。请使用读写密钥；只读密钥无法上传。
+
+## 命令
+
+| 命令                                                         | 作用                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `brok store connect <url> [--api-key-env NAME] [--prefix p]` | 在展示将发送的内容后，为此工作区记录服务器。不发送任何内容。             |
+| `brok store status [--json]`                                 | 设置、服务器、已确认的点及其健康状况。                                   |
+| `brok store test [--json]`                                   | 与 `brok doctor` 相同的检查：是否可达、密钥是否被接受、集合。            |
+| `brok store sync [--reset]`                                  | 立即上传服务器缺少的内容。`--reset` 删除集合并重新发送全部内容（不重新嵌入）。 |
+| `brok store purge`                                           | 删除服务器上此工作区的集合。本地索引不受影响。                           |
+| `brok store disconnect [--purge]`                            | 忘记该服务器。除非使用 `--purge`，否则服务器上的数据保留。               |
+
+`brok status --json` 包含一个供编辑器读取的 `store` 对象（`setting`、`active`、`server`（含地址、密钥变量名、集合和已确认内容）、
+`large_index`、`warning`）。由于编辑器会轮询它，它从不联系服务器；`brok store status --json` 会额外给出服务器的 `health`。
+
+## 如何保持正确
+
+1. 保存时照常提交本地索引。服务器从不阻塞它，也不会导致它失败。
+2. 然后写入器上传差异（每个请求 256 个点），并删除已移除分块的点。服务器已确认的内容记录在索引状态旁边，因此中断的运行会在下一次完成。
+3. **只有当服务器已确认某个分区当前的本地状态时**，才会在服务器上搜索该分区。否则，或者服务器响应异常或缓慢（查询等待 2 秒），
+   就由本地精确搜索作答，长时间运行的进程会在一分钟内不再访问该服务器。
+4. 链接的工作区和 Meta Workspace 成员始终使用本地向量搜索。
+5. 使用 LanceDB 构建的索引不会被复制：`brok doctor` 会说明这一点，`brok index --rebuild` 会转换它
+   （这会重新嵌入；brok 从不悄悄这样做）。
+
+更改嵌入模型或其维度会使 brok 删除并重建集合，因为旧的点已无用处。更改 `index.store` 不会删除服务器上的任何内容：
+`brok doctor` 会提示它仍然存在，`brok store purge` 可将其删除。
+
+## 尚未完成
+
+用于私有证书颁发机构的 `--ca-file`、`--api-key-secret`（使用本地存储的密钥而不是变量）、用于清理已删除项目集合的 `brok gc`，
+以及 `brok store sync --verify`（列出服务器上的 id）。针对真实 Qdrant 容器的集成测试尚未纳入 CI：测试在测试进程中使用模拟服务器。

@@ -1,0 +1,6 @@
+{
+  "title": "Guías rápidas",
+  "defaultOpen": false,
+  "pages": ["editor", "coding-agents"],
+  "icon": "Rocket"
+}
