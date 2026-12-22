@@ -172,7 +172,7 @@ export const ecosystemContainers: C4Diagram = {
           id: 'hub',
           name: 'Brokspace Hub',
           kind: 'trust',
-          tech: 'Supabase, Alpha',
+          tech: 'Supabase, Beta',
           summary:
             'Catalog of shards and integrations with evidence and trust signals; publishing needs a login.',
           responsibilities: [
