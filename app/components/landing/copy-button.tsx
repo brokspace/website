@@ -24,7 +24,7 @@ export function CopyButton({ text, className }: { text: string; className?: stri
       }}
       aria-label={copied ? m.copied : m.copy}
       className={cn(
-        'inline-flex size-8 shrink-0 items-center justify-center rounded-md text-mist transition-colors hover:bg-white/8 hover:text-snow focus-visible:outline-2 focus-visible:outline-forge',
+        'inline-flex size-8 shrink-0 items-center justify-center rounded-md text-mist transition-colors hover:bg-white/8 hover:text-snow',
         className,
       )}
     >

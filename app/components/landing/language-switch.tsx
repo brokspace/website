@@ -28,7 +28,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
           title={name}
           aria-current={locale === current ? 'true' : undefined}
           className={cn(
-            'rounded-full px-2 py-1 font-medium uppercase transition-colors focus-visible:outline-2 focus-visible:outline-forge',
+            'rounded-full px-2 py-1 font-medium uppercase transition-colors',
             locale === current ? 'bg-white/10 text-snow' : 'text-mist hover:text-snow',
           )}
         >

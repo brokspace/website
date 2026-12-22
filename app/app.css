@@ -127,3 +127,65 @@ html > body[data-scroll-locked] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Focus: no outline, ring or border stroke on focused controls. Keyboard focus shows as a tint laid over the
+ * control's own background instead (a background image, so filled buttons keep their color). Unlayered, so it
+ * wins over the ring utilities of Fumadocs.
+ */
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [tabindex]
+):focus,
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [tabindex]
+):focus-visible {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+:where(input, select, textarea):focus {
+  border-color: var(--color-fd-border);
+}
+:where(
+  a,
+  button,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [tabindex]
+):focus-visible,
+:where(input, select, textarea):focus-visible {
+  background-image: linear-gradient(rgb(255 138 61 / 0.18), rgb(255 138 61 / 0.18));
+}
+/* Headings focused by script (the C4 details panel) need no tint. */
+:where(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus-visible {
+  background-image: none;
+}
+
+/* Tab lists wrap instead of scrolling sideways. */
+[role="tablist"] {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
