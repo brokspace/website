@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -25,6 +25,29 @@ function useMotion() {
   return motion;
 }
 
+/** True once the element comes near the viewport: videos below the fold are not downloaded before. */
+function useNearViewport<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || near) return;
+    if (!('IntersectionObserver' in window)) {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: '300px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [near]);
+  return [ref, near] as const;
+}
+
 /**
  * A muted loop of a recording, or its poster when motion is reduced. If the
  * video cannot play, `fallback` is shown instead when there is one.
@@ -39,6 +62,7 @@ export function Recording({
   fallback?: ReactNode;
 }) {
   const motion = useMotion();
+  const [ref, near] = useNearViewport<HTMLImageElement>();
   const [failed, setFailed] = useState(false);
   const poster = `/media/${clip.name}.webp`;
   const classes = cn('block h-auto w-full rounded-xl border border-white/10 bg-[#1f1f1f]', className);
@@ -46,9 +70,10 @@ export function Recording({
   if (failed && fallback) {
     return <>{fallback}</>;
   }
-  if (!motion) {
+  if (!motion || !near) {
     return (
       <img
+        ref={ref}
         src={poster}
         alt={clip.alt}
         width={clip.width}

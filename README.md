@@ -55,8 +55,10 @@ Two kinds of pages live in `content/docs/`:
   ```
 
   The script turns each `# Title` into frontmatter, rewrites links between
-  guides to `/docs/...` and other repository links to GitHub. Commit the
-  result. The "Edit on GitHub" link of these pages points to brokspace/brok.
+  guides to `/docs/...` and other repository links to GitHub. Mermaid diagrams
+  listed in its `C4_DIAGRAMS` become interactive C4 diagrams (a ` ```c4 ` block
+  naming a diagram of `app/components/c4/diagrams/`); the sync fails if one of
+  those sections or diagrams disappears from brok. Commit the result. The "Edit on GitHub" link of these pages points to brokspace/brok.
 
 Every page is also served as Markdown for LLMs: `/llms.txt`,
 `/llms-full.txt`, and `/docs/<page>.md`.

@@ -49,7 +49,7 @@ export function InstallTabs() {
             aria-controls="install-panel"
             onClick={() => setActive(o.id)}
             className={cn(
-              'rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-forge',
+              'rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors',
               o.id === active ? 'bg-snow text-nordic' : 'text-mist hover:bg-white/6 hover:text-snow',
             )}
           >

@@ -24,59 +24,8 @@ is **planned**. Guide: [Pocket Context: authoring guide](/docs/pocket-context). 
 
 ## End to end
 
-```mermaid
-flowchart LR
-    subgraph AUTHOR["1. Author"]
-        direction TB
-        src["contexts/&lt;pocket&gt;/<br/>POCKET.md<br/>items: .md or .yml"]:::store
-        skill["/train-pocket skill<br/>curates from a workspace"]:::shard
-        build["brok pocket check<br/>brok pocket build"]:::planned
-        model[("pocket.json<br/>micro-context model")]:::store
-        skill -.-> src
-        src --> build --> model
-    end
-
-    subgraph SHIP["2. Ship"]
-        direction TB
-        local["local folder or git"]:::ext
-        checker{{"brok-shard-check<br/>pocket validator"}}:::hub
-        hub{{"Brokspace Hub<br/>type context"}}:::hub
-        checker --> hub
-    end
-
-    subgraph WS["3. One workspace"]
-        direction TB
-        install["brok shard install<br/>workspace scope only,<br/>rebuild and compare digest"]:::planned
-        ppart[("pocket partition<br/>BM25, local embeddings")]:::store
-        kgraph[("file graph + pocket nodes<br/>imports, symbols, tests,<br/>co-change, relates_to")]:::store
-        engine["context engine<br/>lexical seeds, PageRank,<br/>recency, budget"]:::planned
-        install --> ppart & kgraph
-        ppart & kgraph --> engine
-    end
-
-    subgraph USE["4. Use"]
-        direction TB
-        pack["Context Pack<br/>Pocket contexts section,<br/>marked pocket shard/name@version"]:::core
-        consumers["coding agents (MCP),<br/>brok ask, VS Code panel"]:::app
-        pack --> consumers
-    end
-
-    model --> local & checker
-    local --> install
-    hub --> install
-    engine --> pack
-
-    style AUTHOR fill:#f6f8fa,stroke:#d0d7de,stroke-width:1px,color:#24292f
-    style SHIP fill:#f6f8fa,stroke:#d0d7de,stroke-width:1px,color:#24292f
-    style WS fill:#f6f8fa,stroke:#d0d7de,stroke-width:1px,color:#24292f
-    style USE fill:#f6f8fa,stroke:#d0d7de,stroke-width:1px,color:#24292f
-    classDef core fill:#1f6feb,stroke:#0b3d91,color:#ffffff,stroke-width:2px
-    classDef shard fill:#2da44e,stroke:#116329,color:#ffffff,stroke-width:2px
-    classDef app fill:#bf8700,stroke:#7d4e00,color:#ffffff,stroke-width:2px
-    classDef hub fill:#cf222e,stroke:#82071e,color:#ffffff,stroke-width:2px
-    classDef store fill:#0e7490,stroke:#164e63,color:#ffffff,stroke-width:2px
-    classDef ext fill:#57606a,stroke:#24292f,color:#ffffff,stroke-width:1px
-    classDef planned fill:#ffffff,stroke:#8c959f,color:#24292f,stroke-width:2px,stroke-dasharray: 5 4
+```c4
+pocket-context
 ```
 
 ## Source layout and the micro-context model
