@@ -102,7 +102,7 @@ export const systemContext: C4Diagram = {
           id: 'hub',
           name: 'Brokspace Hub',
           kind: 'trust',
-          tech: 'Alpha',
+          tech: 'Beta',
           summary: 'Catalog of shards and integrations with verification evidence.',
           responsibilities: ['Resolve versions, digests and verdicts', 'Show trust signals per package'],
           technologies: ['Supabase: Postgres, Auth, Edge Functions'],
