@@ -92,11 +92,7 @@ export function UseCases() {
 
   return (
     <div className="mt-12">
-      <div
-        role="tablist"
-        aria-label={m.tabs}
-        className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
-      >
+      <div role="tablist" aria-label={m.tabs} className="flex flex-wrap gap-2 pb-1">
         {USE_CASES.map((u) => (
           <button
             key={u.id}
@@ -107,7 +103,7 @@ export function UseCases() {
             aria-controls="use-case-panel"
             onClick={() => setActive(u.id)}
             className={cn(
-              'shrink-0 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-forge',
+              'rounded-full border px-4 py-2 text-sm font-medium transition-colors',
               u.id === active
                 ? 'border-forge/60 bg-forge/12 text-snow'
                 : 'border-white/10 text-mist hover:border-white/20 hover:text-snow',

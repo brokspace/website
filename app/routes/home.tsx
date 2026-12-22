@@ -134,11 +134,7 @@ function Header({ stars }: { stars: number | null }) {
       )}
     >
       <nav aria-label={m.main} className={cn(container, 'flex h-16 items-center gap-6')}>
-        <SiteLink
-          to="/"
-          aria-label={m.home}
-          className="rounded-md focus-visible:outline-2 focus-visible:outline-forge"
-        >
+        <SiteLink to="/" aria-label={m.home} className="rounded-md">
           <Logo />
         </SiteLink>
         <div className="hidden items-center gap-1 text-sm text-mist lg:flex">
@@ -162,7 +158,7 @@ function Header({ stars }: { stars: number | null }) {
           </div>
           <a
             href="#get-started"
-            className="hidden h-9 items-center rounded-full bg-snow px-4 text-sm font-medium text-nordic transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge sm:inline-flex"
+            className="hidden h-9 items-center rounded-full bg-snow px-4 text-sm font-medium text-nordic transition-colors hover:bg-white sm:inline-flex"
           >
             {m.install}
           </a>
@@ -188,7 +184,7 @@ function MobileMenu({ sections }: { sections: [string, string][] }) {
         aria-controls="mobile-menu"
         aria-label={m.menu}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 text-mist hover:text-snow focus-visible:outline-2 focus-visible:outline-forge"
+        className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 text-mist hover:text-snow"
       >
         {open ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
       </button>
@@ -233,7 +229,7 @@ function MobileMenu({ sections }: { sections: [string, string][] }) {
 }
 
 const navLink =
-  'inline-flex items-center rounded-full px-3 py-1.5 transition-colors hover:bg-white/6 hover:text-snow focus-visible:outline-2 focus-visible:outline-forge';
+  'inline-flex items-center rounded-full px-3 py-1.5 transition-colors hover:bg-white/6 hover:text-snow';
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -249,7 +245,7 @@ function StarsPill({ stars, className }: { stars: number | null; className?: str
     <a
       href={links.brok}
       className={cn(
-        'group inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] pr-3 pl-2.5 text-sm text-mist transition-colors hover:border-white/20 hover:text-snow focus-visible:outline-2 focus-visible:outline-forge',
+        'group inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] pr-3 pl-2.5 text-sm text-mist transition-colors hover:border-white/20 hover:text-snow',
         className,
       )}
       aria-label={stars === null ? m.onGitHub : m.label(stars)}
@@ -267,9 +263,9 @@ function StarsPill({ stars, className }: { stars: number | null; className?: str
 /* ------------------------------------------------------------------ */
 
 const primaryButton =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-forge px-6 py-2 text-center font-medium text-nordic shadow-[0_8px_30px_-6px_rgba(255,138,61,0.55)] transition-[background-color,transform] hover:-translate-y-px hover:bg-forge-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-forge px-6 py-2 text-center font-medium text-nordic shadow-[0_8px_30px_-6px_rgba(255,138,61,0.55)] transition-[background-color,transform] hover:-translate-y-px hover:bg-forge-300';
 const secondaryButton =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-2 text-center text-[15px] sm:px-6 sm:text-base bg-white/[0.04] font-medium text-snow backdrop-blur transition-colors hover:border-white/30 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forge';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-2 text-center text-[15px] sm:px-6 sm:text-base bg-white/[0.04] font-medium text-snow backdrop-blur transition-colors hover:border-white/30 hover:bg-white/[0.08]';
 
 function Hero() {
   const m = useMessages().hero;
@@ -630,7 +626,7 @@ function Features() {
               <li key={feature.id}>
                 <SiteLink
                   to={feature.to}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-ink-850/60 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-forge/35 focus-visible:outline-2 focus-visible:outline-forge"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-ink-850/60 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-forge/35"
                 >
                   <div className="relative flex h-36 items-center justify-center overflow-hidden border-b border-white/6 bg-[radial-gradient(ellipse_80%_90%_at_50%_120%,rgba(255,138,61,0.16),transparent)] px-5">
                     <div
@@ -923,7 +919,7 @@ function Learn() {
             <li key={id}>
               <SiteLink
                 to={to}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-nordic/70 backdrop-blur transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-forge/35 focus-visible:outline-2 focus-visible:outline-forge"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-nordic/70 backdrop-blur transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-forge/35"
               >
                 <div
                   className={cn(

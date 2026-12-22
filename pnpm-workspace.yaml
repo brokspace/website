@@ -4,3 +4,7 @@ onlyBuiltDependencies:
   - esbuild
 allowBuilds:
   esbuild: true
+
+# Patched versions of transitive dependencies (pnpm audit).
+overrides:
+  ws@>=8.0.0 <8.23.0: ^8.23.0

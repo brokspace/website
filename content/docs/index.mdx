@@ -62,25 +62,7 @@ Planned: [Desktop apps](/docs/desktop).
 
 ## The pieces
 
-```mermaid
-flowchart TB
-  subgraph you["Interfaces"]
-    ext["VS Code extension"]
-    agents["Coding agents (MCP)"]
-    term["Terminal"]
-  end
-  subgraph machine["Your machine"]
-    brok["brok<br/>index, search, packs,<br/>memory, shards"]
-    agent["brok-agent"]
-  end
-  model["Your model<br/>local or hosted"]
-  hub["Shard Hub"]
-  ext --> brok
-  agents --> brok
-  term --> brok
-  brok --> agent --> model
-  hub -. install .-> brok
-```
+<C4Diagram id="system-context" />
 
 | Piece | What it is |
 |---|---|

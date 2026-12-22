@@ -83,6 +83,21 @@ const SITE_ICONS = {
   'token-efficiency': 'Gauge',
 };
 
+// Mermaid diagrams the site draws as interactive C4 diagrams (app/components/c4/diagrams):
+// guide -> `## heading` of the section -> diagram id. The first Mermaid block of that section becomes a
+// ```c4 block (app/lib/remark-c4.ts). The sync fails when a section or its diagram is gone, so a change in
+// brok/docs is noticed instead of silently showing the old diagram.
+const C4_DIAGRAMS = {
+  'architecture/01-ecosystem': { 'The map': 'ecosystem-containers' },
+  'architecture/02-brok-internals': {
+    Crates: 'brok-components',
+    'Where things live on disk': 'brok-storage',
+    'The index': 'brok-index',
+    'The bus and shards': 'brok-bus',
+  },
+  'architecture/04-pocket-context-and-graphrag': { 'End to end': 'pocket-context' },
+};
+
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const fromArg = args.includes('--from') ? args[args.indexOf('--from') + 1] : undefined;
@@ -136,7 +151,7 @@ function convert(name, text) {
     .trim();
   const description = (plain.match(/^.*?[.!?](\s|$)/)?.[0] ?? plain).trim();
 
-  const rewritten = body.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, text, href) => {
+  const rewritten = withC4Diagrams(name, body).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, text, href) => {
     const target = rewriteLink(name, href);
     // `[skills.md](skills.md)` reads better as the guide's title.
     const guide = text.match(/^([a-z0-9-]+)\.md$/);
@@ -156,6 +171,23 @@ function convert(name, text) {
     rewritten.trimEnd(),
     '',
   ].join('\n');
+}
+
+function withC4Diagrams(name, body) {
+  let out = body;
+  for (const [heading, id] of Object.entries(C4_DIAGRAMS[name] ?? {})) {
+    if (!existsSync(join(root, 'app', 'components', 'c4', 'diagrams', `${id}.ts`))) {
+      throw new Error(`C4 diagram ${id} has no app/components/c4/diagrams/${id}.ts`);
+    }
+    const section = new RegExp(
+      `(^## ${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\n(?:(?!^## |^\`\`\`mermaid)[\\s\\S])*?)^\`\`\`mermaid\n[\\s\\S]*?^\`\`\`$`,
+      'm',
+    );
+    if (!section.test(out))
+      throw new Error(`${name}.md: no Mermaid diagram under "## ${heading}" for C4 diagram ${id}`);
+    out = out.replace(section, (_m, before) => `${before}\`\`\`c4\n${id}\n\`\`\``);
+  }
+  return out;
 }
 
 function rewriteLink(from, href) {

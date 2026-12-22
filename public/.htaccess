@@ -52,8 +52,8 @@ ErrorDocument 404 /404/index.html
   # Pages and data revalidate on every visit, so a deployment shows up at once.
   Header set Cache-Control "public, max-age=0, must-revalidate"
   Header set Cache-Control "public, max-age=31536000, immutable" env=BK_IMMUTABLE
-  # Fonts, images and OG cards keep their names across deployments: a day.
-  <FilesMatch "\.(woff2?|png|svg|ico|webp)$">
+  # Fonts, images, recordings and OG cards keep their names across deployments: a day.
+  <FilesMatch "\.(woff2?|png|svg|ico|webp|mp4|webm)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
 </IfModule>
