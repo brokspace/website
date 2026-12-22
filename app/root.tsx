@@ -11,6 +11,7 @@ import {
 } from 'react-router';
 import type { Route } from './+types/root';
 import './app.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import { isMarkdownPreferred, rewritePath } from 'fumadocs-core/negotiation';
 import { htmlLang, i18n, isLang, langFromPath, locales, switchLang } from '@/lib/i18n';
 import { uiPtBr } from '@/lib/messages';
@@ -22,6 +23,8 @@ export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
   { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
   { rel: 'manifest', href: '/site.webmanifest' },
+  // The body font: fetched with the HTML instead of after the CSS, so text does not swap late.
+  { rel: 'preload', href: interLatin, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
 ];
 
 export const meta: Route.MetaFunction = () => [
