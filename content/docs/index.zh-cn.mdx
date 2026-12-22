@@ -1,0 +1,86 @@
+---
+title: 简介
+description: Brokspace 让任何开发工作区都可搜索、可供智能体使用，并且全部在你的机器上运行。
+icon: BookOpen
+---
+
+Brokspace 将你的代码（一个仓库、它的子模块，或一整个包含多个仓库的文件夹）索引到本地混合搜索引擎中，连接到你选择的
+LLM，并接入你已经在用的编码智能体。除非你选择托管模型，否则任何内容都不会离开你的机器。
+
+## 从编辑器开始
+
+Brokspace 扩展是使用 Brokspace 的主要方式。它可在 VS Code 中运行，也可通过 Open VSX 安装到 Cursor、Devin Desktop（原 Windsurf）、Kiro 和 VSCodium 中，并会为你完成其余所有设置。
+
+<Cards>
+  <Card title="快速入门：在编辑器中使用 Brokspace" href="/zh-cn/docs/quickstarts/editor">
+    安装扩展、设置文件夹并提出第一个问题，大约只需五分钟。
+  </Card>
+  <Card title="VS Code 扩展" href="/zh-cn/docs/vscode">
+    在编辑器中搜索、提问、审查、记忆、运行智能体，以及管理 Quick Skills 和 shard：涵盖每个界面和命令。
+  </Card>
+</Cards>
+
+## 或者使用 CLI
+
+`brok` CLI 是可选的。当你偏好纯终端工作流、需要在脚本和 CI 中使用 JSON 输出，或要构建集成时，可以使用它。它与扩展使用同一个工作区（相同的 `.brokspace/brok.yml`、索引和记忆），因此你的终端、编辑器和编码智能体始终保持同步。
+
+<Cards>
+  <Card title="CLI 入门" href="/zh-cn/docs/getting-started">
+    `brok search`、`ask`、`chat`、`review`、`commit`、Quick Skills 和 shard，大约 15 分钟。
+  </Card>
+  <Card title="为编码智能体提供上下文" href="/zh-cn/docs/quickstarts/coding-agents">
+    通过 MCP 在 Claude Code、Cursor、Copilot 和 Codex 中使用 Brokspace 搜索和记忆。
+  </Card>
+</Cards>
+
+Beta 版已在 [hub.brokspace.org](https://hub.brokspace.org) 上线：[Brokspace Hub](/zh-cn/docs/hub)，即 Shard、Pocket Context 和集成的目录。每个官方 shard、插件和应用的设置教程：[生态系统](/zh-cn/docs/ecosystem)。
+计划中：[桌面应用](/zh-cn/docs/desktop)。
+
+## 文档的组织方式
+
+- **CLI**：`brok` 的[引导式教程路径](/zh-cn/docs/cli-tutorial)、快速入门、指南、实践手册和参考文档。参考页面维护在 [brokspace/brok `docs/`](https://github.com/brokspace/brok/tree/main/docs) 中。
+- **界面**：在 brok 之上使用的工具：[VS Code 扩展](/zh-cn/docs/vscode)、[Shard Hub](/zh-cn/docs/hub)、[通过 MCP 使用编码智能体](/zh-cn/docs/integrations)、[Obsidian](/zh-cn/docs/obsidian)，以及计划中的[桌面应用](/zh-cn/docs/desktop)。
+- **生态系统**：每个官方项目一篇设置教程：brok-agent、VS Code 扩展、`brokspace` skill、brok-fde、brok-dock、brok-api-watch、brok-obsidian 和 brok-pocket（[从这里开始](/zh-cn/docs/ecosystem)）。
+- **故障排除**：每个产品一页，列出确切的消息、原因和解决方法（[从这里开始](/zh-cn/docs/troubleshooting)）。
+
+## 组成部分
+
+<C4Diagram id="system-context" />
+
+| 组成部分 | 说明 |
+|---|---|
+| **扩展** | 编辑器中的 Brokspace 面板。 |
+| **brok** | 引擎和命令行工具：索引、搜索、记忆。 |
+| **brok-agent** | 将问题发送给你的模型的 shard。通过 brok 设置。 |
+| **你的模型** | Ollama、LM Studio、托管 API 或智能体 CLI。可选：没有模型也能搜索。 |
+
+## 你将获得
+
+- **理解代码的搜索。** 函数、类和章节被完整索引，可按含义或名称在所有仓库中查找。
+- **附带来源的回答。** 向你自己的模型（Ollama、LM Studio、托管 API 或智能体 CLI）询问工作区相关问题；每个回答都会列出所用的代码。
+- 根据已暂存或未提交的更改生成**审查和提交信息**。
+- **Pocket Context：** 可安装、带版本的专业知识（某个技术栈、领域或团队实践），可加入你的 Context Pack（[Pocket Context](/zh-cn/docs/pocket-context)）。
+- **有证据的记忆。** 决策和事实以纯 Markdown 保存，关联到其所依据的代码，并在代码变更时被标记。[Context Pack](/zh-cn/docs/memory#context-packs) 汇集与某项任务相关的内容。
+- **Quick Skills：** 20 多个内置 AI 工作流（TDD、代码审查、规格说明……），也可以在 `SKILL.md` 中编写你自己的工作流。
+- **级别：** 指定[智能体自主执行的程度](/zh-cn/docs/levels)：Default、Guided、Copilot 或 Autonomous。
+- **Brok Agents：** 在编辑器中后台运行问题，并跟踪其每一步。
+- **Shard：** 通过本地、带权限控制的事件总线对工作区做出响应的小程序。
+
+## 了解更多
+
+<Cards>
+  <Card title="实践手册" href="/zh-cn/docs/cookbooks">
+    真实任务的操作方案：多个仓库、审查、记忆、团队设置。
+  </Card>
+  <Card title="本地 LLM" href="/zh-cn/docs/local-llm">
+    选择适合你机器的模型，并使用 Ollama 或 LM Studio 运行。
+  </Card>
+  <Card title="Quick Skills" href="/zh-cn/docs/skills">
+    内置工作流，以及如何编写和分享你自己的工作流。
+  </Card>
+  <Card title="Shard" href="/zh-cn/docs/shards">
+    构建对工作区做出响应的集成。
+  </Card>
+</Cards>
+
+Brokspace 是开源软件（MIT）。问题和想法请发到 [GitHub Discussions](https://github.com/brokspace/brok/discussions)。

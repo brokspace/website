@@ -1,0 +1,114 @@
+---
+title: "Un servidor de vectores para workspaces muy grandes (opcional)"
+description: "La mayoría de los workspaces nunca lo necesitan."
+icon: Database
+---
+
+La mayoría de los workspaces nunca lo necesitan. El almacén integrado busca de forma exacta, en tu máquina, y el
+[ADR 0029](https://github.com/brokspace/brok/blob/main/docs/adr/0029-ann-vector-index-for-the-built-in-store.md) agrega un índice aproximado por encima de 100 000
+chunks. Lee esta página si ya tienes un servidor [Qdrant](https://qdrant.tech) y quieres que brok busque
+sus vectores allí, en lugar de en cada máquina. Está **desactivado por defecto**, y nada cambia para ti
+a menos que configures `index.store: qdrant` **y** conectes un servidor.
+
+## Qué es
+
+El almacén integrado sigue completo y es la fuente de verdad. El servidor guarda una **copia de búsqueda de los
+vectores**, nada más. Esto sigue el [ADR 0026](https://github.com/brokspace/brok/blob/main/docs/adr/0026-optional-qdrant-backend.md):
+
+- Cambiar entre `auto` o `arrow` y `qdrant` no reconstruye nada, no genera embeddings y no borra nada.
+- Un servidor inalcanzable cuesta velocidad, no resultados: brok busca en el almacén local y lo dice en stderr.
+- Un servidor que perdió sus datos se vuelve a llenar sin generar embeddings.
+- La búsqueda por palabras clave (BM25), el texto de los chunks y el formato de los resultados no cambian. `brok search --json` y
+  las herramientas MCP devuelven el mismo esquema.
+
+|                                | Almacén integrado                                                          | Build con LanceDB                                                        | Servidor Qdrant                     |
+| ------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------- |
+| Disponible                     | ahora                                                                      | ahora, compilado desde el código (`cargo install brok-cli --features lancedb`) | opcional, esta página          |
+| Dónde se buscan los vectores   | esta máquina                                                               | esta máquina                                                             | el servidor                         |
+| Qué sale de la máquina         | nada                                                                       | nada                                                                     | vectores e ids opacos (abajo)       |
+| Costo                          | ninguno                                                                    | build de 18 a 44 min, binario de 161 a 235 MB                            | un servidor que ejecutar y proteger |
+| Búsqueda con 400 000 chunks    | 176 a 311 ms, 1,2 a 1,7 GB (exacta), menos con el índice aproximado        | 39 a 66 ms                                                               | aún no medido                       |
+
+Los números de las dos primeras están en los [benchmarks](https://github.com/brokspace/brok/blob/main/docs/benchmarks.md#chunk-stores-with-and-without-lancedb). La
+columna de Qdrant no se ha medido: hazlo en tu propio workspace antes de depender de ella.
+
+## Qué sale de la máquina
+
+Solo cuando `index.store` es `qdrant` **y** hay un servidor conectado, para cada chunk con vector: el
+vector, un id de punto y una etiqueta de partición. Para cada búsqueda semántica: el vector de la consulta. Nunca el texto
+del chunk, una ruta, un símbolo, un número de línea, un hash de archivo, una rama ni un id de chunk. El id de punto se genera a partir de una
+clave aleatoria guardada solo en tu máquina y del id del chunk, así quien lea el servidor no puede comprobar una suposición
+contra él.
+
+**Esto no es anónimo.** El modelo de embeddings es público, y la investigación recupera gran parte de un texto a partir de su
+embedding. Trata el servidor como uno que guarda tu código fuente: usa HTTPS, un token de acceso limitado a esta
+colección y un servidor al que le confiarías el código. El servidor también ve cuándo cambian los chunks y cuándo
+buscas.
+
+## Configuración
+
+```sh
+# A local server to try it (the default Qdrant has no authentication or TLS: keep it on localhost)
+docker run -d -p 127.0.0.1:6333:6333 qdrant/qdrant
+
+brok store connect http://localhost:6333            # nothing is sent yet
+brok config set index.store qdrant
+brok index                                          # sends the vectors after each save
+brok store test                                     # reachable? key accepted? collection?
+```
+
+Para un servidor con clave, dale a brok el **nombre** de la variable de entorno que la contiene, nunca la clave:
+
+```sh
+export BROK_QDRANT_API_KEY=...                       # in your shell profile, not in brok.yml
+brok store connect https://qdrant.example.com --api-key-env BROK_QDRANT_API_KEY
+```
+
+- La conexión (dirección y nombre de la variable) se guarda en tu directorio de configuración de usuario, por workspace
+  y por máquina, **no** en `brok.yml`. Un repositorio puede pedir `index.store: qdrant`, pero no puede
+  elegir a dónde van los vectores ni cuál de tus variables se envía como clave. En CI, define `BROK_CONFIG_DIR` y ejecuta
+  `brok store connect` ahí.
+- Se requiere HTTPS para todo host excepto esta máquina. No hay opción para omitir la verificación de certificados,
+  y brok nunca sigue una redirección (la clave iría con ella). Una dirección con nombre de usuario o contraseña se
+  rechaza.
+- Cada workspace en cada máquina tiene su propia colección, con un nombre de caracteres aleatorios (`brok_<32 hex>`).
+  Usa una clave de lectura y escritura; una clave de solo lectura no puede subir datos.
+
+## Comandos
+
+| Comando                                                      | Qué hace                                                                                                       |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `brok store connect <url> [--api-key-env NAME] [--prefix p]` | Registra el servidor para este workspace después de mostrar lo que se enviará. No envía nada.                   |
+| `brok store status [--json]`                                 | La configuración, el servidor, los puntos confirmados y su estado.                                             |
+| `brok store test [--json]`                                   | La misma verificación que ejecuta `brok doctor`: alcanzable, clave aceptada, colección.                        |
+| `brok store sync [--reset]`                                  | Sube ahora lo que le falta al servidor. `--reset` borra la colección y vuelve a enviar todo (sin embeddings).  |
+| `brok store purge`                                           | Borra la colección de este workspace en el servidor. El índice local no se toca.                               |
+| `brok store disconnect [--purge]`                            | Olvida el servidor. Lo que guarda se queda, a menos que uses `--purge`.                                        |
+
+`brok status --json` tiene un objeto `store` (`setting`, `active`, `server` con su dirección, nombre de la variable
+de la clave, colección y lo confirmado, `large_index`, `warning`) que leen los editores. Nunca contacta
+al servidor, porque los editores lo consultan con frecuencia; `brok store status --json` agrega el `health` del servidor.
+
+## Cómo se mantiene correcto
+
+1. Un guardado hace commit del índice local como siempre. El servidor nunca lo bloquea ni lo hace fallar.
+2. Luego el escritor sube la diferencia (256 puntos por solicitud) y borra los puntos de los chunks eliminados.
+   Lo que el servidor confirmó se registra junto al estado del índice, así una ejecución interrumpida termina en
+   la siguiente.
+3. Una partición se busca en el servidor **solo cuando el servidor confirmó su estado local
+   actual**. Si no, o si el servidor responde mal o lento (una consulta espera 2 s), responde la búsqueda exacta
+   local, y un proceso de larga duración deja al servidor en paz por un minuto.
+4. Los workspaces vinculados y los miembros de un Meta Workspace siempre se buscan con sus vectores locales.
+5. Un índice hecho con LanceDB no se copia: `brok doctor` lo indica, y `brok index --rebuild` lo convierte
+   (esto vuelve a generar embeddings; brok nunca lo hace en silencio).
+
+Cambiar el modelo de embeddings o sus dimensiones hace que brok borre y vuelva a crear la colección, ya que los
+puntos viejos no sirven. Cambiar `index.store` no borra nada en el servidor: `brok doctor` te avisa que
+sigue ahí, y `brok store purge` la elimina.
+
+## Pendiente
+
+`--ca-file` para una autoridad de certificación privada, `--api-key-secret` (un secreto del almacén local en lugar
+de una variable), `brok gc` para las colecciones de proyectos borrados y `brok store sync --verify`
+(listar los ids en el servidor). Las pruebas de integración contra un contenedor real de Qdrant no están en CI: las
+pruebas usan un servidor falso dentro del proceso de prueba.

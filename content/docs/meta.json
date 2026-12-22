@@ -28,6 +28,7 @@
     "---[AppWindow]Interfaces---",
     "vscode",
     "hub",
+    "mcp",
     "integrations",
     "obsidian",
     "http-endpoint",

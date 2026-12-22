@@ -1,0 +1,64 @@
+---
+title: 审查更改
+description: 在编辑器或终端中审查更改：确定性报告不向任何地方发送数据，只有在你要求时才使用你自己的模型。
+icon: GitPullRequest
+---
+
+Brokspace 提供两种审查更改的方式，由你决定代码会被发送到多远。
+
+- **审查报告**（`brok review --report`）对 diff 运行确定性分析器：哪些文件发生了变化以及为何跳过某些文件、更改涉及哪些定义、看起来像密钥的值、附近没有测试的源代码更改，以及（可选）项目自身的检查。无需模型、网络或凭据：任何内容都不会离开你的机器。它输出 JSON、Markdown 或 SARIF，供人、脚本和 CI 使用。
+- **模型审查**会加入你的模型的意见。在编辑器中使用 `/review`；在终端中使用 `brok review` 或 `brok review --report --with-model`。
+
+`brok review --report` 需要 brok 0.21 或更高版本，`--with-model` 需要 brok 0.22 或更高版本。完整格式见[审查报告](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/report.md)。
+
+## 在编辑器中
+
+暂存要审查的内容，然后在 Brokspace Assistant 中输入 `/review staged`，或运行 **Brokspace: Review Staged Changes**。**Review Uncommitted Changes** 会读取所有尚未提交的内容。这是模型审查：需要一个模型和 `brok-agent` shard。参见[审查与提交](/zh-cn/docs/cookbooks/review-and-commit)。
+
+## 在终端中
+
+```sh
+brok review --report                              # the uncommitted changes, JSON on stdout
+brok review --report review.md --format markdown  # to a file, for people
+brok review --staged --report --format sarif      # the staged changes, SARIF 2.1.0
+brok review --base main --head feature --report   # main...feature, read from git objects
+brok review --report --verify default --yes       # also run a validation profile (CI)
+brok review --report --with-model                 # also ask your model, through brok-agent
+```
+
+| 参数 | 含义 |
+|---|---|
+| `--report [FILE]` | 将报告写入 `FILE` 或 stdout。 |
+| `--format json\|markdown\|sarif` | `json`（默认），或其映射格式。 |
+| `--staged` / `--base <rev>` / `--head <rev>` | 要审查的内容。使用 `--head` 时，从 git 对象读取文件，不会检出任何内容。 |
+| `--fail-on note\|warning\|error` | 导致运行失败的最低严重级别（默认 `error`）。 |
+| `--verify <profile>` | 同时运行一个[验证](/zh-cn/docs/configuration#validation)配置，遵循 `brok verify` 的审批规则。 |
+| `--with-model` | 同时请求模型给出发现（[见下文](#what-is-sent-where)）。 |
+| `--fail-on-hypotheses` | 与 `--with-model` 一起使用：模型发现也可以导致运行失败。 |
+
+退出码与 `brok verify` 相同：`0` 表示没有达到 `--fail-on` 的发现，`1` 表示存在发现或必需检查失败，`2` 表示用法错误，`3` 表示必需的分析器无法运行。
+
+当文件夹有 Brokspace 索引时，报告还会包含更改周边的代码：被更改符号的定义、提及它们的位置以及测试，范围受[配置](/zh-cn/docs/configuration#review)中 `review.context` 的限制。请先运行 `brok index`，或保持 `brok run` 运行。
+
+<a id="what-is-sent-where"></a>
+
+## 什么数据发送到哪里
+
+| 你运行的命令 | 离开进程的内容 | 发送目的地 |
+|---|---|---|
+| `brok review --report` | 无。 | 无。 |
+| `--report --with-model`，本地提供方（Ollama、LM Studio） | 一个提示：经过掩码处理的 diff 和最多 3,000 个字符的上下文。 | brok-agent，然后是本地服务器。不会离开本机。 |
+| `--report --with-model`，托管提供方 | 相同的提示。 | 该提供方，仅当你通过 `--provider` 或 `llm.roles.reviewer` 指定它时。仅设置 `llm.default` 永远不会把 diff 发送到本机之外。 |
+| `brok review`（不带 `--report`），或编辑器中的 `/review` | diff（最多 14,000 个字符）和四段索引摘录。 | 你配置的提供方。 |
+
+作为模型使用的[智能体 CLI](/zh-cn/docs/local-llm#agent-clis-as-models) 视为托管提供方：它会把提示发送给自己的提供方。
+
+包含凭据的文件永远不会被发送，看起来像密钥的值会被替换为 `[secret]`。brok 会在 stderr 上打印它发送到哪个提供方以及省略了哪些内容。
+
+## 在 GitHub 拉取请求上
+
+brok 附带两个工作流，可审查每个拉取请求（包括来自 fork 的），并发布检查结果和评论，而不会向拉取请求的代码提供任何密钥。参见 [GitHub 审查工作流](https://github.com/brokspace/brok/blob/main/docs/pr-intelligence/github-workflow.md)，将它们复制到你的仓库中。
+
+## 解读发现
+
+每个发现都有一个**严重级别**（如果属实，影响有多大）和一个**置信度**（属实的可能性有多大）。分析器的发现是**已观察到的**；模型的发现始终是**假设**，会对照 diff 进行检查（证据不在更改中的发现会被丢弃），并且除非你传入 `--fail-on-hypotheses`，否则永远不会导致运行失败。模式匹配不等于证明：密钥类发现只表示某个值看起来像密钥。

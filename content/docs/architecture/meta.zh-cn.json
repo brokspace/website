@@ -1,0 +1,5 @@
+{
+  "title": "架构",
+  "pages": ["index", "ecosystem", "brok-internals", "flows", "pocket-context-and-graphrag"],
+  "icon": "Layers"
+}

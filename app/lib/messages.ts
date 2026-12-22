@@ -1,4 +1,6 @@
 import type { Lang } from './i18n';
+import { es, uiEs } from './messages.es';
+import { uiZhCn, zhCn } from './messages.zh-cn';
 
 /**
  * Every string of the landing page and the site chrome, in English and
@@ -604,7 +606,7 @@ const ptBr: Messages = {
   },
 };
 
-const messages: Record<Lang, Messages> = { en, 'pt-br': ptBr };
+const messages: Record<Lang, Messages> = { en, 'pt-br': ptBr, es, 'zh-cn': zhCn };
 
 export function t(lang: Lang): Messages {
   return messages[lang];
@@ -678,4 +680,11 @@ export const uiPtBr: Record<string, string> = {
   'Toggle Theme(theme switcher)(aria-label)': 'Alternar tema',
   'Type(type table)': 'Tipo',
   'View as Markdown(page actions)': 'Ver como Markdown',
+};
+
+/** Fumadocs UI strings per language; English needs none. */
+export const uiTranslations: Partial<Record<Lang, Record<string, string>>> = {
+  'pt-br': uiPtBr,
+  es: uiEs,
+  'zh-cn': uiZhCn,
 };

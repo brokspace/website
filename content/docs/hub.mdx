@@ -44,6 +44,47 @@ Published by the `brokspace` namespace, marked Official: [brok-fde](https://hub.
 [brok-obsidian](https://hub.brokspace.org/packages/brokspace/brok-obsidian). Step-by-step setup for each, and for
 the other official pieces: [Ecosystem](/docs/ecosystem).
 
+### Agent profiles
+
+Markdown only: no code runs, no permissions. Each has the profile (`agents/<name>/AGENT.md`), the same profile as a
+skill, so agents that load skills get the role today, and two working skills.
+
+| Shard | Who the agent is | Skills |
+|---|---|---|
+| [`brokspace/agent-fullstack-engineer`](https://github.com/brokspace/agent-fullstack-engineer) | A senior full-stack engineer who ships small, tested, end-to-end changes across database, API and UI | `fullstack-engineer`, `feature-slice`, `api-contract` |
+| [`brokspace/agent-code-reviewer`](https://github.com/brokspace/agent-code-reviewer) | A rigorous code reviewer who finds real defects in diffs and pull requests and reports them with evidence and severity | `code-reviewer`, `review-diff`, `test-gap-analysis` |
+| [`brokspace/agent-ui-ux-designer`](https://github.com/brokspace/agent-ui-ux-designer) | A product UI/UX designer who designs clear, accessible flows and writes implementable specs and critiques | `ui-ux-designer`, `ux-flow-critique`, `ui-spec-handoff` |
+
+```sh
+brok shard install brokspace/agent-code-reviewer            # this workspace (--global for every workspace)
+brok skill export --skill code-reviewer --agent claude
+```
+
+### Skill shards
+
+Community imports of public skill repositories, unmodified and under their original licenses. They are not
+affiliated with or endorsed by the upstream authors. brok runs nothing on install, asks for no permissions and sends
+nothing. Need brok 0.37 or newer.
+
+| Shard | Skills | Source and license |
+|---|---|---|
+| [`skills-anthropic-documents`](https://github.com/brokspace/skills-anthropic-documents) | `docx`, `pdf`, `pptx`, `xlsx`: create, read and edit Word, PDF, PowerPoint and Excel files | anthropics/skills, Apache-2.0 |
+| [`skills-anthropic-dev`](https://github.com/brokspace/skills-anthropic-dev) | `claude-api`, `frontend-design`, `mcp-builder`, `skill-creator`, `webapp-testing`, `web-artifacts-builder` | anthropics/skills, Apache-2.0 |
+| [`skills-openai-curated`](https://github.com/brokspace/skills-openai-curated) | 13 security, CI, review and deploy skills, for example `security-threat-model`, `gh-fix-ci`, `gh-address-comments`, `playwright`, `vercel-deploy` | openai/skills (curated), Apache-2.0 and MIT |
+| [`skills-gemini`](https://github.com/brokspace/skills-gemini) | `gemini-api-dev`, `gemini-api-cli`, `gemini-embeddings-rag`, `gemini-live-api-dev` and more, for building with the Gemini API | google-gemini/gemini-skills, Apache-2.0 |
+
+```sh
+brok shard install https://github.com/brokspace/skills-anthropic-documents
+brok skill export          # makes the skills available to your coding agent
+```
+
+### Pocket Contexts
+
+[`brok-pocket-engineering`](https://github.com/brokspace/brok-pocket-engineering): seven official Pocket Contexts for
+security, review and design: `secure-coding`, `threat-modeling`, `supply-chain-security`, `code-review`,
+`security-review`, `api-design` and `system-design`. Original writing, MIT; each lists its sources. Needs brok 0.32 or
+newer: `brok shard install https://github.com/brokspace/brok-pocket-engineering`.
+
 ## Install
 
 ```mermaid
@@ -85,7 +126,8 @@ It only reaches **Hub shards and integrations**. It does not bring the rest of B
 semantic search over your repositories, no Pocket Context, no memory, no `brok` runtime, levels or runs. For those,
 use the [extension](/docs/ecosystem/vscode-extension) or the [CLI](/docs/getting-started).
 
-Setup for each client: [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
+Setup for Claude, Claude Code, OpenAI, Cursor and other clients: [Connect your AI to the Hub (MCP)](/docs/mcp), or
+the Hub's step-by-step guide at [hub.brokspace.org/docs/mcp](https://hub.brokspace.org/docs/mcp).
 
 ## Publish
 
