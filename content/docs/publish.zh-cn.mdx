@@ -1,0 +1,156 @@
+---
+title: 发布你的包
+description: "在 Brokspace Hub 上发布 shard、skill、智能体配置、Pocket Context 或集成的分步指南：使用 CLI、REST API 或网页向导。"
+icon: Package
+---
+
+<Callout title="Beta">
+  Brokspace Hub 是 **Beta** 版本，发布账号可能仅限受邀开发者。按本文所述通过 CLI 发布需要下一个 `brok` 版本。
+</Callout>
+
+本指南带你把一个 GitHub 仓库发布为 [Brokspace Hub](https://hub.brokspace.org) 上的包。你可以使用 CLI、REST API
+或网页向导。三种方式都需要第 1 到第 3 步。
+
+## 1. 准备仓库
+
+- 在根目录添加清单：shard 用 `shard.json`，集成用 `integration.json`。
+- 添加一个发布工作流，每次推送 `v*` 标签（例如 `v0.1.0`）时构建**一个经过证明（attested）的 `.tar.gz`**。
+
+Hub 为两者都提供了起步文件：[hub.brokspace.org/quick-guide#starter-files](https://hub.brokspace.org/quick-guide#starter-files)。
+第一次编写 shard？请参阅[编写你的第一个 shard](/zh-cn/docs/shard-tutorial)。
+
+## 2. 连接仓库
+
+在 Hub 上安装 **Hub GitHub App**，并把仓库连接到你的发布者（你的命名空间）。Hub 从该仓库读取发布版本，因此只能从已连接的仓库发布。
+
+## 3. 创建访问令牌
+
+在 Hub 上创建一个**只有 `publish` 权限范围**的访问令牌。把它保存在环境变量中（例如 `HUB_TOKEN`），或用 `brok hub login` 保存。
+
+<Callout title="妥善保管令牌">
+  切勿把令牌粘贴到聊天、issue、pull request 或日志中。如果泄露，请在 Hub 上吊销并创建新令牌。
+</Callout>
+
+## 4. 使用 CLI 首次发布
+
+先登录一次：
+
+```sh
+brok hub login
+```
+
+运行检查而不发布：
+
+```sh
+brok shard publish --new --namespace NS --source github:owner/repo --dry-run
+```
+
+检查通过后正式发布。去掉 `--dry-run` 并加上 `--accept-terms`：
+
+```sh
+brok shard publish --new --namespace NS --source github:owner/repo \
+  --type shard --category development --license MIT --accept-terms
+```
+
+`--accept-terms` 会接受三项条款：
+
+- **Beta**：Hub 处于 Beta 阶段，列表和功能可能变化。
+- **版本不可变**：版本一旦发布，就不能修改或重复使用。
+- **权利**：你有权按所声明的许可证发布这些内容。
+
+`--yes` 不会接受这些条款，它只会跳过其他确认。
+
+| 参数 | 作用 |
+|---|---|
+| `--new` | 创建包。仅用于首次发布。 |
+| `--namespace NS` | 你的发布者命名空间。 |
+| `--source github:owner/repo` | 已连接的仓库。 |
+| `--type shard\|skill\|agent\|context\|integration` | 包的类型。 |
+| `--category SLUG` | 一个分类。可重复，最多 3 个，至少需要一个。 |
+| `--license SPDX` | SPDX 格式的许可证标识，例如 `MIT` 或 `Apache-2.0`。 |
+| `--dry-run` | 只运行检查，不发布任何内容。 |
+| `--accept-terms` | 接受上述三项条款。 |
+
+## 5. 后续版本
+
+推送新的 `v*` 标签让工作流构建发布版本，然后不带 `--new` 发布：
+
+```sh
+brok shard publish --namespace NS --source github:owner/repo
+```
+
+## 6. REST API
+
+每次调用都以 `Authorization: Bearer $HUB_TOKEN` 发送令牌。先运行检查：
+
+```sh
+curl -sS -X POST "https://hub.brokspace.org/api/v1/publishers/NS/packages/validate" \
+  -H "Authorization: Bearer $HUB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "my-shard",
+    "displayName": "My Shard",
+    "contentTypes": ["shard"],
+    "version": "0.1.0",
+    "source": { "provider": "github", "externalId": "owner/repo" },
+    "description": "What it does, in one sentence.",
+    "license": "MIT",
+    "categories": ["development"]
+  }'
+```
+
+然后用相同的请求体加上 `acknowledgements` 发布：
+
+```sh
+curl -sS -X POST "https://hub.brokspace.org/api/v1/publishers/NS/packages/publish" \
+  -H "Authorization: Bearer $HUB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "my-shard",
+    "displayName": "My Shard",
+    "contentTypes": ["shard"],
+    "version": "0.1.0",
+    "source": { "provider": "github", "externalId": "owner/repo" },
+    "license": "MIT",
+    "categories": ["development"],
+    "acknowledgements": { "alpha": true, "immutable": true, "rights": true }
+  }'
+```
+
+| 字段 | 必填 | 规则 |
+|---|---|---|
+| `name` | 是 | 2 到 39 个字符。 |
+| `displayName` | 是 | 最多 80 个字符。 |
+| `contentTypes` | 是 | 至少包含 `shard`、`agent`、`skill`、`integration` 之一。暂不接受 `context`。 |
+| `version` | 是 | SemVer，例如 `0.1.0`。 |
+| `source` | 是 | `{ "provider": "github", "externalId": "..." }`。 |
+| `description`、`license`、`keywords`、`repository`、`meta` | 否 | |
+| `categories` | 否 | 最多 3 个。 |
+| `tags` | 否 | `latest`、`stable` 或 `beta`。 |
+| `acknowledgements` | 仅 publish | `{ "alpha": true, "immutable": true, "rights": true }`：即第 4 步的三项条款。 |
+| `reviewedWarnings` | 仅 publish | 检查返回警告时需要，用于确认你已查看这些警告。 |
+
+用以下命令发布后续版本：
+
+```sh
+curl -sS -X POST "https://hub.brokspace.org/api/v1/packages/NS/my-shard/versions" \
+  -H "Authorization: Bearer $HUB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "version": "0.2.0", "source": { "provider": "github", "externalId": "owner/repo" } }'
+```
+
+## 7. 或使用网页向导
+
+你也可以在 Hub 网站上发布：[发布向导](https://hub.brokspace.org/publish)会引导你完成类型、文件位置、详细信息、检查和第一个版本。
+
+## 故障排除
+
+| 错误 | 处理方法 |
+|---|---|
+| `session_required` | 你调用的 Hub 版本过旧，不接受令牌。请使用网页向导，或稍后再试。 |
+| `not_found` | 首次发布请加上 `--new`。否则请检查仓库是否已连接到你的发布者（第 2 步）。 |
+| `insufficient_scope` | 令牌没有 `publish` 权限范围。请创建新令牌（第 3 步）。 |
+| 检查失败 | 修复检查报告的问题（清单、发布版本、证明），然后重新运行 `--dry-run`。 |
+| `429` | 速率限制：validate 每分钟 10 次，publish 每分钟 5 次。等待一分钟后重试。 |
+
+另请参阅：[Brokspace Hub](/zh-cn/docs/hub) 和[生态系统](/zh-cn/docs/ecosystem)。

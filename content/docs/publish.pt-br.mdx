@@ -1,0 +1,163 @@
+---
+title: Publique seu pacote
+description: "Publique um shard, uma skill, um perfil de agente, um Pocket Context ou uma integração no Brokspace Hub, passo a passo: pela CLI, pela API REST ou pelo assistente web."
+icon: Package
+---
+
+<Callout title="Beta">
+  O Brokspace Hub é uma versão **Beta**, e as contas que publicam podem ficar
+  limitadas a pessoas convidadas. Publicar pela CLI como descrito aqui exige a
+  próxima versão do `brok`.
+</Callout>
+
+Este guia leva um repositório do GitHub até um pacote no [Brokspace Hub](https://hub.brokspace.org).
+Você pode fazer isso pela CLI, pela API REST ou pelo assistente web. Os passos 1 a 3 valem para os três.
+
+## 1. Prepare o repositório
+
+- Adicione um manifesto na raiz: `shard.json` para um shard, ou `integration.json` para uma integração.
+- Adicione um workflow de release que gera **um único `.tar.gz` atestado** a cada tag `v*` enviada (por exemplo
+  `v0.1.0`).
+
+O Hub tem arquivos iniciais para os dois: [hub.brokspace.org/quick-guide#starter-files](https://hub.brokspace.org/quick-guide#starter-files).
+Seu primeiro shard? Veja [Escreva seu primeiro shard](/pt-br/docs/shard-tutorial).
+
+## 2. Conecte o repositório
+
+No Hub, instale o **GitHub App do Hub** e conecte o repositório ao seu publisher (seu namespace). O Hub lê a
+release desse repositório, então só é possível publicar a partir de um repositório conectado.
+
+## 3. Crie um token de acesso
+
+No Hub, crie um token de acesso **só com o escopo `publish`**. Guarde-o numa variável de ambiente (por exemplo
+`HUB_TOKEN`) ou salve-o com `brok hub login`.
+
+<Callout title="Mantenha o token em segredo">
+  Nunca cole o token em chats, issues, pull requests ou logs. Se ele vazar,
+  revogue-o no Hub e crie outro.
+</Callout>
+
+## 4. Primeira publicação pela CLI
+
+Entre uma vez:
+
+```sh
+brok hub login
+```
+
+Rode as verificações sem publicar:
+
+```sh
+brok shard publish --new --namespace NS --source github:owner/repo --dry-run
+```
+
+Quando as verificações passarem, publique de verdade. Tire `--dry-run` e adicione `--accept-terms`:
+
+```sh
+brok shard publish --new --namespace NS --source github:owner/repo \
+  --type shard --category development --license MIT --accept-terms
+```
+
+`--accept-terms` aceita três termos:
+
+- **Beta**: o Hub é Beta, e listagens e recursos podem mudar.
+- **Versões são imutáveis**: depois de publicada, uma versão não pode ser alterada nem reutilizada.
+- **Direitos**: você tem o direito de publicar o conteúdo sob a licença que declarar.
+
+`--yes` não aceita os termos. Ele só pula as outras confirmações.
+
+| Flag | O que faz |
+|---|---|
+| `--new` | Cria o pacote. Só na primeira publicação. |
+| `--namespace NS` | O namespace do seu publisher. |
+| `--source github:owner/repo` | O repositório conectado. |
+| `--type shard\|skill\|agent\|context\|integration` | O tipo do pacote. |
+| `--category SLUG` | Uma categoria. Repita para até 3. É preciso pelo menos uma. |
+| `--license SPDX` | A licença como identificador SPDX, por exemplo `MIT` ou `Apache-2.0`. |
+| `--dry-run` | Roda as verificações e não publica nada. |
+| `--accept-terms` | Aceita os três termos acima. |
+
+## 5. Versões seguintes
+
+Envie uma nova tag `v*` para o workflow gerar a release e publique sem `--new`:
+
+```sh
+brok shard publish --namespace NS --source github:owner/repo
+```
+
+## 6. API REST
+
+Toda chamada envia o token como `Authorization: Bearer $HUB_TOKEN`. Rode as verificações primeiro:
+
+```sh
+curl -sS -X POST "https://hub.brokspace.org/api/v1/publishers/NS/packages/validate" \
+  -H "Authorization: Bearer $HUB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "my-shard",
+    "displayName": "My Shard",
+    "contentTypes": ["shard"],
+    "version": "0.1.0",
+    "source": { "provider": "github", "externalId": "owner/repo" },
+    "description": "What it does, in one sentence.",
+    "license": "MIT",
+    "categories": ["development"]
+  }'
+```
+
+Depois publique com o mesmo corpo mais `acknowledgements`:
+
+```sh
+curl -sS -X POST "https://hub.brokspace.org/api/v1/publishers/NS/packages/publish" \
+  -H "Authorization: Bearer $HUB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "my-shard",
+    "displayName": "My Shard",
+    "contentTypes": ["shard"],
+    "version": "0.1.0",
+    "source": { "provider": "github", "externalId": "owner/repo" },
+    "license": "MIT",
+    "categories": ["development"],
+    "acknowledgements": { "alpha": true, "immutable": true, "rights": true }
+  }'
+```
+
+| Campo | Obrigatório | Regras |
+|---|---|---|
+| `name` | sim | De 2 a 39 caracteres. |
+| `displayName` | sim | Até 80 caracteres. |
+| `contentTypes` | sim | Pelo menos um entre `shard`, `agent`, `skill`, `integration`. `context` ainda não é aceito. |
+| `version` | sim | SemVer, por exemplo `0.1.0`. |
+| `source` | sim | `{ "provider": "github", "externalId": "..." }`. |
+| `description`, `license`, `keywords`, `repository`, `meta` | não | |
+| `categories` | não | Até 3. |
+| `tags` | não | `latest`, `stable` ou `beta`. |
+| `acknowledgements` | só no publish | `{ "alpha": true, "immutable": true, "rights": true }`: os três termos do passo 4. |
+| `reviewedWarnings` | só no publish | Necessário quando as verificações retornam avisos, para confirmar que você os revisou. |
+
+Publique as versões seguintes com:
+
+```sh
+curl -sS -X POST "https://hub.brokspace.org/api/v1/packages/NS/my-shard/versions" \
+  -H "Authorization: Bearer $HUB_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "version": "0.2.0", "source": { "provider": "github", "externalId": "owner/repo" } }'
+```
+
+## 7. Ou use o assistente web
+
+Você também pode publicar no site do Hub: o [assistente de publicação](https://hub.brokspace.org/publish) guia
+você pelo tipo, onde estão os arquivos, os detalhes, as verificações e a primeira versão.
+
+## Solução de problemas
+
+| Erro | O que fazer |
+|---|---|
+| `session_required` | O Hub chamado é antigo demais para aceitar tokens. Use o assistente web ou tente mais tarde. |
+| `not_found` | Na primeira publicação, adicione `--new`. Senão, confira se o repositório está conectado ao seu publisher (passo 2). |
+| `insufficient_scope` | O token não tem o escopo `publish`. Crie outro (passo 3). |
+| Verificações falharam | Corrija o que as verificações apontam (manifesto, release, atestado) e rode `--dry-run` de novo. |
+| `429` | Limite de requisições: 10 por minuto para validate, 5 por minuto para publish. Espere um minuto e tente de novo. |
+
+Veja também: [Brokspace Hub](/pt-br/docs/hub) e [Ecossistema](/pt-br/docs/ecosystem).
