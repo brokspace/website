@@ -28,6 +28,7 @@
     "---[AppWindow]Interfaces---",
     "vscode",
     "hub",
+    "publish",
     "mcp",
     "integrations",
     "obsidian",
